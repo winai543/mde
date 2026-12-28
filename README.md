@@ -2,11 +2,11 @@
 
 Convert Markdown into interactive documents in the browser. MDE parses Markdown with `markdown-it` and renders `mde-` Custom Elements. Each component uses Shadow DOM for buttons and controls while keeping HTML content in Light DOM via `<slot>`, so text selection, heading links, and external theming all work naturally.
 
-**[Try the live Playground demo →](https://winai543.github.io/mde/)**
+**[Live Playground →](https://winai543.github.io/mde/)** · **[Online Documentation →](https://winai543.github.io/mde/docs/)**
 
 ![MDE mascot, a folded-corner Markdown sheet waving](public/brand/mde.webp)
 
-See the [MDE Documentation](docs/index.md) for the getting-started guide, Markdown syntax, and API reference.
+Browse the [online MDE Documentation](https://winai543.github.io/mde/docs/) (or [local Markdown docs](docs/index.md)) for the getting-started guide, Markdown syntax, and API reference.
 
 ## Quick start
 
