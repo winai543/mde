@@ -1,21 +1,23 @@
 # MDE · Markdown Web Components
 
-แปลง Markdown เป็นเอกสารที่โต้ตอบได้ในเบราว์เซอร์ ใช้ `markdown-it` อ่าน Markdown แล้วสร้าง Custom Elements ที่ขึ้นต้นด้วย `mde-` แต่ละตัวใช้ Shadow DOM สำหรับปุ่มและส่วนควบคุม ส่วนเนื้อหา HTML อยู่ใน Light DOM ผ่าน slot เพื่อให้เลือกข้อความ ใช้ลิงก์หัวข้อ และปรับธีมจากภายนอกได้
+Convert Markdown into interactive documents in the browser. MDE parses Markdown with `markdown-it` and renders `mde-` Custom Elements. Each component uses Shadow DOM for buttons and controls while keeping HTML content in Light DOM via `<slot>`, so text selection, heading links, and external theming all work naturally.
 
-![มาสคอต MDE รูปกระดาษ Markdown พับมุมกำลังโบกมือ](public/brand/mde.webp)
+**[Try the live Playground demo →](https://winai543.github.io/mde/)**
 
-อ่าน [สารบัญเอกสาร MDE](docs/index.md) สำหรับคู่มือเริ่มต้น การเขียน Markdown และ API reference
+![MDE mascot, a folded-corner Markdown sheet waving](public/brand/mde.webp)
+
+See the [MDE Documentation](docs/index.md) for the getting-started guide, Markdown syntax, and API reference.
 
 ## Quick start
 
-ใช้ Node.js 22.14 ขึ้นไป และ npm ในโฟลเดอร์โปรเจกต์
+Try MDE directly in the online [Playground](https://winai543.github.io/mde/), or run it locally with Node.js 22.14+ and npm in the project directory:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-เปิด URL ที่ Vite แสดง แล้วเลือก **Quick start** เพื่อแก้ตัวอย่างได้ทันที หรือเลือก **Blank document** แล้ววาง Markdown ด้านล่าง บนจอแคบสลับระหว่าง **Editor** และ **Preview** ได้
+Open the URL shown by Vite, then select **Quick start** to edit an example right away, or choose **Blank document** and paste the Markdown below. On narrow screens, you can switch between **Editor** and **Preview**.
 
 ~~~~markdown
 # Release notes
@@ -40,25 +42,24 @@ pnpm install
 - [ ] Publish the release
 ~~~~
 
-เลือก **Product guide** เพื่อลองคู่มือการตั้งค่า workspace ที่มีขั้นตอน วิธีเชิญสมาชิกแบบแท็บ ตัวทดลองเลือกสิทธิ์ checklist และตารางสถานะที่กรองได้ ไฟล์ต้นฉบับอยู่ใน [examples/product-guide.md](examples/product-guide.md)
+Select **Product guide** to explore a workspace setup guide featuring step-by-step instructions, tabbed invitation methods, an interactive permissions picker, a checklist, and a filterable status table. The source file is in [examples/product-guide.md](examples/product-guide.md).
 
+Open **Docs** in the Playground for a quick overview, then click the link to open the full documentation center at `/docs/`. When running Vite, you can also open `.md` file URLs directly.
 
-เปิด **Docs** ใน Playground เพื่อดูสรุป แล้วกด **อ่านเอกสารฉบับเต็ม** เพื่อเปิดศูนย์เอกสารที่ `/docs/` เมื่อรัน Vite สามารถเปิด URL ของไฟล์ `.md` โดยตรงได้ด้วย
+- **Sync scroll** scrolls both panes proportionally to the document length.
+- Check off tasks in the Preview to update the checkboxes in the Markdown source immediately.
+- **Reset** restores the original source of the current example (use Undo to revert).
+- **Export .md** downloads the current Markdown source; images referenced by URL keep their original links.
+- **Export .html** downloads a self-contained HTML file with CSS and JavaScript that opens directly in any browser.
+- Edits to each example are kept in memory until the page reloads, so export before closing the tab.
 
-- **Sync scroll** เลื่อนสองฝั่งตามสัดส่วนความยาวเอกสาร
-- ติ๊กงานใน Preview เพื่อแก้เครื่องหมายในต้นฉบับทันที
-- **Reset** คืนต้นฉบับของตัวอย่างปัจจุบัน ใช้ Undo เพื่อย้อนกลับ
-- **Export .md** ดาวน์โหลดต้นฉบับปัจจุบัน ภาพที่อ้างด้วย URL ยังเป็นลิงก์เดิม
-- **Export .html** ดาวน์โหลด HTML ไฟล์เดียวพร้อม CSS และ JavaScript เปิดได้โดยตรงในเบราว์เซอร์
-- เก็บร่างแต่ละตัวอย่างไว้ในหน่วยความจำจนกว่าจะโหลดหน้าใหม่ ควรส่งออกก่อนปิดหน้า
+Run `npm run build` to build the site into `dist/`, and `npm test` to run the Playwright test suite (after installing Chromium with `npx playwright install chromium`). The test suite verifies keyboard navigation, the accessibility tree, HTML sanitization, and opening exported HTML files directly from disk.
 
-ใช้ `npm run build` เพื่อสร้างเว็บใน `dist/` และ `npm test` เพื่อทดสอบผ่าน Playwright หลังติดตั้ง Chromium ด้วย `npx playwright install chromium` ชุดทดสอบตรวจ keyboard navigation, accessibility tree, การกรอง HTML และการเปิดไฟล์ HTML ที่ส่งออกโดยตรงจากเครื่อง
+## Using the engine in another project
 
-## ใช้ engine ในโปรเจกต์อื่น
+In a Vite app, install from this directory with `npm install /path/to/MDE`, or run `npm pack` and install the generated `.tgz` file. This example uses the local package name (not yet published to npm).
 
-ในแอป Vite ให้ติดตั้งจากโฟลเดอร์นี้ด้วย `npm install /path/to/MDE` หรือใช้ `npm pack` แล้วติดตั้งไฟล์ tgz ที่ได้ ตัวอย่างนี้ใช้ชื่อแพ็กเกจในเครื่อง ยังไม่ได้เผยแพร่ขึ้น npm
-
-วาง `<article id="post"></article><script type="module" src="/src/main.js"></script>` ใน `index.html` แล้วใส่ตัวอย่างนี้ไว้ใน `src/main.js`
+Add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to `index.html`, then put the following in `src/main.js`:
 
 ```js
 import { createEngine } from 'mde'
@@ -66,7 +67,7 @@ import { createEngine } from 'mde'
 const engine = createEngine()
 
 const post = document.querySelector('#post')
-const source = '# บันทึกวันนี้\n\n- [ ] อ่านคู่มือ'
+const source = "# Today's notes\n\n- [ ] Read the guide"
 const env = {}
 const root = engine.render(source, post, {
   theme: 'ocean',
@@ -86,44 +87,44 @@ post.addEventListener('mde-task-change', event => {
 })
 ```
 
-`engine.render(source, target, options?)` รับสตริงและ DOM Element แทนที่เนื้อหาใน target แล้วคืน `mde-document` ทันที การเน้นโค้ด สมการ และแผนภาพโหลดแยกเมื่อพบในเอกสาร เรียกซ้ำเมื่อ source เปลี่ยน สถานะเปิดปิด การกรองและการเรียงตารางจะเริ่มใหม่
+`engine.render(source, target, options?)` takes a Markdown string and a DOM element, replaces the target's contents, and immediately returns `mde-document`. Syntax highlighting, math, and diagrams are lazy-loaded when present in the document. Call it again whenever `source` changes; open/closed states, table filters, and sort order will reset.
 
-| Option | ค่าเริ่มต้น | การใช้งาน |
+| Option | Default | Description |
 | --- | --- | --- |
-| anchorPrefix | สตริงว่าง | แยก ID ของแต่ละเอกสารในหน้าเดียวกัน รวมลิงก์ภายในและเชิงอรรถ |
-| theme | สืบทอด CSS | เลือก `light`, `dark` หรือ `ocean` |
-| allowDemos | false | เปิดปุ่ม Run demo สำหรับเอกสารที่เชื่อถือได้ |
-| env | อ็อบเจ็กต์ใหม่ | อ่าน `env.diagnostics` หลัง render และส่งข้อมูลให้ปลั๊กอิน |
-| taskStorageKey | สตริงว่าง | ระบุชื่อเอกสารเพื่อเปิด localStorage |
-| dropCap | false | ขยายอักษรแรกของย่อหน้าหลักแรก |
-| dividerVariant | solid | เลือก solid, dashed หรือ gradient |
-| dividerLabel | สตริงว่าง | ข้อความกลางเส้นคั่น |
-| bulletStyle | สตริงว่าง | ค่า CSS list-style-type เช่น circle หรือ square |
+| `anchorPrefix` | Empty string | Namespaces element IDs across multiple documents on the same page, including internal links and footnotes |
+| `theme` | Inherited CSS | Choose `light`, `dark`, or `ocean` |
+| `allowDemos` | `false` | Enables the **Run demo** button for trusted documents |
+| `env` | New object | Read `env.diagnostics` after rendering and pass data to plugins |
+| `taskStorageKey` | Empty string | Document identifier to enable `localStorage` persistence for tasks |
+| `dropCap` | `false` | Enlarges the first letter of the first main paragraph |
+| `dividerVariant` | `solid` | Choose `solid`, `dashed`, or `gradient` |
+| `dividerLabel` | Empty string | Centered text label inside horizontal dividers |
+| `bulletStyle` | Empty string | CSS `list-style-type` value such as `circle` or `square` |
 
-Event ส่งขึ้นไปยัง element แม่เสมอ โดย line เริ่มที่ 1 และ index เริ่มที่ 0 นับเฉพาะงานชื่อเดียวกัน หากเปิด taskStorageKey สถานะที่บันทึกไว้จะมีผลเหนือเครื่องหมายใน source ใช้ key ใหม่เมื่อต้องการแยกชุดข้อมูล การเปลี่ยนชื่องานหรือสลับงานชื่อซ้ำอาจเปลี่ยนการจับคู่ Playground ใช้ event แก้ source จึงปิด taskStorageKey ไว้
+Events always bubble up to parent elements. `line` is 1-based and `index` is 0-based, counting only tasks with the same title. When `taskStorageKey` is enabled, stored task states take precedence over the checkboxes in `source`. Use a new key to isolate datasets; renaming tasks or reordering duplicate task titles may change how stored states match. The Playground updates `source` directly via events, so it leaves `taskStorageKey` disabled.
 
-## ใช้เป็น Web Component
+## Using as a Web Component
 
-ในแอป Vite ที่ติดตั้ง `mde` แล้ว ให้เพิ่ม `import 'mde/viewer'` ในไฟล์ JavaScript หลัก การ import นี้ลงทะเบียน `<mde-viewer>` ให้เบราว์เซอร์
+In a Vite app with `mde` installed, add `import 'mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
 
 ```html
 <mde-viewer theme="ocean">
   <script type="text/markdown">
-# คู่มือการใช้งาน
+# User guide
 
-- [ ] อ่านขั้นตอนติดตั้ง
-- [ ] ทดลองใช้งาน
+- [ ] Read installation steps
+- [ ] Try it out
   </script>
 </mde-viewer>
 
 <mde-viewer src="/docs/product-guide.md" ui></mde-viewer>
 ```
 
-วางไฟล์ให้เว็บเสิร์ฟเป็น Markdown เช่น `public/docs/product-guide.md` ในแอป Vite ลิงก์และรูปภาพที่ใช้พาธสัมพัทธ์จะยึดตำแหน่งของไฟล์ต้นฉบับ ส่วนไฟล์ข้ามโดเมนต้องเปิด CORS ให้กับแอป
+Place files where your server serves them as Markdown (for example, `public/docs/product-guide.md` in a Vite app). Relative links and images resolve against the source file's location; cross-origin files must allow CORS for your app.
 
-`ui` เป็น boolean attribute เพิ่มเมื่อจะใช้ปลั๊กอิน MDE UI เช่น `:badge[Beta]`, `::: card` หรือ code fence ภาษา `flow` คอมโพเนนต์จะโหลดชุดปลั๊กอินเมื่อมีแอตทริบิวต์นี้ หากต้องการปิดให้เอาแอตทริบิวต์ออก
+`ui` is a boolean attribute. Add it when using MDE UI plugins such as `:badge[Beta]`, `::: card`, or `flow` code fences. The component loads the UI plugin suite when this attribute is present; remove the attribute to disable it.
 
-ตั้ง Markdown จาก JavaScript ได้โดยกำหนดพร็อพเพอร์ตี `markdown` ค่านั้นมีลำดับก่อน `src` และ Markdown แบบ inline ตั้งเป็น `null` เพื่อกลับไปใช้ค่าจาก HTML
+You can set Markdown from JavaScript using the `markdown` property, which takes precedence over `src` and inline Markdown. Set it to `null` to fall back to the HTML attributes or inline script.
 
 ```js
 import 'mde/viewer'
@@ -135,59 +136,59 @@ viewer.addEventListener('mde-render', ({ detail }) => {
 viewer.addEventListener('mde-error', ({ detail }) => {
   console.error(detail.error)
 })
-viewer.markdown = '# เอกสารที่อัปเดตแล้ว'
+viewer.markdown = '# Updated document'
 ```
 
-ใช้ `theme="light"`, `theme="dark"` หรือ `theme="ocean"` เพื่อเลือกธีม ใช้ `anchor-prefix` เมื่อต้องกำหนดรหัสหัวข้อให้คงที่ข้ามการโหลดหน้า และใช้ `task-storage-key` เมื่อต้องการเก็บสถานะเช็กลิสต์
+Use `theme="light"`, `theme="dark"`, or `theme="ocean"` to pick a theme, `anchor-prefix` to keep heading IDs stable across page loads, and `task-storage-key` to persist checklist state.
 
 ## MDE UI
 
-![มาสคอต MDE UI ถือแผงแท็บสีเทอร์ควอยซ์](public/brand/mde-ui.webp)
+![MDE UI mascot holding a turquoise tab panel](public/brand/mde-ui.webp)
 
-เปิดชุดปลั๊กอิน UI อย่างเป็นทางการด้วย `.use(mdeUI)` บน engine ที่มีอยู่ หรือสร้าง engine ใหม่ตามตัวอย่างนี้
+Enable the official UI plugin suite with `.use(mdeUI)` on an existing engine, or create a new engine as shown below:
 
 ```js
 import { createEngine } from 'mde'
 import { mdeUI } from 'mde/ui'
 
 const engine = createEngine().use(mdeUI)
-engine.render(':badge[Ready] กด :kbd[Enter] เพื่อ ==เริ่มต้น==', document.querySelector('#post'))
+engine.render(':badge[Ready] Press :kbd[Enter] to ==get started==', document.querySelector('#post'))
 ```
 
-MDE ปกติยังทำงานเหมือนเดิมเมื่อไม่ได้ติดตั้งปลั๊กอิน เลือก **MDE UI** ใน Playground เพื่อทดลอง [ตัวอย่าง](examples/mde-ui.md) และส่งออก HTML พร้อมปลั๊กอิน
+Core MDE continues to work identically without the plugin suite installed. Select **MDE UI** in the Playground to try the [example](examples/mde-ui.md) and export HTML with the plugins bundled.
 
-ชุดนี้มีปลั๊กอิน 26 ตัว ครอบคลุมสไลด์นำเสนอ แผนภาพ กราฟข้อมูล กล่องเนื้อหา เลย์เอาต์การ์ด ตัวเลขสรุป แถบความคืบหน้า ไทม์ไลน์ และข้อความที่กดเปิดดูได้ หากต้องการเส้นข้างย่อหน้าหรือปิดสารบัญ ให้ใช้ `.use(mdeUI, { paragraph: true, outline: false })` หากต้องการเฉพาะแผนภาพ ให้ import `flowPlugin` จาก `mde/ui` แล้วเรียก `.use(flowPlugin)` ดู [รายการปลั๊กอินและตัวเลือกทั้งหมด](ui/README.md)
+The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](ui/README.md).
 
-สำหรับโปรเจกต์ที่ติดตั้ง MDE 1.x อยู่แล้วและต้องการแยกแพ็กเกจ ให้รัน `npm pack ./ui` จากโฟลเดอร์ MDE แล้วติดตั้งไฟล์ที่ได้ด้วย `npm install /path/to/mde-ui-1.0.0.tgz` ในแอป จากนั้นเปลี่ยน import เป็น `import { mdeUI } from 'mde-ui'` ตัวเสริมใช้ engine เดิมผ่าน peer dependency
+For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.0.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 
-## Interactive blocks และการตรวจ directive
+## Interactive blocks and directive validation
 
-| Directive | ตัวเลือก | เนื้อหา |
+| Directive | Options | Content |
 | --- | --- | --- |
-| `callout` | `type` เป็น `note`, `tip`, `info`, `warning`, `caution` หรือ `important` และ `title` เป็นข้อความ | Markdown ทั่วไป ค่า type เริ่มต้นคือ `note` |
-| `tabs` | `label` เป็นชื่อชุดแท็บ | บล็อก `tab` อย่างน้อยหนึ่งบล็อก |
-| `tab` | `title` เป็นชื่อแท็บและต้องระบุ | Markdown ของแท็บ อยู่ภายใน `tabs` โดยตรง |
-| `steps` | `label` เป็นชื่อรายการขั้นตอน | บล็อก `step` อย่างน้อยหนึ่งบล็อก |
-| `step` | `title` เป็นชื่อขั้นตอนและต้องระบุ | Markdown ของขั้นตอน อยู่ภายใน `steps` โดยตรง |
-| `demo` | `title` เป็นชื่อ preview | code fence โดยตรงหนึ่งบล็อก ใช้ภาษา `html`, `js` หรือ `javascript` ใส่คำอธิบาย Markdown เพิ่มได้ |
+| `callout` | `type` (`note`, `tip`, `info`, `warning`, `caution`, or `important`) and text `title` | Standard Markdown; `type` defaults to `note` |
+| `tabs` | `label` for the tab group name | One or more `tab` blocks |
+| `tab` | `title` (required) for the tab label | Tab Markdown, nested directly inside `tabs` |
+| `steps` | `label` for the step list name | One or more `step` blocks |
+| `step` | `title` (required) for the step heading | Step Markdown, nested directly inside `steps` |
+| `demo` | `title` for the preview heading | One direct code fence (`html`, `js`, or `javascript`); optional Markdown description |
 
-โฟกัสแท็บด้วย Tab ใช้ลูกศรซ้ายและขวาเพื่อเปลี่ยนแท็บ ใช้ Home และ End เพื่อไปแท็บแรกหรือสุดท้าย แล้วกด Tab เพื่อเข้าเนื้อหาที่เลือก ตัวกรองตารางแสดงจำนวนแถวที่ตรงกัน และหัวคอลัมน์แจ้งลำดับการเรียง
+Focus tabs with `Tab`, switch between tabs with the Left and Right arrow keys, jump to the first or last tab with `Home` and `End`, and press `Tab` to move into the active panel. Table filters announce the matching row count, and column headers expose their sort order.
 
-เลือก **Demo calculator** ใน Playground เพื่อคำนวณราคาโดยเลือก preset ปรับชั่วโมง และเผื่องบ สลับ **Preview** กับ **Code** เพื่ออ่านหรือคัดลอกโค้ดโดยคงค่าที่ทดลองไว้ ปุ่ม **Fit**, **Tablet** และ **Phone** ปรับความกว้างของ preview ตามพื้นที่ที่มี ปุ่ม **Run again** เริ่มเดโมใหม่ ส่วน **Clear preview** หยุดและปิด preview
+Select **Demo calculator** in the Playground to estimate pricing by choosing presets, adjusting hours, and adding contingency. Toggle between **Preview** and **Code** to inspect or copy the code while preserving your current inputs. **Fit**, **Tablet**, and **Phone** resize the preview width within the available space. **Run again** restarts the demo, and **Clear preview** stops and closes it.
 
-`engine.validate(source)` ตรวจ directive ด้วยชุดปลั๊กอินของ engine โดยไม่ต้องมี target ส่วน `engine.render(source, target, { env })` เติมผลชุดเดียวกันใน `env.diagnostics` ทุกครั้ง แต่ละรายการมี `directive`, `code`, `line` ที่เริ่มจาก 1 และ `message` ที่บอกวิธีแก้ ใน Playground เปิด **directive issues** แล้วกดหมายเลขบรรทัดเพื่อกลับไปแก้ที่ editor
+`engine.validate(source)` validates directives against the engine's registered plugins without needing a DOM target. `engine.render(source, target, { env })` populates the same diagnostics in `env.diagnostics` on every render. Each entry contains `directive`, `code`, a 1-based `line`, and a `message` explaining how to fix it. In the Playground, open **Directive issues** and click a line number to jump straight to that line in the editor.
 
 ```js
-const issues = engine.validate('::: callout {type=urgent}\nตรวจรายการ\n:::')
+const issues = engine.validate('::: callout {type=urgent}\nCheck the list\n:::')
 console.log(issues[0])
 // { directive: 'callout', code: 'invalid-value', line: 1, message: '...' }
 ```
 
-เมื่อรูปแบบตัวเลือกผิด MDE คงข้อความไว้ในเอกสาร เมื่อค่าผิด schema ระบบรายงานและใช้ค่าเริ่มต้นของ component ตัวเลือกที่เขียนซ้ำใช้ค่าตัวแรก บล็อกที่ขาดตัวปิดจะสิ้นสุดที่ขอบเขตของบล็อกแม่หรือท้ายเอกสาร
+When option syntax is malformed, MDE preserves the text in the document. When a value fails schema validation, MDE reports a diagnostic and falls back to the component default. Duplicate options use the first value. Unclosed blocks terminate at their parent block boundary or the end of the document.
 
-## ปลั๊กอินสำหรับนักพัฒนา
+## Plugins for developers
 
-แต่ละ engine ที่สร้างด้วย `createEngine()` มี parser, ปลั๊กอิน และ component override ของตัวเอง ติดตั้งปลั๊กอินด้วย `engine.use()` ก่อนเรนเดอร์
+Each engine created with `createEngine()` maintains its own parser, plugins, and component overrides. Register plugins with `engine.use()` before rendering.
 
 ```js
 import { createEngine } from 'mde'
@@ -199,29 +200,29 @@ const engine = createEngine().use({
   },
 }, { tag: 'acme-heading' })
 
-engine.render('# หัวข้อ', document.querySelector('#post'))
+engine.render('# Heading', document.querySelector('#post'))
 ```
 
-ตัวอย่างนี้ให้แอปลงทะเบียน `acme-heading` ด้วย `customElements.define()` และใช้ `<slot>` เพื่อแสดงหัวข้อเดิม แบบระบุชื่อแท็กจะย้าย attributes และ children เดิมให้ รวมถึง ID ที่ใช้เป็นจุดอ้างอิง หากต้องการปรับ component เดิม ให้ส่งฟังก์ชันแทนชื่อแท็ก ฟังก์ชันรับ `(element, { env })` และคืน `HTMLElement` เพื่อแทนที่ หรือคืน `undefined` เพื่อใช้ element เดิม
+In this example, your app defines `acme-heading` via `customElements.define()` and uses `<slot>` to display the original heading. Passing a tag name automatically transfers attributes and children, including anchor IDs. To customize the existing component instead, pass a function `(element, { env }) => HTMLElement | undefined` that returns a replacement element or `undefined` to keep the original.
 
-| API | ใช้เมื่อ |
+| API | When to use |
 | --- | --- |
-| `engine.use({ name, setup }, options?)` | ลงทะเบียนปลั๊กอินก่อน render โดย setup ทำงานแบบ synchronous หนึ่งครั้งต่อชื่อในแต่ละ engine และรายงานข้อผิดพลาดเมื่อชื่อซ้ำ |
-| `setup({ markdown }, options)` | เรียก `markdown.use(plugin, options)` สำหรับปลั๊กอิน markdown-it หรือเพิ่มกฎผ่าน `markdown.inline.ruler`, `markdown.block.ruler` และ `markdown.renderer.rules` |
-| `registerFence(language, tag)` | ให้บล็อกโค้ดที่ระบุชื่อภาษาส่งเนื้อหาไปยัง Custom Element |
-| `registerBlockDirective(name, tag, options?)` | ให้ `::: name` ครอบเนื้อหา Markdown ที่เรนเดอร์แล้ว |
-| `registerInlineDirective(name, tag, options?)` | ให้ `:name[text]` สร้าง Custom Element ในบรรทัด |
-| `enableFrontMatter()` | อ่าน YAML ต้นเอกสารเป็น `env.frontMatter` |
-| `afterRender(callback)` | อ่านและปรับ DOM ของเอกสารก่อนนำไปแสดง |
-| `overrideComponent(tag, replacement)` | ปรับหรือแทน Custom Element ภายใน `mde-document` หลัง MDE สร้างโครงสร้างแล้วและก่อนแสดงในหน้า ทำงานจาก element ลูกไปหา element แม่ เมื่อมีหลายปลั๊กอิน override แท็กเดียวกัน ใช้ตัวที่ลงทะเบียนล่าสุด |
-| `engine.render(source, target, { env })` | ส่งข้อมูลต่อการเรนเดอร์ให้กฎ parser, renderer และ callback ของ override ถ้าไม่ระบุจะสร้างอ็อบเจ็กต์ใหม่ทุกครั้ง |
+| `engine.use({ name, setup }, options?)` | Register a plugin before rendering; `setup` runs synchronously once per name per engine and throws on duplicate names |
+| `setup({ markdown }, options)` | Call `markdown.use(plugin, options)` for markdown-it plugins or add rules via `markdown.inline.ruler`, `markdown.block.ruler`, and `markdown.renderer.rules` |
+| `registerFence(language, tag)` | Route fenced code blocks of a given language to a Custom Element |
+| `registerBlockDirective(name, tag, options?)` | Wrap rendered Markdown inside `::: name` with a Custom Element |
+| `registerInlineDirective(name, tag, options?)` | Turn `:name[text]` into an inline Custom Element |
+| `enableFrontMatter()` | Parse leading YAML front matter into `env.frontMatter` |
+| `afterRender(callback)` | Inspect or modify the rendered document DOM before it is mounted |
+| `overrideComponent(tag, replacement)` | Modify or replace Custom Elements inside `mde-document` after MDE builds the tree and before mounting; runs bottom-up, and the last registered override for a tag wins |
+| `engine.render(source, target, { env })` | Pass per-render data to parser rules, renderers, and override callbacks; defaults to a fresh object each render |
 
-### เพิ่มไวยากรณ์และใช้ปลั๊กอินที่มีอยู่
+### Adding syntax and using existing plugins
 
-ปลั๊กอิน MDE ใช้ `name` และ `setup` เป็นจุดเชื่อมต่อ ส่วนกฎ Markdown ใช้ API ของ markdown-it v14 ที่ engine ใช้อยู่ ตัวอย่างนี้ส่งปลั๊กอินของ markdown-it เข้า parser โดยตรง [คู่มือ markdown-it v14](https://github.com/markdown-it/markdown-it/tree/14.1.0#plugins-load)
+MDE plugins use `name` and `setup` as their entry point, while Markdown rules use the `markdown-it` v14 API under the hood. This example passes a `markdown-it` plugin directly to the parser ([markdown-it v14 guide](https://github.com/markdown-it/markdown-it/tree/14.1.0#plugins-load)):
 
 ```js
-// ติดตั้ง markdown-it-container ในแอปก่อนใช้ตัวอย่างนี้
+// Install markdown-it-container in your app before using this example
 import { createEngine } from 'mde'
 import container from 'markdown-it-container'
 
@@ -233,18 +234,18 @@ const notice = {
 }
 
 const engine = createEngine().use(notice)
-engine.render('::: notice\n**ประกาศ**\n:::', document.querySelector('#post'))
+engine.render('::: notice\n**Announcement**\n:::', document.querySelector('#post'))
 ```
 
-เลือกตัวอย่าง **Plugins** ใน Playground เพื่อลอง `==ข้อความ==` ที่เรนเดอร์เป็น `<demo-highlight>` และ override ที่เติมขอบให้ `mde-paragraph` ดูโค้ดใน `examples/highlight-plugin.js`
+Select the **Plugins** example in the Playground to try `==text==` rendered as `<demo-highlight>` and an override that adds a border to `mde-paragraph`. See the code in `examples/highlight-plugin.js`.
 
-แพ็กเกจมี TypeScript declarations สำหรับ `MdePlugin<Options>`, `PluginContext` และ `RenderOptions` ใช้ชื่อ rule และ Custom Element ที่มี prefix ของปลั๊กอินเพื่อเลี่ยงชื่อซ้ำ เพราะเบราว์เซอร์ใช้ Custom Elements registry ร่วมกันในหน้าเดียว แม้ parser แต่ละ engine จะแยกกัน
+The package includes TypeScript declarations for `MdePlugin<Options>`, `PluginContext`, and `RenderOptions`. Prefix rule names and Custom Element tags with your plugin namespace to avoid collisions, since browsers share a single Custom Elements registry per page even though each engine's parser is isolated.
 
-ปลั๊กอินรัน JavaScript ด้วยสิทธิ์ของแอป ติดตั้งจากแหล่งที่เชื่อถือได้ คงการปิด raw HTML สำหรับเอกสารทั่วไป และใช้ `markdown.utils.escapeHtml()` ก่อนประกอบข้อความจาก token ลงใน HTML
+Plugins execute JavaScript with your app's privileges. Only install plugins from trusted sources, keep raw HTML disabled for untrusted documents, and call `markdown.utils.escapeHtml()` before interpolating token text into HTML.
 
-### สร้างปลั๊กอินแบบ Mermaid
+### Creating a Mermaid-style plugin
 
-ใช้ `registerFence('flow', 'demo-flow')` เมื่อปลั๊กอินอ่านข้อมูลจากบล็อกที่ขึ้นต้นด้วยสาม backticks และชื่อภาษา เช่น
+Use `registerFence('flow', 'demo-flow')` when a plugin reads from a triple-backtick code fence with a language identifier, such as:
 
 ~~~~markdown
 ```flow
@@ -268,15 +269,15 @@ const flowPlugin = {
 const engine = createEngine().use(flowPlugin)
 ```
 
-ใน `connectedCallback()` ให้อ่านข้อมูลจาก `this.textContent` และอ่านชื่อภาษาพร้อมตัวเลือกหลัง backticks จาก `this.dataset.info` เช่น `flow compact` MDE escape เนื้อหาและตัวเลือกก่อนส่งเข้า element ให้ใช้ `textContent` เมื่อแสดงข้อความ หรือใช้ renderer ที่รองรับข้อมูลจากผู้ใช้เมื่อต้องการสร้างแผนภาพ
+Inside `connectedCallback()`, read the fence content from `this.textContent` and the language plus info string from `this.dataset.info` (for example, `flow compact`). MDE escapes content and options before passing them to the element; use `textContent` when displaying text, or a renderer safe for untrusted input when drawing diagrams.
 
-ชื่อภาษาไม่สนตัวพิมพ์เล็กใหญ่ การลงทะเบียนมีผลต่อ engine ที่ติดตั้งปลั๊กอินเท่านั้น โดยชื่อภาษาที่ไม่ได้ลงทะเบียนยังแสดงเป็นโค้ดตามปกติ Mermaid ใช้กลไกเดียวกัน ถ้าต้องการเปลี่ยน renderer ของ Mermaid ให้ลงทะเบียนชื่อ `mermaid` กับแท็กใหม่ ตัวที่ลงทะเบียนล่าสุดมีผล
+Language names are case-insensitive. Registrations apply only to the engine where the plugin is installed; unregistered languages continue to render as regular code blocks. Mermaid uses the same mechanism—to replace the Mermaid renderer, register `mermaid` with a new tag (the last registration wins).
 
-เลือก **Plugins** ใน Playground เพื่อลอง `flow` ใช้ `->` หรือ `→` คั่นแต่ละขั้นตอน แผนภาพจะเรียงแนวตั้งเมื่อพื้นที่แคบหรือมีมากกว่าสี่ขั้นตอน ตัวอย่างอยู่ใน `examples/flow-plugin.js`
+Select **Plugins** in the Playground to try `flow`. Separate steps with `->` or `→`; the diagram stacks vertically in narrow containers or when there are more than four steps. See the implementation in `examples/flow-plugin.js`.
 
-### Block และ Inline directive
+### Block and inline directives
 
-ใช้ directive เมื่อ component ต้องรับเนื้อหาที่ผ่านการแปลง Markdown แล้ว ลงทะเบียนชื่อกับ Custom Element ภายใน `setup()`
+Use directives when a component needs to receive already-rendered Markdown content. Register directive names with Custom Elements inside `setup()`.
 
 ```js
 const directives = {
@@ -292,7 +293,7 @@ const directives = {
 }
 ```
 
-ให้แอปลงทะเบียน `acme-notice` ด้วย `customElements.define()` และใช้ slot เพื่อแสดง Markdown ที่เรนเดอร์แล้ว ตัวอย่างนี้ให้ badge อ่านค่าที่ส่งมาจาก Markdown และแสดงเนื้อหาผ่าน slot
+Register `acme-notice` with `customElements.define()` and render its Markdown children via `<slot>`. In this example, the badge reads the attribute passed from Markdown and projects its content through a slot:
 
 ```js
 customElements.define('acme-badge', class extends HTMLElement {
@@ -308,31 +309,31 @@ customElements.define('acme-badge', class extends HTMLElement {
 
 ~~~~markdown
 :::: notice {variant="warning"}
-**ตรวจสอบก่อนเผยแพร่** :badge[ฉบับร่าง]{variant=muted}
+**Review before publishing** :badge[Draft]{variant=muted}
 
 ::: notice
-- กล่องด้านในยังรองรับ Markdown
+- Nested blocks still support Markdown
 :::
 ::::
 ~~~~
 
-- ชื่อ directive ใช้ตัวพิมพ์เล็ก ตัวเลข และขีดกลาง โดยเริ่มด้วยตัวอักษร
-- Block เปิดด้วย colon อย่างน้อยสามตัวตามด้วยชื่อ ปิดด้วย colon อย่างน้อยเท่ากับตัวเปิดบนบรรทัดของตัวเอง เมื่อต้องการซ้อนใช้ colon ของบล็อกด้านนอกยาวกว่าด้านใน บรรทัด colon ใน code fence เป็นส่วนหนึ่งของโค้ด
-- Inline ใช้ `:ชื่อ[ข้อความ]` ข้อความรองรับ Markdown ในบรรทัดเดียว เช่น ตัวหนาและตัวเอียง ใช้ backslash เพื่อเขียนวงเล็บเหลี่ยมเป็นข้อความ
-- ตัวเลือกเป็น `{key=value key2="หลายคำ"}` รองรับค่าแบบไม่ใส่เครื่องหมาย คำพูดเดี่ยว และคำพูดคู่ MDE ส่งเป็น `data-*` ที่ escape แล้ว อ่าน `variant` ด้วย `this.dataset.variant`
-- ชื่อที่ไม่ได้ลงทะเบียนคงเป็น Markdown ปกติ หากลงทะเบียนชื่อซ้ำในประเภทเดียวกัน ตัวล่าสุดมีผลสำหรับ engine นั้น ปลั๊กอินที่ส่ง `options.attributes` ระบุคีย์ที่รับได้ กำหนด `required: true` เมื่อต้องการค่าที่ไม่ว่าง และใช้ `values` เพื่อจำกัดค่าที่รับได้
+- Directive names use lowercase letters, digits, and hyphens, starting with a letter.
+- Block directives open with at least three colons followed by the name, and close with at least as many colons on their own line. When nesting, use more colons for the outer block than the inner block. Colon lines inside code fences are treated as code.
+- Inline directives use `:name[text]`. The text supports inline Markdown such as bold and italic; escape square brackets with a backslash.
+- Options use `{key=value key2="multiple words"}` with unquoted, single-quoted, or double-quoted values. MDE exposes them as escaped `data-*` attributes (e.g., read `variant` via `this.dataset.variant`).
+- Unregistered names remain plain Markdown. Registering the same name twice in the same category replaces the previous handler for that engine. Plugins passing `options.attributes` can declare allowed keys, set `required: true` for non-empty values, and restrict allowed values with `values`.
 
-### Front matter และ post-render hook
+### Front matter and post-render hook
 
-เปิด front matter จากปลั๊กอินด้วย `enableFrontMatter()` แล้วเขียน YAML mapping คร่อมด้วย `---` ที่บรรทัดแรกของเอกสาร
+Enable front matter from a plugin with `enableFrontMatter()`, then place a YAML mapping fenced by `---` at the first line of the document.
 
 ~~~~markdown
 ---
-title: คู่มือการใช้งาน
+title: User guide
 toc: true
 ---
 
-# เริ่มต้น
+# Getting started
 ~~~~
 
 ```js
@@ -354,38 +355,38 @@ engine.render(source, document.querySelector('#post'), { env })
 console.log(env.frontMatter)
 ```
 
-ข้อมูลอยู่ที่ `env.frontMatter` และไม่แสดงในเนื้อหา การแปลงจะคงเลขบรรทัดเดิมไว้สำหรับ event ของงาน หาก YAML ที่มีตัวปิดไม่ถูกต้อง จะคงข้อความเดิมไว้ให้แก้ต่อและรายงานข้อความผิดพลาดใน `env.frontMatterError` รองรับ mapping ที่มีข้อมูลซ้อนกัน และปิด YAML aliases
+Parsed data is available on `env.frontMatter` and stripped from the rendered body. Line numbers are preserved so task events still match the source. If a closed YAML block is invalid, MDE keeps the raw text in place and reports the error in `env.frontMatterError`. Nested mappings are supported; YAML aliases are disabled.
 
-`afterRender(callback)` ทำงานแบบ synchronous ตามลำดับที่ลงทะเบียน หลังใช้ component overrides และก่อนนำเอกสารเข้า target ใช้ `root` เพื่ออ่านโครงสร้างและสร้างสารบัญ หรือเติม attributes จาก metadata ช่วงนี้ยังวัดขนาดที่แสดงบนหน้าจอไม่ได้ และ component ที่โหลดแบบ async อาจยังไม่พร้อมใช้งาน
+`afterRender(callback)` runs synchronously in registration order after component overrides are applied and before the document is mounted into `target`. Use `root` to inspect the tree, build a table of contents, or set attributes from metadata. Layout measurements are not yet available at this stage, and async-loaded components may not be ready yet.
 
-เลือก **Plugin directives** ใน Playground เพื่อทดสอบทั้งสอง directive, front matter, สารบัญ และ code fence `flow` ในเอกสารเดียวกัน ดูโค้ดใน `examples/directives-plugin.js`
+Select **Plugin directives** in the Playground to test both directive types, front matter, a table of contents, and `flow` code fences in a single document. See the code in `examples/directives-plugin.js`.
 
-## รายการ Component
+## Components
 
-| Markdown | Component | การทำงาน |
+| Markdown | Component | Behavior |
 | --- | --- | --- |
-| เอกสาร | mde-document | ขอบเขตเอกสารและธีม |
-| H1 ถึง H6 | mde-heading | สร้าง ID รองรับภาษาไทย เติมเลขเมื่อซ้ำ มีลิงก์และปุ่มคัดลอก |
-| ย่อหน้า | mde-paragraph | กำหนดความกว้าง ระยะบรรทัด และ drop cap |
-| เส้นคั่น | mde-divider | เลือกรูปแบบและป้ายข้อความ |
-| รายการ | mde-list | คง ol, ul, li และลำดับซ้อน |
-| งาน | mde-task-list, mde-task-item | checkbox พร้อม event |
-| โค้ดสั้น | mde-inline-code | คลิกเพื่อคัดลอก |
-| บล็อกโค้ด | mde-code-block | Highlight.js ชุด common เลขบรรทัด คัดลอก และตัดบรรทัด |
-| ข้อความอ้างอิง | mde-callout | quote, tip, note, info, important, warning, caution |
-| ตาราง | mde-table | เลื่อนแนวนอน ค้นหาและเรียงตามคอลัมน์ |
-| ลิงก์ | mde-link | แสดงปลายทางเมื่อชี้ เปิดเว็บภายนอกในแท็บใหม่ |
-| รูปภาพ | mde-image | โหลดเมื่อใกล้จอ ใช้ title หรือ alt เป็นคำบรรยาย คลิกซูม ยกเว้นรูปที่เป็นลิงก์ |
-| เชิงอรรถ | mde-footnote | แสดงเมื่อชี้หรือโฟกัส |
-| แผนภาพ | mde-mermaid | กดบวกหรือลบเพื่อซูม ลากเพื่อเลื่อน |
-| สมการ | mde-math | KaTeX ทั้งแบบในบรรทัดและแยกบล็อก |
-| เนื้อหาพับได้ | mde-details | ใช้ details และ summary ของเบราว์เซอร์ |
+| Document | `mde-document` | Document boundary and theme scope |
+| H1–H6 | `mde-heading` | Generates IDs (including Unicode/Thai), deduplicates with suffixes, adds anchor link and copy button |
+| Paragraph | `mde-paragraph` | Controls measure, line height, and drop cap |
+| Horizontal rule | `mde-divider` | Configurable variant and centered label |
+| List | `mde-list` | Preserves `ol`, `ul`, `li`, and nesting |
+| Task list | `mde-task-list`, `mde-task-item` | Interactive checkboxes with change events |
+| Inline code | `mde-inline-code` | Click to copy |
+| Code block | `mde-code-block` | Highlight.js common bundle, line numbers, copy button, and line wrapping |
+| Blockquote | `mde-callout` | Supports `quote`, `tip`, `note`, `info`, `important`, `warning`, and `caution` |
+| Table | `mde-table` | Horizontal scroll, search filter, and column sorting |
+| Link | `mde-link` | Shows destination on hover; opens external links in a new tab |
+| Image | `mde-image` | Lazy loads near viewport, uses `title` or `alt` as caption, click-to-zoom (except linked images) |
+| Footnote | `mde-footnote` | Displays popover on hover or focus |
+| Diagram | `mde-mermaid` | Zoom with `+`/`-` and drag to pan |
+| Math | `mde-math` | KaTeX inline and display equations |
+| Collapsible | `mde-details` | Uses native `<details>` and `<summary>` |
 
-คง strong, em, s และส่วนย่อยของตารางเป็น native HTML เพื่อลดจำนวน Shadow Root ใช้ API render เพื่อสร้างโครงสร้างภายในที่แต่ละ component ต้องใช้
+`strong`, `em`, `s`, and table sub-elements remain native HTML to minimize Shadow Root overhead. Use the render API to generate the internal structure each component expects.
 
-## ตัวอย่างไวยากรณ์
+## Syntax examples
 
-เพิ่มช่วงบรรทัดในวงเล็บปีกกาหลังชื่อภาษา ภาษาที่ไม่รู้จักจะแสดงเป็นข้อความธรรมดา
+Add line ranges in curly braces after the language name. Unrecognized languages render as plain text.
 
 ~~~~markdown
 ```js {1,3-4}
@@ -396,11 +397,11 @@ console.log(c)
 ```
 
 > [!TIP]
-> ข้อแนะนำ
+> Helpful advice
 
-อ่านต่อได้ที่เชิงอรรถ[^1]
+Read more in the footnote[^1].
 
-[^1]: รายละเอียดเพิ่มเติม
+[^1]: Additional details
 
 $E=mc^2$
 
@@ -414,17 +415,17 @@ flowchart LR
 ```
 
 <details>
-<summary>อ่านเพิ่ม</summary>
+<summary>Read more</summary>
 
-เนื้อหา **Markdown**
+**Markdown** content
 </details>
 ~~~~
 
-เขียน details แยกบรรทัดตามตัวอย่าง ใช้ `<details open>` เพื่อเปิดไว้ตั้งแต่ต้น รองรับ summary แบบข้อความล้วนและกล่องชั้นเดียว
+Write `<details>` across separate lines as shown above. Use `<details open>` to expand it by default. Plain-text summaries and single-level disclosures are supported.
 
-## ธีม
+## Themes
 
-เลือก `light`, `dark` หรือ `ocean` ผ่าน `render(..., { theme })` หรือกดปุ่มธีมใน Playground ตั้ง `root.dataset.theme = 'dark'` เพื่อเปลี่ยนธีมโดยคงแท็บและตัวกรองที่ใช้อยู่ หากเลือก preset ให้กำหนด CSS variables บน `mde-document` โดยตรงเพื่อปรับทับค่าสีของ preset
+Choose `light`, `dark`, or `ocean` via `render(..., { theme })` or the theme toggle in the Playground. Set `root.dataset.theme = 'dark'` to switch themes while keeping active tabs and table filters intact. When using a preset, set CSS custom properties directly on `mde-document` to override preset colors:
 
 ```css
 #post > mde-document {
@@ -441,23 +442,22 @@ flowchart LR
 }
 ```
 
-## เผยแพร่เป็น HTML
+## Publishing as HTML
 
-เลือกธีมแล้วกด **Export .html** ใน Playground ดับเบิลคลิกเปิด `mde-document.html` ในเบราว์เซอร์ ส่งไฟล์ให้ผู้อื่น หรืออัปโหลดไฟล์เดียวไปยัง static hosting ได้เลย
+Pick a theme and click **Export .html** in the Playground. Double-click `mde-document.html` to open it in a browser, share it with others, or upload it as a single file to any static host.
 
-ไฟล์ HTML ฝัง CSS, JavaScript, ฟอนต์สมการ และรูปประกอบของตัวอย่าง **Media & details** ธีม ปลั๊กอินตัวอย่าง แท็บ ตาราง สมการ แผนภาพ และ demo ใช้ได้เมื่อเปิดไฟล์โดยตรง รูปจาก URL ภายนอกยังโหลดจากต้นทาง ส่วนรูปอื่นที่อ้างด้วยพาธสัมพัทธ์จะอ้างจากตำแหน่งของไฟล์ HTML สถานะ checklist เริ่มจาก Markdown ที่ส่งออกและบันทึกต่อเมื่อเบราว์เซอร์เปิดให้ใช้ localStorage
+The exported HTML embeds CSS, JavaScript, math fonts, and the bundled images for the **Media & details** example. Themes, sample plugins, tabs, tables, math, diagrams, and demos all work when opened directly from disk. External image URLs still load from their origin, while other relative image paths resolve relative to the HTML file's location. Checklist state starts from the exported Markdown and persists when the browser allows `localStorage`.
 
-## ขอบเขตการใช้งาน
+## Scope and limitations
 
-- ใช้กับ browser และ bundler ที่รองรับ ESM, CSS และ dynamic import ไม่มี SSR
-- ใช้ HTTPS หรือ localhost เพื่อให้ Clipboard API ทำงาน
-- ปิด raw HTML ยกเว้นรูปแบบ details ที่กำหนด และกรอง HTML จาก parser ด้วย DOMPurify ก่อนแสดงผล Mermaid ใช้ strict mode และกรอง SVG แยก รูปภายนอกยังส่งคำขอไปยังเว็บไซต์ต้นทาง
-- เปิด `allowDemos` เฉพาะเอกสารที่เชื่อถือได้ Playground และ HTML ที่ส่งออกเปิดตัวเลือกนี้ โค้ดเริ่มทำงานเมื่อกด Run ใน sandbox iframe ที่แยก origin และใช้ Content Security Policy จำกัดการโหลดทรัพยากร ผู้ใช้ควรตรวจโค้ดก่อนกด Run เพราะ demo ยังเรียกใช้ JavaScript และนำทางภายใน iframe ของตัวเองได้
-- หากรับเอกสารจากบุคคลอื่น ควรกำหนดเพดานขนาดและนโยบายแหล่งรูปภาพที่แอปก่อน render ตัว engine ประมวลผลเอกสารทั้งฉบับใน main thread
+- Targets browsers and bundlers supporting ESM, CSS, and dynamic imports; no SSR.
+- Requires HTTPS or `localhost` for the Clipboard API to work.
+- Raw HTML is disabled except for the supported `<details>` format, and parser HTML output is sanitized with DOMPurify before rendering. Mermaid runs in strict mode with separate SVG sanitization. External images still make requests to their origin hosts.
+- Enable `allowDemos` only for trusted documents. The Playground and exported HTML enable this option. Demo code only runs when clicked, inside a sandboxed cross-origin iframe with a Content Security Policy restricting resource loading. Users should still review code before running it, as demos can execute JavaScript and navigate within their own iframe.
+- When accepting documents from untrusted sources, enforce size limits and image-source policies in your application before rendering. The engine processes the entire document on the main thread.
 
+## Contributing
 
-## ร่วมพัฒนา
+Read the setup and testing instructions in the [Contributing Guide](CONTRIBUTING.md). This project is licensed under the [MIT License](LICENSE).
 
-อ่านขั้นตอนติดตั้งและทดสอบใน [คู่มือสำหรับผู้ร่วมพัฒนา](CONTRIBUTING.md) โปรเจกต์ใช้ [MIT License](LICENSE)
-
-ดูที่มาของภาพมาสคอตทั้งสองรุ่นใน [บันทึกงานภาพ](public/brand/README.md)
+See the background on both mascot illustrations in [Brand Assets Notes](public/brand/README.md).

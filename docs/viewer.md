@@ -1,33 +1,33 @@
 # Web Component
 
-ใช้ `<mde-viewer>` เพื่อแสดง Markdown จาก HTML หรือไฟล์ โดยให้ component จัดการการโหลดและเรนเดอร์เอกสาร
+Use `<mde-viewer>` to render Markdown from inline HTML or external files, letting the component handle loading and rendering automatically.
 
-## ลงทะเบียนและแสดงเอกสาร
+## Registering and rendering documents
 
-ในแอป Vite ที่ติดตั้ง `mde` แล้ว ให้เพิ่ม `import 'mde/viewer'` ในไฟล์ JavaScript หลัก การ import นี้ลงทะเบียน `<mde-viewer>` ให้เบราว์เซอร์
+In a Vite app with `mde` installed, add `import 'mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
 
 ```html
 <mde-viewer theme="ocean">
   <script type="text/markdown">
-    # คู่มือการใช้งาน
+    # User guide
 
-    - [ ] อ่านขั้นตอนติดตั้ง
-    - [ ] ทดลองใช้งาน
+    - [ ] Read installation steps
+    - [ ] Try it out
   </script>
 </mde-viewer>
 
 <mde-viewer src="/docs/product-guide.md" ui></mde-viewer>
 ```
 
-วางไฟล์ให้เว็บเสิร์ฟเป็น Markdown เช่น `public/docs/product-guide.md` ในแอป Vite ลิงก์และรูปภาพที่ใช้พาธสัมพัทธ์จะยึดตำแหน่งของไฟล์ต้นฉบับ ส่วนไฟล์ข้ามโดเมนต้องเปิด CORS ให้กับแอป
+Place files where your server serves them as Markdown (for example, `public/docs/product-guide.md` in a Vite app). Relative links and images resolve against the source file's location; cross-origin files must allow CORS for your app.
 
-บล็อก Media ของ MDE UI เช่น `video`, `audio` และ `track` ใช้ตำแหน่งไฟล์ต้นฉบับเป็นฐานของพาธเช่นกัน เมื่อกำหนด Markdown แบบ inline หรือผ่าน `viewer.markdown` จะใช้ URL ของหน้าเว็บ
+MDE UI media blocks such as `video`, `audio`, and `track` also resolve relative paths against the source file's location. When using inline Markdown or `viewer.markdown`, they resolve against the page URL.
 
-`ui` เป็น boolean attribute เพิ่มเมื่อจะใช้ปลั๊กอิน MDE UI เช่น `:badge[Beta]`, `::: card` หรือ code fence ภาษา `flow` คอมโพเนนต์จะโหลดชุดปลั๊กอินเมื่อมีแอตทริบิวต์นี้ หากต้องการปิดให้เอาแอตทริบิวต์ออก
+`ui` is a boolean attribute. Add it when using MDE UI plugins such as `:badge[Beta]`, `::: card`, or `flow` code fences. The component loads the UI plugin suite when this attribute is present; remove the attribute to disable it.
 
-## อัปเดตเอกสารจาก JavaScript
+## Updating documents from JavaScript
 
-ตั้ง Markdown จาก JavaScript ได้โดยกำหนดพร็อพเพอร์ตี `markdown` ค่านั้นมีลำดับก่อน `src` และ Markdown แบบ inline ตั้งเป็น `null` เพื่อกลับไปใช้ค่าจาก HTML
+Set Markdown from JavaScript via the `markdown` property. It takes precedence over `src` and inline Markdown. Set it to `null` to fall back to HTML attributes or the inline script.
 
 ```js
 import 'mde/viewer'
@@ -39,29 +39,29 @@ viewer.addEventListener('mde-render', ({ detail }) => {
 viewer.addEventListener('mde-error', ({ detail }) => {
   console.error(detail.error)
 })
-viewer.markdown = '# เอกสารที่อัปเดตแล้ว'
+viewer.markdown = '# Updated document'
 ```
 
-## แอตทริบิวต์และพร็อพเพอร์ตี
+## Attributes and properties
 
-| ชื่อ                 | การใช้งาน                                 |
-| ------------------ | ---------------------------------------- |
-| `src`              | URL ของไฟล์ Markdown                      |
-| `markdown`         | พร็อพเพอร์ตี JavaScript รับสตริงหรือ `null`    |
-| `theme`            | `light`, `dark` หรือ `ocean`              |
-| `anchor-prefix`    | คำนำหน้าสำหรับ ID หัวข้อและลิงก์ภายใน          |
-| `task-storage-key` | เปิดการบันทึกสถานะ checklist ตามคีย์ของเอกสาร |
-| `ui`               | เปิดชุดปลั๊กอิน [MDE UI](ui.md) เมื่อมีแอตทริบิวต์นี้ |
-| `allow-form-requests` | ใช้ร่วมกับ `ui` เพื่ออนุญาตให้เอกสารเรียก API และเปลี่ยนหน้าหลังส่งฟอร์ม |
+| Name | Description |
+| --- | --- |
+| `src` | URL of a Markdown file |
+| `markdown` | JavaScript property accepting a string or `null` |
+| `theme` | `light`, `dark`, or `ocean` |
+| `anchor-prefix` | Prefix for heading IDs and internal links |
+| `task-storage-key` | Enables checklist persistence under the given document key |
+| `ui` | Enables the [MDE UI](ui.md) plugin suite when present |
+| `allow-form-requests` | Used with `ui` to allow documents to call APIs and redirect after form submission |
 
-ลำดับแหล่ง Markdown คือ `markdown` → `src` → `<script type="text/markdown">` ภายใน viewer
+Markdown source precedence is `markdown` → `src` → `<script type="text/markdown">` inside the viewer.
 
 ## Events
 
-ดู [Events API](events.md) สำหรับตัวอย่างรับ event จาก Viewer และองค์ประกอบภายในเอกสาร
+See the [Events API](events.md) for examples of listening to events from the viewer and elements inside the document.
 
-| Event             | ข้อมูลใน `detail`                                              |
-| ----------------- | ------------------------------------------------------------ |
-| `mde-render`      | `{ root, env }` หลังแสดงเอกสาร ใช้ `env.diagnostics` อ่านผลตรวจ |
-| `mde-error`       | `{ error }` เมื่อโหลดหรือประมวลผลเอกสารล้มเหลว                   |
-| `mde-task-change` | `{ title, index, line, checked }` จาก checklist ภายในเอกสาร  |
+| Event | `detail` payload |
+| --- | --- |
+| `mde-render` | `{ root, env }` after rendering; read `env.diagnostics` for validation results |
+| `mde-error` | `{ error }` when loading or rendering fails |
+| `mde-task-change` | `{ title, index, line, checked }` from checklists inside the document |

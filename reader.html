@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/playground/reader.css" />
   </head>
   <body>
-    <a class="reader-skip" href="#document" lang="th">ข้ามไปยังเนื้อหา</a>
+    <a class="reader-skip" href="#document">Skip to content</a>
     <header class="reader-header">
       <div class="reader-header-inner">
         <a class="reader-brand" href="%BASE_URL%docs/">
@@ -21,14 +21,14 @@
       </div>
     </header>
     <div class="reader-layout">
-      <details class="reader-sidebar" lang="th">
-        <summary>เมนูเอกสาร</summary>
-        <nav aria-label="เมนูเอกสาร"></nav>
+      <details class="reader-sidebar">
+        <summary>Documentation menu</summary>
+        <nav aria-label="Documentation menu"></nav>
       </details>
-      <details class="reader-outline" lang="th" hidden>
-        <summary>ในหน้านี้</summary>
-        <nav aria-label="ในหน้านี้">
-          <p aria-hidden="true">ในหน้านี้</p>
+      <details class="reader-outline" hidden>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
+          <p aria-hidden="true">On this page</p>
           <ul></ul>
         </nav>
       </details>
@@ -39,7 +39,7 @@
           aria-busy="true"
           tabindex="-1"
         >
-          <p id="reader-status" role="status" lang="th">กำลังโหลดเอกสาร…</p>
+          <p id="reader-status" role="status">Loading document…</p>
         </main>
       </div>
     </div>

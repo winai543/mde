@@ -1,10 +1,10 @@
-# Events ของ MDE และ MDE UI
+# MDE & MDE UI Events
 
-ใช้ `addEventListener()` รับการเปลี่ยนแปลงจากเอกสาร เช่น ติ๊ก checklist เปลี่ยนแท็บ กรอง Dashboard หรือเลื่อนสไลด์ ข้อมูลของแต่ละ event อยู่ใน `event.detail` ใช้ตัวอย่างด้านล่างร่วมกับ [Engine API](engine.md) หรือ [Web Component](viewer.md)
+Use `addEventListener()` to react to document interactions such as toggling checklists, switching tabs, filtering dashboards, or advancing slides. Event payloads live on `event.detail`. Combine the examples below with the [Engine API](engine.md) or [Web Component](viewer.md).
 
-## เริ่มรับ Event
+## Getting started with events
 
-วาง `<article id="post"></article>` ในหน้า แล้วลงทะเบียน listener บน `post` ซึ่งเป็น element ครอบเอกสาร เมื่อเรนเดอร์ใหม่ listener ยังคงอยู่ที่เดิม
+Place `<article id="post"></article>` on the page and attach listeners to `post`, the element wrapping the document. Listeners stay attached across re-renders.
 
 ```js
 import { createEngine } from 'mde'
@@ -17,20 +17,20 @@ post.addEventListener('mde-task-change', ({ detail }) => {
   console.log(detail.line, detail.checked)
 })
 
-engine.render('# เตรียมเอกสาร\n\n- [ ] ตรวจคู่มือ', post)
+engine.render('# Prepare docs\n\n- [ ] Review guide', post)
 ```
 
-Events ด้านล่างเป็น `CustomEvent` ที่มี `bubbles: true` และ `composed: true` จึงรับได้จาก element ครอบเอกสารแม้ปุ่มอยู่ใน Shadow DOM ใช้ `event.currentTarget` อ้าง element ที่ลงทะเบียน และใช้ `event.composedPath()` หากต้องระบุต้นทางภายในเอกสารหลังผ่าน Shadow DOM
+All events below are `CustomEvent` instances with `bubbles: true` and `composed: true`, so you can listen on a wrapper element even when controls live inside Shadow DOM. Use `event.currentTarget` to reference the registered element and `event.composedPath()` when you need the inner source across shadow boundaries.
 
-ถ้าแอปถอดหน้าหรือเปลี่ยน route สามารถผูก listener กับ `AbortController` แล้วเรียก `controller.abort()` เมื่อถอดหน้า TypeScript รู้จัก `event.detail` เมื่อ import `mde`, `mde/viewer` หรือ `mde/ui` ตามคอมโพเนนต์ที่ใช้
+If your app unmounts views or changes routes, attach listeners with an `AbortController` and call `controller.abort()` on cleanup. TypeScript infers `event.detail` when you import `mde`, `mde/viewer`, or `mde/ui`.
 
-## โหลดและแสดงเอกสาร
+## Document loading and rendering
 
-สอง event ในส่วนนี้ส่งจาก `<mde-viewer>` วาง `<mde-viewer id="viewer" ui></mde-viewer>` ในหน้าและ import `mde/viewer` หากเรียก `engine.render()` โดยตรง เมธอดคืน root และเขียนผลตรวจใน `env` ทันที
+The two events in this section are dispatched by `<mde-viewer>`. Place `<mde-viewer id="viewer" ui></mde-viewer>` on the page and import `mde/viewer`. If you call `engine.render()` directly, it returns the root and writes diagnostics to `env` synchronously.
 
 ### mde-render
 
-ส่งเมื่อ Viewer นำเอกสารเข้า DOM สำเร็จ ใช้ `detail.root` เข้าถึงเอกสาร และ `detail.env.diagnostics` ตรวจ directive ตัวอย่างนี้แสดงจำนวนคำเตือนเมื่อเอกสารเปลี่ยน ส่วนการไฮไลต์โค้ด สมการ และ Mermaid อาจยังโหลดต่อหลัง event นี้
+Fired after the viewer mounts a rendered document into the DOM. Use `detail.root` to inspect the document and `detail.env.diagnostics` to read directive validation results. Syntax highlighting, math, and Mermaid diagrams may finish loading after this event.
 
 ```js
 import 'mde/viewer'
@@ -40,45 +40,45 @@ viewer.addEventListener('mde-render', ({ detail: { root, env } }) => {
   console.log(root.querySelector('h1')?.textContent)
   console.log(env.diagnostics?.length ?? 0, 'directive issues')
 })
-viewer.markdown = '# คู่มือทีม'
+viewer.markdown = '# Team handbook'
 ```
 
 ### mde-error
 
-ส่งเมื่อ Viewer โหลดหรือเรนเดอร์เอกสารล้มเหลว ใช้ `detail.error` แสดงสถานะหรือเก็บข้อมูลสำหรับดีบัก ตัวอย่างนี้รับข้อผิดพลาดจาก URL ที่ไม่มีไฟล์
+Fired when the viewer fails to fetch or render a document. Use `detail.error` to display an error state or log diagnostic info.
 
 ```js
 import 'mde/viewer'
 
 const viewer = document.querySelector('#viewer')
 viewer.addEventListener('mde-error', ({ detail: { error } }) => {
-  console.error('เปิดเอกสารไม่สำเร็จ', error)
+  console.error('Failed to open document', error)
 })
 viewer.setAttribute('src', '/docs/missing.md')
 ```
 
-ถ้าเคยกำหนด `viewer.markdown` ให้ตั้งเป็น `null` เพื่อให้ Viewer กลับไปโหลดจาก `src`
+If you previously set `viewer.markdown`, reset it to `null` so the viewer falls back to loading `src`.
 
-## โต้ตอบกับเอกสาร
+## Document interactions
 
-ตัวอย่างต่อไปนี้ใช้ `post` จากส่วนเริ่มต้น เปลี่ยน Markdown ที่ส่งให้ `engine.render()` ให้มีองค์ประกอบตามที่อธิบาย หรือใช้เอกสารตัวอย่างที่ลิงก์ไว้
+The examples below reuse `post` from the setup above. Pass Markdown containing the corresponding elements to `engine.render()`, or try the linked sample documents.
 
 ### mde-task-change
 
-ส่งเมื่อเปลี่ยนสถานะงานใน checklist เช่น `- [ ] อ่านคู่มือ` ใช้ `title`, `index`, `line` และ `checked` เพื่อซิงก์กับ editor หรือบันทึกสถานะ `line` เริ่มที่ 1 ส่วน `index` เริ่มที่ 0 และนับเฉพาะงานชื่อเดียวกัน
+Fired when a checklist item (e.g. `- [ ] Read the guide`) is toggled. Use `title`, `index`, `line`, and `checked` to sync with an editor or persist state. `line` is 1-based; `index` is 0-based and counts only tasks with the same title.
 
 ```js
 const taskStates = new Map()
 post.addEventListener('mde-task-change', ({ detail }) => {
   const { title, index, line, checked } = detail
   taskStates.set(JSON.stringify([title, index]), checked)
-  console.log('อัปเดตบรรทัด', line, checked)
+  console.log('Updated line', line, checked)
 })
 ```
 
 ### mde-tab-change
 
-ส่งจากชุด `tabs` เมื่อเลือกแท็บอื่นด้วยเมาส์หรือคีย์บอร์ด ใช้ `label` ระบุชุดแท็บ และใช้ `index`, `previousIndex` กับ `title` จดจำตัวเลือก โดยทั้งสอง index เริ่มที่ 0 ลองใน [Product guide](../examples/product-guide.md)
+Fired by a `tabs` block when another tab is selected via mouse or keyboard. Use `label` to identify the tab group, and `index`, `previousIndex` (both 0-based), and `title` to track the selection. Try it in [Product guide](../examples/product-guide.md).
 
 ```js
 post.addEventListener('mde-tab-change', ({ detail }) => {
@@ -89,78 +89,78 @@ post.addEventListener('mde-tab-change', ({ detail }) => {
 
 ### mde-table-filter
 
-ส่งเมื่อพิมพ์ในช่องค้นหาของตาราง Markdown หรือ `data-table` ใช้ `query`, `visibleRows` และ `totalRows` แสดงผลสรุปใน UI ของแอป
+Fired when typing in the search filter of a Markdown table or `data-table`. Use `query`, `visibleRows`, and `totalRows` to show summaries in your app UI.
 
 ```js
 post.addEventListener('mde-table-filter', ({ detail }) => {
   const { visibleRows, totalRows } = detail
-  console.log(`แสดง ${visibleRows} จาก ${totalRows} แถว`)
+  console.log(`Showing ${visibleRows} of ${totalRows} rows`)
 })
 ```
 
 ### mde-table-sort
 
-ส่งเมื่อกดหัวคอลัมน์เพื่อเรียงตาราง `column` เริ่มที่ 0 ส่วน `label` คือชื่อคอลัมน์และ `direction` เป็น `ascending` หรือ `descending` ใช้บอกสถานะการเรียงข้างตาราง
+Fired when a column header is clicked to sort a table. `column` is 0-based, `label` is the header text, and `direction` is `ascending` or `descending`.
 
 ```js
 post.addEventListener('mde-table-sort', ({ detail: { column, label, direction } }) => {
-  console.log(`เรียงคอลัมน์ที่ ${column + 1} (${label}) แบบ ${direction}`)
+  console.log(`Sorted column ${column + 1} (${label}) ${direction}`)
 })
 ```
 
 ### mde-disclosure-toggle
 
-ส่งเมื่อเปิดหรือพับ `<details>` ใน Markdown หรือบล็อก `::: disclosure` ของ MDE UI ใช้ `open` และ `title` เพื่อปรับข้อมูลข้างแผงหรือติดตามว่าเปิดหัวข้อไหน ลองใน [MDE UI demo](../examples/mde-ui.md)
+Fired when a Markdown `<details>` element or an MDE UI `::: disclosure` block is opened or collapsed. Use `open` and `title` to sync side panels or track which sections are expanded. Try it in [MDE UI demo](../examples/mde-ui.md).
 
 ```js
 post.addEventListener('mde-disclosure-toggle', ({ detail: { open, title } }) => {
-  if (open) console.log('เปิดรายละเอียด', title)
+  if (open) console.log('Opened details', title)
 })
 ```
 
 ### mde-spoiler-toggle
 
-ส่งเมื่อผู้ใช้เผยหรือซ่อนข้อความจาก `:spoiler[คำใบ้]{label="เปิดดู"}` ใช้ `revealed` และ `label` เพื่อปรับสถานะของแบบฝึกหัดที่มีคำใบ้
+Fired when a user reveals or hides `:spoiler[Hint]{label="Reveal"}`. Use `revealed` and `label` to track hint usage in exercises.
 
 ```js
 post.addEventListener('mde-spoiler-toggle', ({ detail: { revealed, label } }) => {
-  if (revealed) console.log('ผู้ใช้เปิดคำใบ้', label)
+  if (revealed) console.log('User revealed hint', label)
 })
 ```
 
 ### mde-copy
 
-ส่งเมื่อคำสั่งคัดลอกเสร็จ `kind` เป็น `code-block`, `inline-code` หรือ `permalink` และ `ok` บอกว่าส่งค่าเข้า Clipboard สำเร็จหรือไม่ ใช้กับ toast ของแอป
+Fired when a copy action completes. `kind` is `code-block`, `inline-code`, or `permalink`, and `ok` indicates whether writing to the Clipboard succeeded. Useful for showing app toast notifications.
 
 ```js
 post.addEventListener('mde-copy', ({ detail: { kind, ok } }) => {
-  console.log(ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่สำเร็จ', kind)
+  console.log(ok ? 'Copied' : 'Copy failed', kind)
 })
 ```
 
 ### mde-image-zoom
 
-ส่งเมื่อเปิดหรือปิดหน้าต่างซูมรูป Markdown ที่สามารถกดซูมได้ มี `open`, `src` และ `alt` ตัวอย่างนี้ปรับสถานะในแอปเมื่อดูภาพเต็ม
+Fired when a zoomable Markdown image lightbox opens or closes. Includes `open`, `src`, and `alt`.
 
 ```js
 post.addEventListener('mde-image-zoom', ({ detail: { open, alt } }) => {
-  console.log(open ? 'เปิดภาพเต็ม' : 'ปิดภาพเต็ม', alt)
+  console.log(open ? 'Opened full image' : 'Closed full image', alt)
 })
 ```
 
 ### mde-diagram-zoom
 
-ส่งเมื่อปุ่มบวกหรือลบเปลี่ยนอัตราซูม Mermaid `scale` เท่ากับ `1` ที่ 100% ใช้แสดงตัวเลขซูมใน toolbar ของแอป
+Fired when the `+` or `-` buttons change a Mermaid diagram's zoom level. `scale` is `1` at 100%.
 
 ```js
 post.addEventListener('mde-diagram-zoom', ({ detail: { scale } }) => {
-  console.log(`ซูม ${Math.round(scale * 100)}%`)
+  console.log(`Zoom ${Math.round(scale * 100)}%`)
 })
 ```
 
 ### mde-demo-action
 
-ส่งจากบล็อก `demo` ที่อนุญาตให้รันด้วย `allowDemos: true` โดย `action` เป็น `run`, `restart`, `stop`, `view` หรือ `resize` ทุกครั้งมี `title` และสองกรณีหลังมี `view` หรือ `width` เพิ่มตามลำดับ ใช้ติดตามการควบคุม preview ตัว event รันเดโมหมายถึงเปิด iframe แล้ว
+Fired by a `demo` block when `allowDemos: true` is enabled. `action` is `run`, `restart`, `stop`, `view`, or `resize`. Every event includes `title`; `view` and `resize` also include `view` or `width`, respectively. The `run` event indicates the sandbox iframe has been created.
 
 ```js
 post.addEventListener('mde-demo-action', ({ detail }) => {
@@ -170,37 +170,37 @@ post.addEventListener('mde-demo-action', ({ detail }) => {
 })
 ```
 
-## Dashboard และ Presentation
+## Dashboards and Presentations
 
-Events ในส่วนนี้ต้องเปิด MDE UI ใช้ [Sales Dashboard](../examples/sales-dashboard.md) และ [Presentation demo](../examples/presentation.md) เป็น Markdown สำหรับทดลองกับตัวอย่าง
+Events in this section require MDE UI. Try them with [Sales Dashboard](../examples/sales-dashboard.md) and [Presentation demo](../examples/presentation.md).
 
 ### mde-dashboard-change
 
-ส่งหลัง Dashboard คำนวณ KPI ตาราง และกราฟใหม่ `action` เป็น `filter`, `drill`, `clear-selection` หรือ `reset` ส่วน `filters` เป็นรายการตัวกรอง, `selection` คือหมวดที่เลือกจากกราฟหรือ `null` และ `datasets` มีจำนวนแถวที่มองเห็นกับจำนวนทั้งหมดของแต่ละชุด
+Fired after a dashboard recalculates its KPIs, tables, and charts. `action` is `filter`, `drill`, `clear-selection`, or `reset`. `filters` holds the active filter values, `selection` is the drilled chart category or `null`, and `datasets` reports visible and total row counts for each dataset.
 
 ```js
 post.addEventListener('mde-dashboard-change', ({ detail }) => {
   console.log(detail.action, detail.filters, detail.selection)
   for (const { dataset, visibleRows, totalRows } of detail.datasets) {
-    console.log(`${dataset}: ${visibleRows}/${totalRows} แถว`)
+    console.log(`${dataset}: ${visibleRows}/${totalRows} rows`)
   }
 })
 ```
 
 ### mde-chart-select
 
-ส่งจากกราฟที่เปิด `"drill": true` เมื่อเลือกหรือยกเลิกหมวดหลัง Dashboard อัปเดตแล้ว ใช้ `dataset`, `field`, `value` และ `selected` เพื่อประสานแผงรายละเอียดของแอปเข้ากับการเลือกจากกราฟ
+Fired by a chart with `"drill": true` when a category is selected or deselected, after the dashboard updates. Use `dataset`, `field`, `value`, and `selected` to sync external detail panels with chart selections.
 
 ```js
 post.addEventListener('mde-chart-select', ({ detail }) => {
   const { dataset, field, value, selected } = detail
-  console.log(selected ? 'เลือกหมวด' : 'ยกเลิกหมวด', dataset, field, value)
+  console.log(selected ? 'Selected category' : 'Cleared category', dataset, field, value)
 })
 ```
 
 ### mde-slide-change
 
-ส่งเมื่อเปลี่ยนหน้าจริง มี `index`, `previousIndex`, `total`, `title` และ `source` โดย `source` เป็น `button`, `keyboard`, `overview`, `presenter` หรือ `hash` ใช้ซิงก์ตัวนับหน้าหรือสถานะกับแอป
+Fired when the active slide changes. Includes `index`, `previousIndex`, `total`, `title`, and `source` (`button`, `keyboard`, `overview`, `presenter`, or `hash`).
 
 ```js
 post.addEventListener('mde-slide-change', ({ detail }) => {
@@ -210,49 +210,49 @@ post.addEventListener('mde-slide-change', ({ detail }) => {
 
 ### mde-presentation-mode
 
-ส่งเมื่อสถานะ `presenting`, `overview`, `notesVisible` หรือ `controlsHidden` เปลี่ยน ใช้ปรับ toolbar ของแอปตามโหมดนำเสนอ
+Fired when `presenting`, `overview`, `notesVisible`, or `controlsHidden` changes. Use it to adapt your app toolbar during presentations.
 
 ```js
 post.addEventListener('mde-presentation-mode', ({ detail }) => {
   document.body.classList.toggle('presenting-slides', detail.presenting)
-  console.log('โน้ตแสดงอยู่', detail.notesVisible)
+  console.log('Notes visible:', detail.notesVisible)
 })
 ```
 
 ### mde-presentation-action
 
-ส่งเมื่อเปิดหรือโฟกัสหน้าต่าง Presenter view หรือเมื่อเริ่มคำขอพิมพ์ มี `action` เป็น `presenter-open` หรือ `print-request` และ `index` คือสไลด์ปัจจุบัน ใช้แสดงสถานะหรือเก็บสถิติการเรียกคำสั่งพิมพ์
+Fired when the Presenter view window is opened/focused or a print request starts. `action` is `presenter-open` or `print-request`, and `index` is the current slide index.
 
 ```js
 post.addEventListener('mde-presentation-action', ({ detail: { action, index } }) => {
-  console.log(action, `สไลด์ ${index + 1}`)
+  console.log(action, `slide ${index + 1}`)
 })
 ```
 
-## พฤติกรรมที่ใช้ Event ของเบราว์เซอร์
+## Native browser events
 
-ใช้ `click` เพื่อรับการกดลิงก์ Markdown และใช้ `keydown` สำหรับคีย์ลัดของแอป ส่วนการเลื่อน ลาก หรือชี้เมาส์เป็น DOM events ตามปกติ Events ชุด MDE รายงานสถานะหรือคำสั่งของคอมโพเนนต์เพื่อให้ฝั่งแอปไม่ต้องอ้างปุ่มภายใน Shadow DOM
+Use standard `click` events for Markdown link clicks and `keydown` for app-level shortcuts. Scrolling, dragging, and hover are regular DOM events. MDE events expose component state and actions so your app never needs to reach inside Shadow DOM.
 
-## Forms และ Dialogs
+## Forms and Dialogs
 
-เปิด MDE UI แล้วใช้ [Forms & Dialogs](../examples/forms-and-dialogs.md) เพื่อทดลอง event เหล่านี้
+Enable MDE UI and try these events with [Forms & Dialogs](../examples/forms-and-dialogs.md).
 
 | Event | `event.detail` |
 | --- | --- |
-| `mde-form-invalid` | `{ formId, errors }` เมื่อการตรวจในหน้าพบข้อผิดพลาด แต่ละรายการมี `name` และ `message` |
-| `mde-form-submit` | `{ formId, data, submitter }` หลังตรวจผ่านและก่อนส่ง API ใช้ `event.preventDefault()` เพื่อจัดการส่งเอง `data` เป็น `FormData` และ `submitter` เป็น `{ name, value }` หรือ `null` |
-| `mde-form-success` | `{ formId, response }` เมื่อ API ตอบ 2xx หรือฟอร์มที่ไม่มี endpoint ส่งในหน้า `response` เป็น `Response` หรือ `null` ใช้ `event.preventDefault()` เพื่อจัดการผลสำเร็จเอง |
-| `mde-form-error` | `{ formId, reason, message, response, errors }` เมื่อส่งไม่สำเร็จ `reason` เป็น `disabled`, `configuration`, `http`, `network`, `timeout` หรือ `canceled` ใช้ `event.preventDefault()` หากแอปจัดการข้อความสถานะหรือ dialog เอง |
-| `mde-form-reset` | `{ formId }` ส่งหลังคืนค่าฟิลด์เป็นค่าเริ่มต้น |
-| `mde-form-button` | `{ formId, name, value }` เมื่อกด `input` ชนิด `button` |
-| `mde-dialog-close` | `{ kind, result }` จาก directive ที่เปิด dialog โดย alert คืน `undefined`, confirm คืน boolean และ prompt คืนข้อความหรือ `null` เมื่อยกเลิก |
+| `mde-form-invalid` | `{ formId, errors }` when client-side validation fails; each error has `name` and `message` |
+| `mde-form-submit` | `{ formId, data, submitter }` after validation passes and before calling the API; call `event.preventDefault()` to handle submission yourself (`data` is `FormData`, `submitter` is `{ name, value }` or `null`) |
+| `mde-form-success` | `{ formId, response }` when an API responds 2xx or a form without an endpoint submits locally (`response` is `Response` or `null`); call `event.preventDefault()` to handle success yourself |
+| `mde-form-error` | `{ formId, reason, message, response, errors }` on failure (`reason` is `disabled`, `configuration`, `http`, `network`, `timeout`, or `canceled`); call `event.preventDefault()` if your app handles status messages or dialogs itself |
+| `mde-form-reset` | `{ formId }` fired after resetting fields to their initial values |
+| `mde-form-button` | `{ formId, name, value }` when an `input` of type `button` is clicked |
+| `mde-dialog-close` | `{ kind, result }` from dialog directives: alert returns `undefined`, confirm returns a boolean, and prompt returns the string or `null` if canceled |
 
 ```js
 post.addEventListener('mde-form-submit', ({ detail }) => {
   if (detail.formId !== 'contact') return
   const email = detail.data.get('email')
   const attachments = detail.data.getAll('attachment')
-  // ส่ง email และ attachments ให้ส่วนประมวลผลของแอป
+  // Pass email and attachments to your app's submission handler
 })
 
 post.addEventListener('mde-dialog-close', ({ detail }) => {
@@ -261,21 +261,21 @@ post.addEventListener('mde-dialog-close', ({ detail }) => {
 })
 ```
 
-ใช้ `getAll()` สำหรับชื่อซ้ำ เช่น checkbox หลายช่องหรือ select แบบ multiple และอ่านไฟล์เป็น `File` จาก `data` MDE UI แสดงข้อผิดพลาดใต้ช่องก่อนส่ง event เว้นแต่เปิด `novalidate=true` เมื่อใช้ `endpoint` สามารถอ่านผลตอบกลับใน `mde-form-success` ผ่าน `detail.response.json()` ตามชนิดข้อมูลที่ API ส่งมา
+Use `getAll()` for repeated field names (such as checkbox groups or multi-selects) and read uploaded files as `File` objects from `data`. MDE UI displays inline field errors before firing events unless `novalidate=true` is set. When using `endpoint`, you can read the response body in `mde-form-success` via `detail.response.json()` depending on the API's content type.
 
 ## Media
 
-เปิด MDE UI แล้วลองกับ [Media UI](../examples/media-ui.md)
+Enable MDE UI and try these events with [Media UI](../examples/media-ui.md).
 
-| Event | ข้อมูลใน `detail` |
+| Event | `detail` payload |
 | --- | --- |
-| `mde-media-action` | `{ id, kind, action, src }` เครื่องเล่น `audio` และ `video` ส่ง `ready`, `play`, `pause`, `ended` หรือ `error` พร้อม `currentTime` เป็นวินาที รูป `picture` ส่ง `ready` หรือ `error` ส่วน `embed` ส่ง `load` เมื่อเปิดเฟรม รวมถึงเมื่อใช้ `open=true` และส่ง `unload` เมื่อกดปิด |
-| `mde-gallery-change` | `{ id, index, previousIndex, total, label }` เมื่อเปลี่ยนรูปในแกลเลอรี ทั้งสอง index เริ่มที่ 0 |
+| `mde-media-action` | `{ id, kind, action, src }`. `audio` and `video` emit `ready`, `play`, `pause`, `ended`, or `error` along with `currentTime` in seconds. `picture` emits `ready` or `error`. `embed` emits `load` when the frame opens (including with `open=true`) and `unload` when closed. |
+| `mde-gallery-change` | `{ id, index, previousIndex, total, label }` when the active gallery image changes (both indices are 0-based). |
 
 ```js
 post.addEventListener('mde-media-action', ({ detail }) => {
   if (detail.kind === 'video' && detail.action === 'ended')
-    console.log('เล่นวิดีโอจบ', detail.id, detail.currentTime)
+    console.log('Video ended', detail.id, detail.currentTime)
 })
 
 post.addEventListener('mde-gallery-change', ({ detail }) => {

@@ -1,75 +1,75 @@
-# ทำสไลด์นำเสนอด้วย MDE UI
+# Creating Presentations with MDE UI
 
-เลือก **Presentation** ใน Playground หรือเปิด [ชุดสไลด์ตัวอย่าง](../examples/presentation.md) เพื่อทดลอง เขียนสไลด์ใน Markdown แล้วใช้ **Present** เพื่อนำเสนอเต็มจอ ในหน้าเดียวกันมีตัวอย่างเปิดดูสไลด์ทั้งหมด โน้ต และการพิมพ์
+Select **Presentation** in the Playground or open the [Presentation demo](../examples/presentation.md) to try it out. Author slides in Markdown and click **Present** to present full screen, with slide overview, speaker notes, and print/PDF support built in.
 
-## โครงสไลด์พร้อมคัดลอก
+## Copy-paste starter
 
 ```markdown
-# สรุปงานประจำสัปดาห์
+# Weekly team update
 
-:::::: presentation {title="ความคืบหน้าของทีม" theme=ocean ratio=16:9}
+:::::: presentation {title="Team progress" theme=ocean ratio=16:9}
 
-::::: slide {layout=cover title="สรุปงานประจำสัปดาห์" subtitle="ความคืบหน้าและสิ่งที่ต้องตกลง"}
-8–14 มิถุนายน
+::::: slide {layout=cover title="Weekly team update" subtitle="Progress and key decisions"}
+June 8–14
 :::::
 
-::::: slide {layout=split title="สรุปสองด้าน"}
+::::: slide {layout=split title="Two sides of the week"}
 
 :::: slide-column
 
-### งานที่เสร็จแล้ว
+### Completed
 
-- เปิดตัวคู่มือฉบับแรก
-- ปรับตัวอย่างให้คัดลอกได้
+- Published the first guide
+- Made examples copy-paste ready
   ::::
 
 :::: slide-column
 
-### งานถัดไป
+### Up next
 
-- ทดสอบกับผู้ใช้กลุ่มใหม่
-- รวบรวมคำถามที่พบบ่อย
+- Test with a new group of users
+- Collect frequently asked questions
   ::::
 
 :::: speaker-notes
-เกริ่นถึงผลการทดลอง แล้วถามทีมว่าหัวข้อใดควรทำก่อน
+Start with the trial results, then ask the team which topic to prioritize first.
 ::::
 :::::
 
-::::: slide {layout=section tone=contrast title="คำถามและข้อเสนอแนะ"}
+::::: slide {layout=section tone=contrast title="Questions & feedback"}
 :::::
 ::::::
 ```
 
-## เลือกเลย์เอาต์
+## Choosing layouts
 
-| บล็อก            | ตัวเลือก                                                                                             |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| `presentation`  | `title` ชื่อชุดสไลด์, `theme` เป็น `indigo`, `ocean`, `forest` หรือ `mono`, `ratio` เป็น `16:9` หรือ `4:3` |
-| `slide`         | `title`, `subtitle`, `layout` และ `tone` เป็น `neutral`, `accent` หรือ `contrast`                    |
-| `slide-column`  | ใส่สองบล็อกในสไลด์ `split` หรือ `visual` เพื่อแยกเนื้อหาเป็นคอลัมน์                                           |
-| `speaker-notes` | ใส่ข้อความหรือ Markdown สำหรับผู้พูดเป็นบล็อกย่อยโดยตรงของ `slide`                                           |
+| Block | Options |
+| --- | --- |
+| `presentation` | `title` (deck title), `theme` (`indigo`, `ocean`, `forest`, or `mono`), `ratio` (`16:9` or `4:3`) |
+| `slide` | `title`, `subtitle`, `layout`, and `tone` (`neutral`, `accent`, or `contrast`) |
+| `slide-column` | Place two blocks inside a `split` or `visual` slide to divide content into columns |
+| `speaker-notes` | Speaker notes in plain text or Markdown as a direct child of `slide` |
 
-ใช้ `cover` เปิดเรื่อง, `content` สำหรับข้อความหรือบล็อกทั่วไป, `split` แบ่งสองคอลัมน์เท่ากัน, `visual` ให้น้ำหนักคอลัมน์ขวาสำหรับกราฟหรือภาพ และ `section` คั่นช่วงหรือปิดการนำเสนอ คอลัมน์จะเรียงลงด้านล่างเมื่อพื้นที่ไม่พอ
+Use `cover` for title slides, `content` for standard slides, `split` for two equal columns, `visual` to give the right column more room for charts or images, and `section` for dividers or closing slides. Columns stack vertically when space is tight.
 
-สไลด์ใช้ Markdown ปกติ รวมถึงรูป ตาราง โค้ด และกราฟ MDE UI ใช้โคลอนของบล็อกด้านนอกมากกว่าด้านใน และเว้นบรรทัดว่างก่อนปิดบล็อกที่ลงท้ายด้วยตาราง
+Slides support standard Markdown including images, tables, code blocks, and MDE UI charts. Use more colons for outer blocks than inner blocks, and leave a blank line before closing a block that ends with a table.
 
-## นำเสนอและดูโน้ต
+## Presenting and speaker notes
 
-- **Present** เปิดเต็มจอ หรือขยายเต็มพื้นที่หน้าต่างเมื่อเบราว์เซอร์ไม่อนุญาตให้ใช้ Fullscreen กด **Hide controls** หรือ H เพื่อซ่อนแถบควบคุมระหว่างฉาย
-- **All slides** แสดงรายการสไลด์และข้ามไปหน้าใดก็ได้
-- **Notes** เปิดโน้ตในหน้าอ่าน โน้ตส่วนนี้ซ่อนระหว่างนำเสนอ
-- **Presenter view** เปิดหน้าต่างแยกสำหรับผู้พูด แสดงสไลด์ปัจจุบันและสไลด์ถัดไปเป็นชื่อ พร้อมโน้ตและตัวจับเวลา ควบคุมการเปลี่ยนสไลด์จากหน้าต่างนี้ได้
+- **Present** enters full-screen mode (or fills the viewport if the browser blocks Fullscreen). Press **Hide controls** or `H` to hide the control bar while presenting.
+- **All slides** opens an overview grid to jump to any slide.
+- **Notes** toggles speaker notes in reading mode (hidden during presentation).
+- **Presenter view** opens a separate window showing the current slide, next slide title, speaker notes, and a timer, with full slide navigation controls.
 
-เมื่อโฟกัสอยู่บนสไลด์ ใช้ลูกศรซ้าย–ขวาหรือ Page Up / Page Down เพื่อเปลี่ยนหน้า ใช้ Space เพื่อไปต่อ และ Shift + Space เพื่อย้อนกลับ ใช้ Home / End ไปหน้าแรกหรือหน้าสุดท้าย และ Escape เพื่อปิดมุมมองรวม หรือออกจากการนำเสนอ
+When focus is on the deck, use Left/Right arrow keys or `Page Up`/`Page Down` to navigate, `Space` to advance, `Shift + Space` to go back, `Home`/`End` for the first/last slide, and `Escape` to close overview or exit presentation mode.
 
-## ส่งออกและฝังในเว็บ
+## Exporting and embedding
 
-ใช้ **Export .html** ใน Playground เพื่อเปิดสไลด์และตัวควบคุมแบบออฟไลน์ รูปที่อ้าง URL ภายนอกยังใช้แหล่งเดิม
+Use **Export .html** in the Playground for offline presentations with full controls (external image URLs still load from their origin).
 
-ใช้ **Print / PDF** แล้วเลือก **Save as PDF** เพื่อบันทึกสไลด์ตามสัดส่วนของชุด `16:9` หรือ `4:3` โดยหน้าและพื้นหลังพอดีกับขนาดสไลด์ แถบควบคุมและโน้ตผู้พูดจะถูกซ่อนระหว่างพิมพ์ เมื่อต้องการพิมพ์ลงกระดาษจริง ให้เลือกขนาดกระดาษและปรับสเกลให้พอดีกับพื้นที่พิมพ์ในกล่องพิมพ์
+Use **Print / PDF** and choose **Save as PDF** to save slides matching the deck's `16:9` or `4:3` aspect ratio with backgrounds fitted to each slide. Controls and speaker notes are hidden automatically when printing. For physical paper, choose your paper size and scale to fit in the print dialog.
 
-ใช้ `<mde-viewer ui>` เพื่อฝังชุดสไลด์ในเว็บ หรือเปิดเฉพาะปลั๊กอินตามตัวอย่างนี้
+Use `<mde-viewer ui>` to embed a deck on a web page, or enable only the plugins you need:
 
 ```js
 import { createEngine } from 'mde'

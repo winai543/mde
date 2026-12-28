@@ -2,29 +2,29 @@ export const docsHome = 'docs/index.md'
 
 export const docsGroups = [
   {
-    label: 'คู่มือ',
+    label: 'Guides',
     pages: [
-      [docsHome, 'ภาพรวม'],
-      ['docs/quick-start.md', 'เริ่มต้นใช้งาน'],
-      ['docs/markdown.md', 'Markdown และบล็อกโต้ตอบ'],
-      ['docs/dashboard.md', 'จัด Dashboard'],
-      ['docs/presentation.md', 'ทำสไลด์นำเสนอ'],
-      ['docs/publishing.md', 'ธีมและการเผยแพร่'],
+      [docsHome, 'Overview'],
+      ['docs/quick-start.md', 'Quick start'],
+      ['docs/markdown.md', 'Markdown & interactive blocks'],
+      ['docs/dashboard.md', 'Building dashboards'],
+      ['docs/presentation.md', 'Creating presentations'],
+      ['docs/publishing.md', 'Themes & publishing'],
     ],
   },
   {
-    label: 'สำหรับนักพัฒนา',
+    label: 'Developers',
     pages: [
       ['docs/viewer.md', 'Web Component'],
       ['docs/engine.md', 'Engine API'],
       ['docs/ui.md', 'MDE UI'],
       ['docs/events.md', 'Events API'],
-      ['docs/plugins.md', 'สร้างปลั๊กอิน'],
-      ['ui/README.md', 'รายการปลั๊กอิน MDE UI'],
+      ['docs/plugins.md', 'Authoring plugins'],
+      ['ui/README.md', 'MDE UI plugin reference'],
     ],
   },
   {
-    label: 'ตัวอย่าง',
+    label: 'Examples',
     pages: [
       ['examples/product-guide.md', 'Product guide'],
       ['examples/mde-ui.md', 'MDE UI demo'],

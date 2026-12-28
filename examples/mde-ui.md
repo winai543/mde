@@ -84,11 +84,11 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "bar",
-  "title": "ยอดสั่งซื้อรายเดือน",
-  "labels": ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย."],
+  "title": "Monthly orders",
+  "labels": ["Jan", "Feb", "Mar", "Apr"],
   "series": [
-    {"name": "ออนไลน์", "values": [24, 37, 29, 48]},
-    {"name": "หน้าร้าน", "values": [18, 25, 32, 30]}
+    {"name": "Online", "values": [24, 37, 29, 48]},
+    {"name": "In-store", "values": [18, 25, 32, 30]}
   ]
 }
 ```
@@ -98,10 +98,10 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "line",
-  "title": "ผู้เข้าชมรายสัปดาห์",
-  "labels": ["สัปดาห์ 1", "สัปดาห์ 2", "สัปดาห์ 3", "สัปดาห์ 4"],
+  "title": "Weekly visitors",
+  "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
   "series": [
-    {"name": "ผู้เข้าชม", "values": [140, 180, 165, 230]}
+    {"name": "Visitors", "values": [140, 180, 165, 230]}
   ]
 }
 ```
@@ -111,10 +111,10 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "area",
-  "title": "จำนวนเอกสารที่อ่าน",
-  "labels": ["จ.", "อ.", "พ.", "พฤ.", "ศ."],
+  "title": "Documents read",
+  "labels": ["Mon", "Tue", "Wed", "Thu", "Fri"],
   "series": [
-    {"name": "เอกสาร", "values": [18, 25, 22, 33, 43]}
+    {"name": "Docs", "values": [18, 25, 22, 33, 43]}
   ]
 }
 ```
@@ -124,8 +124,8 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "pie",
-  "title": "ประเภทเอกสาร",
-  "labels": ["คู่มือ", "ตัวอย่าง", "API"],
+  "title": "Document types",
+  "labels": ["Guides", "Examples", "API"],
   "values": [12, 8, 5]
 }
 ```
@@ -135,8 +135,8 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "donut",
-  "title": "ช่องทางการเข้าชม",
-  "labels": ["ค้นหา", "ลิงก์ตรง", "แนะนำต่อ"],
+  "title": "Traffic channels",
+  "labels": ["Search", "Direct", "Referral"],
   "values": [52, 28, 20]
 }
 ```
@@ -146,12 +146,12 @@ Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[B
 ```chart
 {
   "type": "scatter",
-  "title": "เวลาอ่านและความยาวเอกสาร",
-  "xLabel": "จำนวนหน้า",
-  "yLabel": "นาที",
+  "title": "Reading time vs. length",
+  "xLabel": "Pages",
+  "yLabel": "Minutes",
   "series": [
-    {"name": "คู่มือ", "points": [[2, 4], [5, 8], [7, 13], [8, 12]]},
-    {"name": "ตัวอย่าง", "points": [[2, 3], [4, 6], [6, 7], [8, 9]]}
+    {"name": "Guides", "points": [[2, 4], [5, 8], [7, 13], [8, 12]]},
+    {"name": "Examples", "points": [[2, 3], [4, 6], [6, 7], [8, 9]]}
   ]
 }
 ```

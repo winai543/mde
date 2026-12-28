@@ -1,8 +1,8 @@
-# ธีมและการเผยแพร่
+# Themes & publishing
 
-## ธีม
+## Themes
 
-เลือก `light`, `dark` หรือ `ocean` ผ่าน `render(..., { theme })` หรือกดปุ่มธีมใน Playground ตั้ง `root.dataset.theme = 'dark'` เพื่อเปลี่ยนธีมโดยคงแท็บและตัวกรองที่ใช้อยู่ หากเลือก preset ให้กำหนด CSS variables บน `mde-document` โดยตรงเพื่อปรับทับค่าสีของ preset
+Choose `light`, `dark`, or `ocean` via `render(..., { theme })` or the theme toggle in the Playground. Set `root.dataset.theme = 'dark'` to switch themes while keeping active tabs and table filters intact. When using a preset, set CSS custom properties directly on `mde-document` to override preset colors:
 
 ```css
 #post > mde-document {
@@ -19,26 +19,26 @@
 }
 ```
 
-## เผยแพร่เป็น HTML
+## Publishing as HTML
 
-เลือกธีมแล้วกด **Export .html** ใน Playground ดับเบิลคลิกเปิด `mde-document.html` ในเบราว์เซอร์ ส่งไฟล์ให้ผู้อื่น หรืออัปโหลดไฟล์เดียวไปยัง static hosting ได้เลย
+Pick a theme and click **Export .html** in the Playground. Double-click `mde-document.html` to open it in a browser, share it with others, or upload it as a single file to any static host.
 
-ไฟล์ HTML ฝัง CSS, JavaScript, ฟอนต์สมการ และรูปประกอบของตัวอย่าง **Media & details** ธีม ปลั๊กอินตัวอย่าง แท็บ ตาราง สมการ แผนภาพ และ demo ใช้ได้เมื่อเปิดไฟล์โดยตรง รูปจาก URL ภายนอกยังโหลดจากต้นทาง ส่วนรูปอื่นที่อ้างด้วยพาธสัมพัทธ์จะอ้างจากตำแหน่งของไฟล์ HTML สถานะ checklist เริ่มจาก Markdown ที่ส่งออกและบันทึกต่อเมื่อเบราว์เซอร์เปิดให้ใช้ localStorage
+The exported HTML embeds CSS, JavaScript, math fonts, and the bundled images for the **Media & details** example. Themes, sample plugins, tabs, tables, math, diagrams, and demos all work when opened directly from disk. External image URLs still load from their origin, while other relative image paths resolve relative to the HTML file's location. Checklist state starts from the exported Markdown and persists when the browser allows `localStorage`.
 
-## เผยแพร่ Playground และ Docs บน GitHub Pages
+## Publishing Playground and Docs on GitHub Pages
 
-ตั้ง **Settings → Pages → Build and deployment → Source** เป็น **GitHub Actions** ในรีโพ GitHub แล้ว push ไปยัง default branch หรือเลือก **Actions → Deploy to GitHub Pages → Run workflow** จาก default branch ดู [วิธีตั้งค่า GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** in your GitHub repository, then push to the default branch or run **Actions → Deploy to GitHub Pages → Run workflow** from the default branch. See [Configuring a publishing source for your GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-Workflow อ่าน base path ของไซต์จาก GitHub Pages แล้ว build ด้วย Vite และเผยแพร่โฟลเดอร์ `dist` สำหรับ project site ที่ชื่อรีโพ `MDE` จะได้ Playground ที่ `/MDE/` ส่วน Docs อยู่ที่ `/MDE/docs/` ดู URL จริงใน environment **github-pages** หลัง deploy สำเร็จ
+The workflow reads the site's base path from GitHub Pages, builds with Vite, and publishes the `dist` directory. For a project site named `MDE`, the Playground is served at `/MDE/` and the Docs at `/MDE/docs/`. Check the **github-pages** environment for the live URL after deployment succeeds.
 
-## ขอบเขตการใช้งาน
+## Scope and limitations
 
-- ใช้กับ browser และ bundler ที่รองรับ ESM, CSS และ dynamic import ไม่มี SSR
-- ใช้ HTTPS หรือ localhost เพื่อให้ Clipboard API ทำงาน
-- ปิด raw HTML ยกเว้นรูปแบบ details ที่กำหนด และกรอง HTML จาก parser ด้วย DOMPurify ก่อนแสดงผล Mermaid ใช้ strict mode และกรอง SVG แยก รูปภายนอกยังส่งคำขอไปยังเว็บไซต์ต้นทาง
-- เปิด `allowDemos` เฉพาะเอกสารที่เชื่อถือได้ Playground และ HTML ที่ส่งออกเปิดตัวเลือกนี้ โค้ดเริ่มทำงานเมื่อกด Run ใน sandbox iframe ที่แยก origin และใช้ Content Security Policy จำกัดการโหลดทรัพยากร ผู้ใช้ควรตรวจโค้ดก่อนกด Run เพราะ demo ยังเรียกใช้ JavaScript และนำทางภายใน iframe ของตัวเองได้
-- หากรับเอกสารจากบุคคลอื่น ควรกำหนดเพดานขนาดและนโยบายแหล่งรูปภาพที่แอปก่อน render ตัว engine ประมวลผลเอกสารทั้งฉบับใน main thread
+- Targets browsers and bundlers supporting ESM, CSS, and dynamic imports; no SSR.
+- Requires HTTPS or `localhost` for the Clipboard API to work.
+- Raw HTML is disabled except for the supported `<details>` format, and parser HTML output is sanitized with DOMPurify before rendering. Mermaid runs in strict mode with separate SVG sanitization. External images still make requests to their origin hosts.
+- Enable `allowDemos` only for trusted documents. The Playground and exported HTML enable this option. Demo code only runs when clicked, inside a sandboxed cross-origin iframe with a Content Security Policy restricting resource loading. Users should still review code before running it, as demos can execute JavaScript and navigate within their own iframe.
+- When accepting documents from untrusted sources, enforce size limits and image-source policies in your application before rendering. The engine processes the entire document on the main thread.
 
-## ทำงานกับโปรเจกต์
+## Contributing
 
-อ่าน [คู่มือสำหรับผู้ร่วมพัฒนา](../CONTRIBUTING.md) สำหรับขั้นตอนติดตั้ง ทดสอบ และส่งการเปลี่ยนแปลง
+Read the [Contributing Guide](../CONTRIBUTING.md) for setup, testing, and pull request instructions.

@@ -1,49 +1,49 @@
-# Presentation ใน MDE UI
+# Presentations in MDE UI
 
-:::::: presentation {title="แผนเปิดตัวศูนย์เอกสาร" theme=ocean ratio=16:9}
+:::::: presentation {title="Documentation Hub Launch Plan" theme=ocean ratio=16:9}
 
-::::: slide {layout=cover title="เปิดตัวศูนย์เอกสาร" subtitle="คู่มือที่พาทีมจากเริ่มต้นไปถึงลงมือทำ"}
+::::: slide {layout=cover title="Launching the Documentation Hub" subtitle="Guides that take teams from setup to shipping"}
 
-แผนส่งมอบและเกณฑ์ประเมินสำหรับทีมผลิตภัณฑ์
+Delivery plan and evaluation criteria for the product team
 
 :::: speaker-notes
-เริ่มจากปัญหาที่ทีมพบจริง คนเริ่มต้นใช้เวลาค้นหาคู่มือมากกว่าทดลองทำตาม
+Start with the real problem the team faces: new users spend more time searching for guides than following them.
 
-แจ้งว่าชุดสไลด์นี้ใช้ข้อมูลตัวอย่างเพื่อสาธิตการนำเสนอ
+Note that this deck uses sample data to demonstrate the presentation layout.
 ::::
 :::::
 
-::::: slide {layout=split title="คู่มือต้องพาไปถึงผลลัพธ์"}
+::::: slide {layout=split title="Guides should lead to outcomes"}
 
 :::: slide-column
 
-### สิ่งที่ผู้อ่านต้องทำ
+### What readers need to do
 
-- ตั้งค่า Workspace ครั้งแรก
-- เชิญเพื่อนร่วมทีม
-- ตรวจสอบสิทธิ์ก่อนเริ่มงาน
+- Set up their first workspace
+- Invite teammates
+- Verify permissions before starting
   ::::
 
 :::: slide-column
 
-### สิ่งที่เราจะวัด
+### What we will measure
 
-- เวลาที่ใช้ทำงานสำเร็จ
-- สัดส่วนที่ทำตามได้ในครั้งแรก
-- คำถามที่ยังต้องติดต่อทีมช่วยเหลือ
+- Time to complete setup
+- First-try completion rate
+- Follow-up questions sent to support
   ::::
 
 :::: speaker-notes
-ชี้ให้เห็นว่าแต่ละตัวชี้วัดผูกกับงานที่ผู้อ่านต้องทำ และช่วยให้จัดลำดับการแก้คู่มือได้
+Highlight how each metric ties directly to a reader task and helps prioritize doc updates.
 ::::
 :::::
 
-::::: slide {layout=visual title="ผลจากการทดลองกับกลุ่มเล็ก"}
+::::: slide {layout=visual title="Results from small-group trials"}
 
 :::: slide-column
-**7 จาก 10 คน** ตั้งค่าเสร็จด้วยตัวเองในรอบล่าสุด
+**7 of 10 users** completed setup on their own in the latest round.
 
-ขั้นต่อไปคือย่อส่วนอธิบายเรื่องสิทธิ์ และเพิ่มตัวอย่างก่อนส่งให้กลุ่มถัดไป
+Next up: shorten the permissions section and add an example before the next cohort.
 ::::
 
 :::: slide-column
@@ -51,38 +51,38 @@
 ```chart
 {
   "type": "bar",
-  "labels": ["รอบ 1", "รอบ 2", "รอบ 3"],
-  "series": [{"name": "ทำสำเร็จจาก 10 คน", "values": [4, 6, 7]}]
+  "labels": ["Round 1", "Round 2", "Round 3"],
+  "series": [{"name": "Completed (out of 10)", "values": [4, 6, 7]}]
 }
 ```
 
 ::::
 
 :::: speaker-notes
-กลุ่มทดสอบในแต่ละรอบมี 10 คน ตัวเลขนี้เป็นตัวอย่างและยังใช้สรุปผลกับผู้ใช้ทั้งหมดไม่ได้
+Each trial round had 10 participants. These numbers are illustrative and not statistically representative of all users.
 ::::
 :::::
 
-::::: slide {layout=content title="กำหนดส่งมอบ"}
+::::: slide {layout=content title="Delivery schedule"}
 
-:::: timeline {label="แผนสามสัปดาห์"}
-::: milestone {title="ปรับร่างและตรวจเนื้อหา"}
+:::: timeline {label="Three-week plan"}
+::: milestone {title="Revise drafts and review content"}
 :::
-::: milestone {title="เปิดให้ทีมทดลองใช้"}
+::: milestone {title="Open internal team beta"}
 :::
-::: milestone {title="เผยแพร่และเก็บข้อเสนอแนะ"}
+::: milestone {title="Publish and gather feedback"}
 :::
 ::::
 
 :::: speaker-notes
-ระบุเจ้าของงานและวันนัดถัดไปก่อนจบช่วงนี้
+Confirm task owners and the next check-in date before moving on.
 ::::
 :::::
 
-::::: slide {layout=section tone=contrast title="สิ่งที่ต้องตัดสินใจวันนี้" subtitle="ยืนยันขอบเขต กำหนดวันทดลอง และเลือกเจ้าของผลลัพธ์"}
+::::: slide {layout=section tone=contrast title="Decisions for today" subtitle="Confirm scope, set trial dates, and assign outcome owners"}
 
 :::: speaker-notes
-เผื่อเวลาสำหรับคำถาม และทวนสิ่งที่ตกลงก่อนจบการนำเสนอ
+Leave time for questions and recap decisions before wrapping up.
 ::::
 :::::
 ::::::

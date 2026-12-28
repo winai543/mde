@@ -480,11 +480,11 @@ try {
   await chooseExample('Blank document')
   assert.equal(await uiCheckbox.isChecked(), true)
   const uiDraft = [
-    '# ตัวอย่าง MDE UI',
+    '# MDE UI example',
     '',
-    ':::: card {title="คู่มือ"}',
-    '::: disclosure {title="บันทึกอย่างไร?"}',
-    'กด :kbd[Ctrl] + :kbd[S]',
+    ':::: card {title="Guide"}',
+    '::: disclosure {title="How do I save?"}',
+    'Press :kbd[Ctrl] + :kbd[S]',
     ':::',
     '::::',
   ].join('\n')
@@ -511,7 +511,7 @@ try {
   assert.equal(await draftExport.locator('mde-ui-kbd:visible').count(), 2)
   await draftExport.close()
   await chooseExample('Forms & Dialogs')
-  const form = page.getByRole('form', { name: 'แบบฟอร์มติดต่อ' })
+  const form = page.getByRole('form', { name: 'Contact form' })
   await form.waitFor()
   assert(await page.locator('#diagnostics').isHidden())
   const formEvents = await page.evaluateHandle(() => {
@@ -530,20 +530,20 @@ try {
     preview.addEventListener('mde-dialog-close', ({ detail }) => events.push(detail))
     return events
   })
-  const submit = form.getByRole('button', { name: 'ตรวจข้อมูล' })
+  const submit = form.getByRole('button', { name: 'Validate' })
   await submit.click()
   assert.deepEqual(await formEvents.jsonValue(), [])
   assert(await form.locator('.required').first().isVisible())
-  const requiredName = form.getByLabel('ชื่อ', { exact: true })
+  const requiredName = form.getByLabel('Name', { exact: true })
   assert.equal(await requiredName.getAttribute('aria-invalid'), 'true')
   const fieldError = form.locator('#' + await requiredName.getAttribute('aria-describedby'))
-  assert.equal(await fieldError.textContent(), 'กรุณากรอกหรือเลือกข้อมูลในช่องนี้')
+  assert.equal(await fieldError.textContent(), 'Complete this field.')
   assert(await requiredName.evaluate((field) => field.matches(':focus')))
-  await form.getByLabel('ชื่อ', { exact: true }).fill('Kai')
-  await form.getByRole('textbox', { name: 'อีเมล', exact: true }).fill('kai@example.org')
-  await form.getByLabel('หัวข้อ').selectOption('feedback')
-  await form.getByLabel('ข้อความ', { exact: true }).fill('Thanks!')
-  await form.getByLabel('ไฟล์แนบ').setInputFiles({
+  await form.getByLabel('Name', { exact: true }).fill('Kai')
+  await form.getByRole('textbox', { name: 'Email', exact: true }).fill('kai@example.org')
+  await form.getByLabel('Topic').selectOption('feedback')
+  await form.getByLabel('Message', { exact: true }).fill('Thanks!')
+  await form.getByLabel('Attachment').setInputFiles({
     name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('notes'),
   })
   await form.getByRole('checkbox').check()
@@ -556,21 +556,21 @@ try {
       ['attachment', 'notes.pdf'], ['terms', 'accepted'],
     ],
   }])
-  await form.getByRole('button', { name: 'ล้างค่า' }).click()
-  assert.equal(await form.getByLabel('ชื่อ', { exact: true }).inputValue(), '')
+  await form.getByRole('button', { name: 'Reset' }).click()
+  assert.equal(await form.getByLabel('Name', { exact: true }).inputValue(), '')
   assert.deepEqual((await formEvents.jsonValue()).at(-1), { formId: 'contact' })
 
-  const confirmTrigger = page.getByRole('button', { name: 'ทดสอบการยืนยัน' })
+  const confirmTrigger = page.getByRole('button', { name: 'Test confirmation' })
   await confirmTrigger.click()
-  const confirmDialog = page.getByRole('dialog', { name: 'ยืนยันการดำเนินการ' })
-  await confirmDialog.getByRole('button', { name: 'ยืนยัน', exact: true }).click()
+  const confirmDialog = page.getByRole('dialog', { name: 'Confirm action' })
+  await confirmDialog.getByRole('button', { name: 'Confirm', exact: true }).click()
   assert(await confirmTrigger.evaluate((button) => button.matches(':focus')))
   assert.deepEqual((await formEvents.jsonValue()).at(-1), { kind: 'confirm', result: true })
-  const promptTrigger = page.getByRole('button', { name: 'กรอกชื่อโปรเจกต์' })
+  const promptTrigger = page.getByRole('button', { name: 'Enter project name' })
   await promptTrigger.click()
-  const promptDialog = page.getByRole('dialog', { name: 'เปลี่ยนชื่อโปรเจกต์' })
-  const input = promptDialog.getByLabel('ชื่อโปรเจกต์')
-  assert.equal(await input.inputValue(), 'โปรเจกต์ใหม่')
+  const promptDialog = page.getByRole('dialog', { name: 'Rename project' })
+  const input = promptDialog.getByLabel('Project name')
+  assert.equal(await input.inputValue(), 'New project')
   await input.fill('')
   await input.press('Enter')
   assert(await promptDialog.isVisible())
@@ -590,9 +590,9 @@ try {
     return pending
   }), false)
   const formsExport = await openExport(await downloadHtml())
-  await formsExport.getByRole('form', { name: 'แบบฟอร์มติดต่อ' }).getByLabel('หัวข้อ').selectOption('feedback')
-  await formsExport.getByRole('button', { name: 'แสดงข้อความ' }).click()
-  await formsExport.getByRole('alertdialog', { name: 'แจ้งเตือน' }).getByRole('button', { name: 'ปิด' }).click()
+  await formsExport.getByRole('form', { name: 'Contact form' }).getByLabel('Topic').selectOption('feedback')
+  await formsExport.getByRole('button', { name: 'Show notice' }).click()
+  await formsExport.getByRole('alertdialog', { name: 'Notice' }).getByRole('button', { name: 'Close' }).click()
   await formsExport.close()
   if (!process.env.MDE_TEST_HTTPBIN) {
     await page.route('https://httpbin.org/post', (route) =>
@@ -611,12 +611,12 @@ try {
       if (detail.formId === 'httpbin') resolve({ reason: detail.reason, status: detail.response?.status })
     })
   }))
-  const httpbinForm = page.getByRole('form', { name: 'ทดสอบ HTTP POST' })
-  const sample = httpbinForm.getByLabel('ข้อความทดสอบ')
+  const httpbinForm = page.getByRole('form', { name: 'HTTP POST test' })
+  const sample = httpbinForm.getByLabel('Test message')
   await sample.fill('mde-form-check')
-  await httpbinForm.getByRole('button', { name: 'ส่งข้อมูลจำลอง' }).click()
+  await httpbinForm.getByRole('button', { name: 'Send sample data' }).click()
   assert.deepEqual(await echoed, { sample: 'mde-form-check', source: 'mde-playground' })
-  await page.getByRole('alertdialog', { name: 'ส่งข้อมูลสำเร็จ' }).getByRole('button', { name: 'ตกลง' }).click()
+  await page.getByRole('alertdialog', { name: 'Submitted' }).getByRole('button', { name: 'OK' }).click()
   assert.equal(await sample.inputValue(), '')
   await formEvents.dispose()
   const apiPage = await browser.newPage()
@@ -891,14 +891,14 @@ try {
   const sales = page.locator('#preview mde-ui-dashboard')
   const salesTotal = sales.locator('mde-ui-kpi').first().locator('strong')
   const salesTable = sales.locator('mde-ui-data-table')
-  const month = sales.getByRole('combobox', { name: 'เดือน' })
-  const region = sales.getByRole('combobox', { name: 'ภูมิภาค' })
+  const month = sales.getByRole('combobox', { name: 'Month' })
+  const region = sales.getByRole('combobox', { name: 'Region' })
   await month.waitFor()
   assert.equal(await salesTable.locator('tbody tr').count(), 10)
   await month.selectOption({ label: '2026-06' })
   assert.match(await salesTotal.textContent(), /3,590/)
   assert.equal(await salesTable.locator('tbody tr').count(), 4)
-  const online = sales.getByRole('button', { name: /^Filter by ออนไลน์/ })
+  const online = sales.getByRole('button', { name: /^Filter by Online/ })
   await online.press('Enter')
   assert.equal(await online.getAttribute('aria-pressed'), 'true')
   assert.match(await salesTotal.textContent(), /1,840/)
@@ -906,7 +906,7 @@ try {
   await sales.getByRole('button', { name: /^Clear selection/ }).click()
   assert.equal(await salesTable.locator('tbody tr').count(), 4)
   await month.selectOption({ label: '2026-08' })
-  await region.selectOption({ label: 'เชียงใหม่' })
+  await region.selectOption({ label: 'Chiang Mai' })
   await salesTable.getByText('No matching records.').waitFor()
   await sales.getByText('No matching data to chart.').first().waitFor()
   await sales.getByRole('button', { name: 'Reset filters' }).click()
@@ -914,8 +914,8 @@ try {
 
   const interactiveExport = await openExport(await downloadHtml())
   const offlineSales = interactiveExport.locator('mde-ui-dashboard')
-  await offlineSales.getByRole('combobox', { name: 'เดือน' }).selectOption({ label: '2026-07' })
-  await offlineSales.getByRole('button', { name: /^Filter by หน้าร้าน/ }).click()
+  await offlineSales.getByRole('combobox', { name: 'Month' }).selectOption({ label: '2026-07' })
+  await offlineSales.getByRole('button', { name: /^Filter by In-store/ }).click()
   assert.equal(await offlineSales.locator('mde-ui-data-table tbody tr').count(), 2)
   assert.match(await offlineSales.locator('mde-ui-kpi').first().locator('strong').textContent(), /2,150/)
   await interactiveExport.close()
@@ -954,7 +954,7 @@ try {
   await offlineDeck.getByRole('button', { name: 'Hide controls', exact: true }).click()
   await offlineDeck.getByRole('button', { name: 'Show controls', exact: true }).waitFor()
   await offlineDeck.getByRole('group', { name: 'Slide stage' }).press('End')
-  await offlineDeck.getByRole('heading', { name: 'สิ่งที่ต้องตัดสินใจวันนี้' }).waitFor()
+  await offlineDeck.getByRole('heading', { name: 'Decisions for today' }).waitFor()
   assert.equal(await offlineDeck.locator('mde-ui-speaker-notes[data-visible]').count(), 0)
   await offlineDeck.getByRole('button', { name: 'Show controls', exact: true }).click()
   await offlineDeck.getByText('Slide 5 of 5', { exact: true }).waitFor()
@@ -966,7 +966,7 @@ try {
     await offlineDeck.evaluate((element, value) => { element.dataset.ratio = value }, ratio)
     await offlineDeck.getByRole('button', { name: 'Print / PDF', exact: true }).click()
     await presentationExport.emulateMedia({ media: 'print' })
-    await resultsSlide.getByText('7 จาก 10 คน', { exact: true }).waitFor()
+    await resultsSlide.getByText('7 of 10 users', { exact: true }).waitFor()
     await resultsSlide.locator('mde-ui-chart svg rect').first().waitFor()
     const pdf = (await presentationExport.pdf({
       preferCSSPageSize: true,
@@ -1382,10 +1382,10 @@ try {
   assert.equal(await page.locator('#preview tbody tr:visible').count(), 2)
   await page.click('#docs')
   const docs = page.getByRole('dialog', { name: 'MDE Docs' })
-  await docs.getByRole('heading', { name: 'Markdown ที่โต้ตอบได้' }).waitFor()
+  await docs.getByRole('heading', { name: 'Interactive Markdown' }).waitFor()
   assert.equal(await page.locator(':focus').getAttribute('id'), 'docs-title')
   assert.equal(await docs.locator('mde-document').count(), 0)
-  const fullDocsLink = docs.getByRole('link', { name: 'อ่านเอกสารฉบับเต็ม' })
+  const fullDocsLink = docs.getByRole('link', { name: 'Read full documentation' })
   assert.equal(await fullDocsLink.getAttribute('target'), '_blank')
   assert.match(await fullDocsLink.getAttribute('rel'), /\bnoopener\b/)
   const [reader] = await Promise.all([
@@ -1393,12 +1393,12 @@ try {
     fullDocsLink.click(),
   ])
   await reader
-    .getByRole('heading', { name: 'เอกสาร MDE', exact: true })
+    .getByRole('heading', { name: 'MDE Documentation', exact: true })
     .waitFor()
-  const menu = reader.getByRole('navigation', { name: 'เมนูเอกสาร' })
+  const menu = reader.getByRole('navigation', { name: 'Documentation menu' })
   assert.equal(
     await menu
-      .getByRole('link', { name: 'ภาพรวม' })
+      .getByRole('link', { name: 'Overview' })
       .getAttribute('aria-current'),
     'page',
   )
@@ -1410,7 +1410,7 @@ try {
       .getAttribute('aria-current'),
     'page',
   )
-  const contents = reader.getByRole('navigation', { name: 'ในหน้านี้' })
+  const contents = reader.getByRole('navigation', { name: 'On this page' })
   await contents.getByRole('link', { name: 'Render options' }).click()
   assert.equal(new URL(reader.url()).hash, '#render-options')
   await reader.reload()
@@ -1418,8 +1418,8 @@ try {
   const headingPosition = await reader.locator('#render-options').boundingBox()
   assert(headingPosition.y >= 64 && headingPosition.y < 140)
   await reader
-    .getByRole('navigation', { name: 'หน้าก่อนหน้าและหน้าถัดไป' })
-    .getByRole('link', { name: 'ถัดไป MDE UI' })
+    .getByRole('navigation', { name: 'Previous and next pages' })
+    .getByRole('link', { name: 'Next MDE UI' })
     .click()
   await reader.getByRole('heading', { name: 'MDE UI', exact: true }).waitFor()
   await reader.setViewportSize({ width: 375, height: 700 })
@@ -1518,32 +1518,32 @@ try {
     window.mediaEvents.some(({ id, action }) => id === 'sample-audio' && action === 'pause'),
   )
   const gallery = page.locator('mde-ui-gallery')
-  assert(await gallery.getByRole('region', { name: 'รูปตัวอย่าง' }).isVisible())
-  const nextImage = gallery.getByRole('button', { name: 'ถัดไป' })
-  await gallery.getByRole('img', { name: 'ทะเลสาบ', exact: true }).waitFor()
+  assert(await gallery.getByRole('region', { name: 'Sample images' }).isVisible())
+  const nextImage = gallery.getByRole('button', { name: 'Next' })
+  await gallery.getByRole('img', { name: 'Mountain lake', exact: true }).waitFor()
   await nextImage.click()
-  const picture = gallery.getByRole('img', { name: 'ภาพสำหรับหน้าจอตามขนาด' })
+  const picture = gallery.getByRole('img', { name: 'Responsive viewport image' })
   assert.match(await picture.evaluate(async (image) => {
     await image.decode()
     return image.currentSrc
   }), /brand\/mde-ui\.webp$/)
-  assert.match(await gallery.getByRole('status').innerText(), /รูป 2 จาก 2/)
+  assert.match(await gallery.getByRole('status').innerText(), /Image 2 of 2/)
   await nextImage.press('ArrowRight')
-  await gallery.getByRole('img', { name: 'ทะเลสาบ', exact: true }).waitFor()
+  await gallery.getByRole('img', { name: 'Mountain lake', exact: true }).waitFor()
   assert(await page.evaluate(() => window.mediaEvents.some(({ id, index, previousIndex }) =>
     id === 'sample-gallery' && index === 0 && previousIndex === 1,
   )))
 
   const embed = page.locator('mde-ui-embed')
   assert.equal(await embed.locator('iframe').count(), 0)
-  await embed.getByRole('button', { name: 'เปิดสื่อที่ฝัง' }).click()
+  await embed.getByRole('button', { name: 'Load embed' }).click()
   const frame = embed.locator('iframe')
   assert.equal(await frame.getAttribute('sandbox'), 'allow-scripts allow-presentation')
-  await frame.contentFrame().getByRole('heading', { name: 'ตัวอย่างสื่อแบบฝัง' }).waitFor()
-  await embed.getByRole('button', { name: 'ปิดสื่อที่ฝัง' }).click()
+  await frame.contentFrame().getByRole('heading', { name: 'Embedded media example' }).waitFor()
+  await embed.getByRole('button', { name: 'Close embed' }).click()
   assert.equal(await frame.count(), 0)
   const downloadingMedia = page.waitForEvent('download')
-  await page.locator('mde-ui-file').getByRole('link', { name: 'ดาวน์โหลด' }).click()
+  await page.locator('mde-ui-file').getByRole('link', { name: 'Download' }).click()
   assert.equal((await downloadingMedia).suggestedFilename(), 'mde-preview.vtt')
 
   const standaloneMedia = await openExport(await downloadHtml())
@@ -1553,7 +1553,7 @@ try {
   })
   assert.match(await standaloneMedia.locator('mde-ui-video video').evaluate((video) => video.currentSrc), /^data:video\//)
   const offlineGallery = standaloneMedia.locator('mde-ui-gallery')
-  await offlineGallery.getByRole('button', { name: 'ถัดไป' }).click()
+  await offlineGallery.getByRole('button', { name: 'Next' }).click()
   assert.match(await offlineGallery.locator('mde-ui-picture img').evaluate(async (image) => {
     await image.decode()
     return image.currentSrc
@@ -1594,7 +1594,7 @@ try {
   const autoClose = autoEmbed.getByRole('button', { name: 'Close embed' })
   assert.equal(await autoClose.getAttribute('aria-expanded'), 'true')
   const autoFrame = autoEmbed.locator('iframe')
-  await autoFrame.contentFrame().getByRole('heading', { name: 'ตัวอย่างสื่อแบบฝัง' }).waitFor()
+  await autoFrame.contentFrame().getByRole('heading', { name: 'Embedded media example' }).waitFor()
   await autoClose.click()
   assert.equal(await autoFrame.count(), 0)
   assert.deepEqual(await mediaViewer.evaluate(() =>
@@ -1712,10 +1712,10 @@ try {
   assert(details('mde-image-zoom').some(({ open }) => !open))
   assert(details('mde-diagram-zoom').some(({ scale }) => scale === 1.25))
   assert(details('mde-dashboard-change').some(({ action, selection, datasets }) =>
-    action === 'drill' && selection?.value === 'ออนไลน์' &&
+    action === 'drill' && selection?.value === 'Online' &&
     datasets.some(({ dataset, visibleRows }) => dataset === 'sales' && visibleRows === 2),
   ))
-  assert(details('mde-chart-select').some(({ value, selected }) => value === 'ออนไลน์' && selected))
+  assert(details('mde-chart-select').some(({ value, selected }) => value === 'Online' && selected))
   assert(details('mde-slide-change').some(({ index, source }) => index === 3 && source === 'presenter'))
   assert(details('mde-presentation-mode').some(({ overview }) => overview))
   assert.deepEqual(errors, [])

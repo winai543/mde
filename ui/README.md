@@ -1,473 +1,473 @@
 # MDE UI
 
-ชุดปลั๊กอิน UI อย่างเป็นทางการสำหรับ MDE 1.x ใช้ในเบราว์เซอร์ร่วมกับ MDE ที่ติดตั้งไว้แล้ว
+The official UI plugin suite for MDE 1.x, built for browser use alongside an existing MDE installation.
 
 ```js
 import { createEngine } from 'mde'
 import { mdeUI } from 'mde-ui'
 
 const engine = createEngine().use(mdeUI)
-engine.render(':badge[Ready] กด :kbd[Enter] เพื่อ ==เริ่มต้น==', document.querySelector('#post'), { theme: 'ocean' })
+engine.render(':badge[Ready] Press :kbd[Enter] to ==get started==', document.querySelector('#post'), { theme: 'ocean' })
 ```
 
-ถ้าใช้ MDE รุ่นที่รวม UI แล้ว ให้เปลี่ยนแหล่ง import จาก `mde-ui` เป็น `mde/ui` ได้เลย เลือกใช้เพียงทางเดียวต่อ engine โดยไม่ต้องโหลด CSS เพิ่ม
+If you are using the bundled MDE release, import from `mde/ui` instead of `mde-ui`. Pick one import path per engine—no extra CSS imports are required.
 
-## รายการปลั๊กอิน
+## Plugin list
 
-เลือกชื่อปลั๊กอินในตารางเพื่อไปยังตัวอย่าง แล้วกด **Copy** ที่บล็อกโค้ด ตัวอย่าง Markdown ใช้ได้ใน Playground เมื่อเปิด **MDE UI** ที่แผง Preview
+Click any plugin name below to jump to its example, then press **Copy** on the code block. All Markdown snippets work in the Playground when **MDE UI** is enabled in the Preview header.
 
-| ตัวเลือก | ปลั๊กอิน | วิธีเขียน |
+| Option | Plugin | Syntax |
 | --- | --- | --- |
-| [highlight](#highlight) | `highlightPlugin` | `==ข้อความ==` |
-| [flow](#flow) | `flowPlugin` | ใช้ code fence ภาษา `flow` และคั่นขั้นตอนด้วย `->` หรือ `→` |
-| [chart](#chart) | `chartPlugin` | ใช้ code fence ภาษา `chart` พร้อมข้อมูล JSON สำหรับกราฟ 13 แบบ |
-| [dashboard](#dashboard) | `dashboardPlugin` | `::: dashboard`, `::: panel` และ `::: kpi` สำหรับจัด Dashboard |
-| [presentation](#presentation) | `presentationPlugin` | `::: presentation` และ `::: slide` สำหรับชุดสไลด์พร้อมตัวควบคุม |
-| [notice](#notice) | `noticePlugin` | `::: notice {variant=warning}` เลือก `accent` หรือ `warning` |
-| [badge](#badge) | `badgePlugin` | `:badge[Beta]{variant=muted}` เลือก `accent` หรือ `muted` |
+| [highlight](#highlight) | `highlightPlugin` | `==text==` |
+| [flow](#flow) | `flowPlugin` | `flow` code fence with steps separated by `->` or `→` |
+| [chart](#chart) | `chartPlugin` | `chart` code fence with JSON data for 13 chart types |
+| [dashboard](#dashboard) | `dashboardPlugin` | `::: dashboard`, `::: panel`, and `::: kpi` for dashboards |
+| [presentation](#presentation) | `presentationPlugin` | `::: presentation` and `::: slide` for interactive slide decks |
+| [notice](#notice) | `noticePlugin` | `::: notice {variant=warning}` (`accent` or `warning`) |
+| [badge](#badge) | `badgePlugin` | `:badge[Beta]{variant=muted}` (`accent` or `muted`) |
 | [kbd](#kbd) | `kbdPlugin` | `:kbd[Ctrl] + :kbd[S]` |
-| [card](#card) | `cardPlugin` | `::: card {title="หัวข้อ"}` ต้องระบุชื่อ |
-| [disclosure](#disclosure) | `disclosurePlugin` | `::: disclosure {title="คำถาม" open=true}` ต้องระบุชื่อ ค่าเริ่มต้นพับไว้ |
-| [hero](#hero) | `heroPlugin` | `::: hero {eyebrow="คู่มือ"}` วางหัวข้อและเนื้อหา Markdown ในบล็อก |
-| [grid](#grid) | `gridPlugin` | `::: grid {columns=3}` จัดบล็อกย่อยเป็นสองหรือสามคอลัมน์ตามพื้นที่ |
-| [metric](#metric) | `metricPlugin` | `::: metric {label="บทความ" value="12"}` ระบุชื่อและค่าที่แสดง |
-| [progress](#progress) | `progressPlugin` | `::: progress {label="ตรวจแล้ว" value=12 max=15}` ค่าเริ่มต้นของ `max` คือ 100 |
-| [timeline](#timeline) | `timelinePlugin` | `::: timeline {label="กำหนดการ"}` ใช้ครอบบล็อกเหตุการณ์ |
-| [milestone](#milestone) | `milestonePlugin` | `::: milestone {title="เปิดตัว" date=2026-12-28}` ใช้เดี่ยวหรือใน timeline |
-| [quote](#quote) | `quotePlugin` | `::: quote {by="ทีมเอกสาร"}` แสดงข้อความอ้างอิงและที่มา |
-| [figure](#figure) | `figurePlugin` | `::: figure {caption="ผลการทดสอบ"}` เพิ่มคำบรรยายให้รูป ตาราง หรือแผนภาพ |
-| [tag](#tag) | `tagPlugin` | `:tag[Docs]{tone=accent}` เลือก `accent` หรือ `neutral` |
-| [samp](#samp) | `sampPlugin` | `:samp[Build complete]` แสดงผลลัพธ์ที่โปรแกรมส่งออก |
-| [spoiler](#spoiler) | `spoilerPlugin` | `:spoiler[คำตอบ]{label="เปิดดู"}` ซ่อนข้อความไว้จนกดปุ่ม |
-| [forms](#forms) | `formPlugin` | `::: form` พร้อม input, textarea, select และ fieldset |
-| [dialogs](#dialogs) | `dialogPlugin` | `:alert[…]`, `:confirm[…]` และ `:prompt[…]` |
-| [media](#media) | `mediaPlugin` | `::: audio`, `::: video`, `::: picture`, `::: gallery`, `::: embed` และ `::: file` |
-| [outline](#outline) | `documentOutlinePlugin` | อ่าน YAML front matter ใช้ `title` ตั้งชื่อเอกสารและ `toc: true` สร้างสารบัญ H2–H3 |
-| [paragraph](#paragraph) | `paragraphPlugin` | เพิ่มเส้นข้างทุกย่อหน้าด้วย component override ปิดไว้ตามค่าเริ่มต้น |
+| [card](#card) | `cardPlugin` | `::: card {title="Title"}` (title required) |
+| [disclosure](#disclosure) | `disclosurePlugin` | `::: disclosure {title="Question" open=true}` (title required; collapsed by default) |
+| [hero](#hero) | `heroPlugin` | `::: hero {eyebrow="Guide"}` with Markdown heading and copy inside |
+| [grid](#grid) | `gridPlugin` | `::: grid {columns=3}` arranges child blocks into 2 or 3 responsive columns |
+| [metric](#metric) | `metricPlugin` | `::: metric {label="Articles" value="12"}` |
+| [progress](#progress) | `progressPlugin` | `::: progress {label="Reviewed" value=12 max=15}` (`max` defaults to 100) |
+| [timeline](#timeline) | `timelinePlugin` | `::: timeline {label="Schedule"}` wraps milestone blocks |
+| [milestone](#milestone) | `milestonePlugin` | `::: milestone {title="Launch" date=2026-12-28}` standalone or inside a timeline |
+| [quote](#quote) | `quotePlugin` | `::: quote {by="Docs team"}` blockquote with attribution |
+| [figure](#figure) | `figurePlugin` | `::: figure {caption="Test results"}` adds a caption to images, tables, or diagrams |
+| [tag](#tag) | `tagPlugin` | `:tag[Docs]{tone=accent}` (`accent` or `neutral`) |
+| [samp](#samp) | `sampPlugin` | `:samp[Build complete]` program output |
+| [spoiler](#spoiler) | `spoilerPlugin` | `:spoiler[Answer]{label="Reveal"}` hides text until clicked |
+| [forms](#forms) | `formPlugin` | `::: form` with inputs, textarea, select, and fieldset |
+| [dialogs](#dialogs) | `dialogPlugin` | `:alert[…]`, `:confirm[…]`, and `:prompt[…]` |
+| [media](#media) | `mediaPlugin` | `::: audio`, `::: video`, `::: picture`, `::: gallery`, `::: embed`, and `::: file` |
+| [outline](#outline) | `documentOutlinePlugin` | Reads YAML front matter (`title` for accessible label, `toc: true` for H2–H3 outline) |
+| [paragraph](#paragraph) | `paragraphPlugin` | Adds a side accent bar to every paragraph via component override (disabled by default) |
 
-## ตัวอย่างพร้อมคัดลอก
+## Copy-paste examples
 
 ### highlight
 
-เน้นคำหรือวลีในย่อหน้า
+Highlight a word or phrase inside a paragraph.
 
 ```markdown
-บันทึกร่างแล้ว สถานะคือ ==พร้อมตรวจสอบ==
+Draft saved. Status: ==Ready for review==
 ```
 
 ### flow
 
-สร้างแผนภาพขั้นตอนด้วย code fence ภาษา `flow` ใช้ `->` หรือ `→` คั่นแต่ละขั้น
+Draw a step diagram using a `flow` code fence with `->` or `→` between steps.
 
 ~~~~markdown
 ```flow
-เขียนร่าง -> ตรวจทาน -> เผยแพร่
+Draft -> Review -> Publish
 ```
 ~~~~
 
 ### chart
 
-ใช้บล็อกภาษา `chart` แล้วใส่ JSON ที่มี `type` และข้อมูล กราฟมีคำอธิบายชุดข้อมูลและเมนู **Chart data** สำหรับอ่านค่าดิบ ใช้ใน Playground, `<mde-viewer ui>` และไฟล์ที่ส่งออกด้วย **Export .html**
+Use a `chart` code fence containing JSON with `type` and data. Charts include a legend and a **Chart data** menu for inspecting raw values. Works in the Playground, `<mde-viewer ui>`, and **Export .html**.
 
-| ประเภท | ข้อมูลที่ต้องใส่ |
+| Type | Required data |
 | --- | --- |
-| `bar`, `line`, `area`, `horizontal-bar`, `stacked-bar`, `heatmap` | `labels` และ `series` แต่ละชุดมี `name` กับ `values` ที่มีจำนวนค่าเท่ากับป้าย |
-| `pie`, `donut` | `labels` และ `values` ที่ยาวเท่ากัน ค่าต้องไม่ติดลบและมีอย่างน้อยหนึ่งค่าที่มากกว่าศูนย์ |
-| `scatter` | `series` แต่ละชุดมี `name` กับ `points` ซึ่งเป็นคู่ตัวเลข `[x, y]` |
-| `combo` | เหมือนกราฟแท่งและเพิ่ม `type: "bar"` หรือ `"line"` ในแต่ละชุด ทุกชุดใช้แกน Y เดียวกัน |
-| `histogram` | `values` เป็นตัวอย่างตัวเลข เพิ่ม `bins` เป็นจำนวนช่วง 1–100 ได้ |
-| `sparkline` | `values` เป็นค่าตามลำดับ เพิ่ม `labels` ที่มีความยาวเท่ากันได้ |
-| `gauge` | `value` อยู่ระหว่าง `min` และ `max` ค่าเริ่มต้นของช่วงคือ 0 ถึง 100 เพิ่ม `target` ในช่วงเดียวกันเพื่อแสดงเส้นเป้าหมาย |
+| `bar`, `line`, `area`, `horizontal-bar`, `stacked-bar`, `heatmap` | `labels` and `series`, each with `name` and `values` matching the length of `labels` |
+| `pie`, `donut` | `labels` and `values` of equal length; non-negative numbers with at least one value > 0 |
+| `scatter` | `series`, each with `name` and `points` as `[x, y]` numeric pairs |
+| `combo` | Same as `bar`, with `type: "bar"` or `"line"` on each series; all series share the Y axis |
+| `histogram` | `values` as numeric samples; optional `bins` (1–100) |
+| `sparkline` | `values` in sequence; optional `labels` of equal length |
+| `gauge` | `value` between `min` and `max` (default 0–100); optional `target` marker in the same range |
 
-เพิ่ม `title` เพื่อตั้งชื่อกราฟ และใช้ `xLabel` กับ `yLabel` เพื่อตั้งชื่อแกนในกราฟที่มีแกน ค่าใน JSON ใช้ตัวเลข เช่น `24`
+Add `title` for a chart heading, and `xLabel` / `yLabel` for axis titles. Use JSON numbers such as `24`.
 
-**Bar** แท่งสำหรับเทียบค่าระหว่างหมวด รองรับหลายชุดและค่าติดลบ
+**Bar** — Compare values across categories; supports multiple series and negative values.
 
 ~~~~markdown
 ```chart
 {
   "type": "bar",
-  "title": "ยอดสั่งซื้อรายเดือน",
-  "labels": ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย."],
+  "title": "Monthly orders",
+  "labels": ["Jan", "Feb", "Mar", "Apr"],
   "series": [
-    {"name": "ออนไลน์", "values": [24, 37, 29, 48]},
-    {"name": "หน้าร้าน", "values": [18, 25, 32, 30]}
+    {"name": "Online", "values": [24, 37, 29, 48]},
+    {"name": "In-store", "values": [18, 25, 32, 30]}
   ]
 }
 ```
 ~~~~
 
-**Line** เส้นสำหรับดูแนวโน้มตามลำดับป้ายแกน X
+**Line** — Track trends across X-axis labels.
 
 ~~~~markdown
 ```chart
 {
   "type": "line",
-  "title": "ผู้เข้าชมรายสัปดาห์",
-  "labels": ["สัปดาห์ 1", "สัปดาห์ 2", "สัปดาห์ 3", "สัปดาห์ 4"],
+  "title": "Weekly visitors",
+  "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
   "series": [
-    {"name": "ผู้เข้าชม", "values": [140, 180, 165, 230]}
+    {"name": "Visitors", "values": [140, 180, 165, 230]}
   ]
 }
 ```
 ~~~~
 
-**Area** เส้นพร้อมพื้นที่สีจากค่าไปถึงเส้นศูนย์
+**Area** — Line chart with shaded area down to the zero baseline.
 
 ~~~~markdown
 ```chart
 {
   "type": "area",
-  "title": "จำนวนเอกสารที่อ่าน",
-  "labels": ["จ.", "อ.", "พ.", "พฤ.", "ศ."],
+  "title": "Documents read",
+  "labels": ["Mon", "Tue", "Wed", "Thu", "Fri"],
   "series": [
-    {"name": "เอกสาร", "values": [18, 25, 22, 33, 43]}
+    {"name": "Docs", "values": [18, 25, 22, 33, 43]}
   ]
 }
 ```
 ~~~~
 
-**Pie** วงกลมสำหรับแสดงสัดส่วนของแต่ละหมวด
+**Pie** — Show category proportions as a circle.
 
 ~~~~markdown
 ```chart
 {
   "type": "pie",
-  "title": "ประเภทเอกสาร",
-  "labels": ["คู่มือ", "ตัวอย่าง", "API"],
+  "title": "Document types",
+  "labels": ["Guides", "Examples", "API"],
   "values": [12, 8, 5]
 }
 ```
 ~~~~
 
-**Donut** วงแหวนสำหรับแสดงสัดส่วน พร้อมยอดรวมตรงกลาง
+**Donut** — Show proportions with the total displayed in the center.
 
 ~~~~markdown
 ```chart
 {
   "type": "donut",
-  "title": "ช่องทางการเข้าชม",
-  "labels": ["ค้นหา", "ลิงก์ตรง", "แนะนำต่อ"],
+  "title": "Traffic channels",
+  "labels": ["Search", "Direct", "Referral"],
   "values": [52, 28, 20]
 }
 ```
 ~~~~
 
-**Scatter** จุดสำหรับเทียบตัวแปรเชิงตัวเลขสองตัว แต่ละจุดเขียนเป็นคู่ [x, y]
+**Scatter** — Compare two numeric variables as `[x, y]` coordinate pairs.
 
 ~~~~markdown
 ```chart
 {
   "type": "scatter",
-  "title": "เวลาอ่านและความยาวเอกสาร",
-  "xLabel": "จำนวนหน้า",
-  "yLabel": "นาที",
+  "title": "Reading time vs. length",
+  "xLabel": "Pages",
+  "yLabel": "Minutes",
   "series": [
-    {"name": "คู่มือ", "points": [[2, 4], [5, 8], [7, 13], [8, 12]]},
-    {"name": "ตัวอย่าง", "points": [[2, 3], [4, 6], [6, 7], [8, 9]]}
+    {"name": "Guides", "points": [[2, 4], [5, 8], [7, 13], [8, 12]]},
+    {"name": "Examples", "points": [[2, 3], [4, 6], [6, 7], [8, 9]]}
   ]
 }
 ```
 ~~~~
 
-#### กราฟสำหรับ Dashboard
+#### Dashboard charts
 
-[Sales Dashboard](../examples/dashboard.md) แสดงกราฟด้านล่างในเลย์เอาต์เดียวกัน แก้ข้อมูลในแต่ละบล็อกแล้วนำไปวางใน Dashboard ของคุณได้
+The [Dashboard layout](../examples/dashboard.md) example shows the charts below together in one layout. Edit any snippet and drop it into your own dashboard.
 
-**Horizontal bar** เทียบหมวดหมู่ที่มีชื่อยาว และใช้แกน X สำหรับตัวเลข
+**Horizontal bar** — Ideal for long category labels with values along the X axis.
 
 ~~~~markdown
 ```chart
-{"type":"horizontal-bar","title":"ยอดแยกช่องทาง","labels":["ออนไลน์","หน้าร้าน"],"series":[{"name":"ยอดขาย","values":[140,92]}]}
+{"type":"horizontal-bar","title":"Sales by channel","labels":["Online","In-store"],"series":[{"name":"Sales","values":[140,92]}]}
 ```
 ~~~~
 
-**Stacked bar** เทียบยอดรวมและองค์ประกอบในแต่ละหมวด ค่าบวกและลบซ้อนแยกกันที่เส้นศูนย์
+**Stacked bar** — Compare totals and their breakdown per category; positive and negative values stack separately from zero.
 
 ~~~~markdown
 ```chart
 {
   "type":"stacked-bar",
-  "labels":["ม.ค.","ก.พ.","มี.ค."],
-  "series":[{"name":"ออนไลน์","values":[28,35,42]},{"name":"หน้าร้าน","values":[18,23,22]}]
+  "labels":["Jan","Feb","Mar"],
+  "series":[{"name":"Online","values":[28,35,42]},{"name":"In-store","values":[18,23,22]}]
 }
 ```
 ~~~~
 
-**Combo** เปรียบเทียบแท่งกับเส้นบนแกนเดียวกัน เช่น ยอดจริงกับเป้าหมาย
+**Combo** — Combine bars and lines on the same axis, such as actuals vs. target.
 
 ~~~~markdown
 ```chart
 {
   "type":"combo",
-  "labels":["ม.ค.","ก.พ.","มี.ค."],
+  "labels":["Jan","Feb","Mar"],
   "series":[
-    {"name":"ยอดจริง","type":"bar","values":[46,58,64]},
-    {"name":"เป้าหมาย","type":"line","values":[50,55,60]}
+    {"name":"Actual","type":"bar","values":[46,58,64]},
+    {"name":"Target","type":"line","values":[50,55,60]}
   ]
 }
 ```
 ~~~~
 
-**Histogram** นับตัวอย่างในช่วงที่กว้างเท่ากัน ค่าขอบด้านขวารวมอยู่ในช่วงสุดท้าย
+**Histogram** — Bin numeric samples into equal-width intervals; the upper bound is included in the last bin.
 
 ~~~~markdown
 ```chart
-{"type":"histogram","title":"เวลาจัดส่ง (วัน)","values":[1,2,2,2,3,3,4,4,5,6],"bins":5}
+{"type":"histogram","title":"Delivery time (days)","values":[1,2,2,2,3,3,4,4,5,6],"bins":5}
 ```
 ~~~~
 
-**Heatmap** แต่ละชุดข้อมูลคือหนึ่งแถว ป้ายใน `labels` ใช้เป็นชื่อคอลัมน์
+**Heatmap** — Each series is a row; `labels` define the column headers.
 
 ~~~~markdown
 ```chart
 {
   "type":"heatmap",
-  "title":"คำสั่งซื้อตามเวลา",
+  "title":"Orders by time of day",
   "labels":["09:00","12:00","18:00"],
-  "series":[{"name":"จันทร์","values":[12,32,46]},{"name":"อังคาร","values":[19,28,55]}]
+  "series":[{"name":"Monday","values":[12,32,46]},{"name":"Tuesday","values":[19,28,55]}]
 }
 ```
 ~~~~
 
-**Gauge** อ่านค่าปัจจุบันเทียบกับช่วงและจุดเป้าหมาย
+**Gauge** — Show a current value against a range and target marker.
 
 ~~~~markdown
 ```chart
-{"type":"gauge","title":"ยอดสะสม (%)","min":0,"max":100,"value":72,"target":80}
+{"type":"gauge","title":"Cumulative sales (%)","min":0,"max":100,"value":72,"target":80}
 ```
 ~~~~
 
-**Sparkline** เส้นแนวโน้มขนาดเล็กสำหรับวางในการ์ด KPI
+**Sparkline** — Compact trend line designed to sit inside KPI cards.
 
 ~~~~markdown
 ```chart
-{"type":"sparkline","title":"แนวโน้มรายได้","values":[25,32,29,38,35,43]}
+{"type":"sparkline","title":"Revenue trend","values":[25,32,29,38,35,43]}
 ```
 ~~~~
 
 ### dashboard
 
-จัด KPI กราฟ และตารางด้วย `dashboard`, `panel` และ `kpi` ใช้ `dataset` ประกาศข้อมูลร่วมกับ `dashboard-filter` และ `data-table` เพื่อโต้ตอบกับข้อมูล ดู [คู่มือพร้อมโค้ดและเทมเพลต Dashboard](../docs/dashboard.md)
+Arrange KPIs, charts, and tables with `dashboard`, `panel`, and `kpi`. Declare a shared `dataset` with `dashboard-filter` and `data-table` for interactive filtering. See the [Dashboard guide and templates](../docs/dashboard.md).
 
 ```markdown
-::::: dashboard {title="สรุปยอดขาย" columns=3}
-:::: kpi {label="คำสั่งซื้อ" value="1,284" change="+8.2%" tone=positive}
+::::: dashboard {title="Sales summary" columns=3}
+:::: kpi {label="Orders" value="1,284" change="+8.2%" tone=positive}
 ::::
-:::: panel {title="ช่องทางขาย" span=2}
-ออนไลน์และหน้าร้าน
+:::: panel {title="Sales channels" span=2}
+Online and in-store
 ::::
 :::::
 ```
 
 ### presentation
 
-จัดสไลด์ด้วย `presentation` และ `slide` ใช้ `speaker-notes` ใส่โน้ต และ `slide-column` แบ่งคอลัมน์ ดู [คู่มือพร้อมตัวอย่าง](../docs/presentation.md)
+Build slide decks with `presentation` and `slide`, using `speaker-notes` for notes and `slide-column` for multi-column layouts. See the [Presentation guide](../docs/presentation.md).
 
 ```markdown
-::::: presentation {title="สรุปผล" theme=ocean ratio=16:9}
-:::: slide {layout=cover title="สรุปผลประจำเดือน"}
-สามเรื่องที่ทีมต้องตัดสินใจ
+::::: presentation {title="Monthly review" theme=ocean ratio=16:9}
+:::: slide {layout=cover title="Monthly review"}
+Three decisions for the team
 ::::
-:::: slide {layout=section title="คำถามและข้อเสนอแนะ"}
+:::: slide {layout=section title="Questions & feedback"}
 ::::
 :::::
 ```
 
 ### notice
 
-ใช้ `variant=warning` สำหรับข้อความเตือน หรือ `variant=accent` เพื่อเน้นข้อมูลทั่วไป
+Use `variant=warning` for alerts or `variant=accent` to highlight general information.
 
 ```markdown
 ::: notice {variant=warning}
-ตรวจสอบลิงก์ภายในก่อนเผยแพร่
+Check internal links before publishing.
 :::
 ```
 
 ### badge
 
-ติดป้ายสั้น ๆ ข้างชื่อฟีเจอร์หรือสถานะ
+Attach a short status or feature label inline.
 
 ```markdown
-ระบบค้นหา :badge[Beta]{variant=muted}
+Search :badge[Beta]{variant=muted}
 ```
 
 ### kbd
 
-แสดงปุ่มหรือคีย์ลัดในข้อความ
+Display keyboard keys or shortcuts inline.
 
 ```markdown
-กด :kbd[Ctrl] + :kbd[S] เพื่อบันทึก
+Press :kbd[Ctrl] + :kbd[S] to save
 ```
 
 ### card
 
-จัดเนื้อหาพร้อมหัวข้อในการ์ด ระบุ `title` ทุกครั้ง
+Group content with a heading inside a card. Always provide `title`.
 
 ```markdown
-::: card {title="เริ่มต้นใช้งาน"}
-เลือกเอกสารตัวอย่างแล้วแก้ไขใน Playground
+::: card {title="Getting started"}
+Pick an example document and edit it in the Playground.
 :::
 ```
 
 ### disclosure
 
-พับรายละเอียดที่ผู้อ่านเลือกเปิดเอง เพิ่ม `open=true` เพื่อเปิดไว้ตั้งแต่แรก
+Collapse optional details until the reader expands them. Add `open=true` to start expanded.
 
 ```markdown
-::: disclosure {title="เปิดไฟล์ HTML ที่ส่งออกอย่างไร?"}
-ดับเบิลคลิกไฟล์ HTML เพื่อเปิดในเบราว์เซอร์
+::: disclosure {title="How do I open exported HTML files?"}
+Double-click the HTML file to open it directly in your browser.
 :::
 ```
 
 ### hero
 
-ใช้เป็นส่วนเปิดของเอกสาร โดยเขียนหัวข้อและคำอธิบายไว้ในบล็อก
+Use as a document header with a heading and intro copy inside the block.
 
 ```markdown
-::: hero {eyebrow="คู่มือ"}
-## เริ่มต้นใช้งาน Workspace
+::: hero {eyebrow="Guide"}
+## Getting started with Workspace
 
-เปิดโปรเจกต์แรกแล้วชวนทีมเข้ามาร่วมงาน
+Create your first project and invite your team.
 :::
 ```
 
 ### grid
 
-จัดบล็อกย่อยเป็นคอลัมน์ ตัวอย่างนี้ใช้การ์ดสองใบ จึงเปิดและปิดกริดด้วยโคลอนสี่ตัว
+Arrange child blocks in columns. This example nests two cards, so the outer grid uses four colons.
 
 ```markdown
 :::: grid {columns=2}
-::: card {title="เขียน"}
-ร่างเนื้อหาใน Markdown
+::: card {title="Write"}
+Draft content in Markdown
 :::
 
-::: card {title="แชร์"}
-ส่งออกเป็น HTML
+::: card {title="Share"}
+Export as standalone HTML
 :::
 ::::
 ```
 
 ### metric
 
-แสดงค่าพร้อมป้ายกำกับและคำอธิบาย
+Display a key figure with a label and supporting description.
 
 ```markdown
-::: metric {label="บทความ" value="12"}
-จำนวนบทความที่เผยแพร่แล้ว
+::: metric {label="Articles" value="12"}
+Total published articles
 :::
 ```
 
 ### progress
 
-`value` คือค่าปัจจุบัน และ `max` คือค่าสูงสุด ตัวอย่างนี้แสดงความคืบหน้า 12 จาก 15
+`value` is the current progress and `max` is the maximum. This example displays 12 of 15.
 
 ```markdown
-::: progress {label="ตรวจเอกสาร" value=12 max=15}
-ตรวจทานแล้ว 12 จาก 15 ฉบับ
+::: progress {label="Document review" value=12 max=15}
+Reviewed 12 of 15 documents
 :::
 ```
 
 ### timeline
 
-รวมหลายเหตุการณ์ไว้ในลำดับเดียว ใช้ `milestone` เป็นบล็อกย่อย
+Group a sequence of events using `milestone` child blocks.
 
 ```markdown
-:::: timeline {label="กำหนดการเผยแพร่"}
-::: milestone {title="ส่งร่าง" date=2026-12-12}
-ส่งให้ทีมตรวจทาน
+:::: timeline {label="Release schedule"}
+::: milestone {title="Draft submitted" date=2026-12-12}
+Sent to the team for review
 :::
 
-::: milestone {title="เผยแพร่" date=2026-12-28}
-เปิดเอกสารให้ผู้อ่าน
+::: milestone {title="Published" date=2026-12-28}
+Opened documentation to readers
 :::
 ::::
 ```
 
 ### milestone
 
-แสดงเหตุการณ์หนึ่งรายการ ใช้แยกเดี่ยวหรือวางใน `timeline` ได้
+Display a single event, either standalone or inside a `timeline`.
 
 ```markdown
-::: milestone {title="เปิดตัวคู่มือ" date=2026-12-28}
-เผยแพร่คู่มือฉบับแรก
+::: milestone {title="Guide launch" date=2026-12-28}
+Published the first edition of the guide
 :::
 ```
 
 ### quote
 
-แสดงข้อความอ้างอิงและชื่อผู้พูดหรือที่มา
+Display a quotation with speaker or source attribution.
 
 ```markdown
-::: quote {by="ทีมเอกสาร"}
-เพิ่มตัวอย่างสั้น ๆ ให้ผู้อ่านลองทำตามได้ทันที
+::: quote {by="Docs team"}
+Include short, runnable examples so readers can try them right away.
 :::
 ```
 
 ### figure
 
-จัดกลุ่มรูป ตาราง หรือแผนภาพพร้อมคำบรรยาย ตัวอย่างนี้ใช้ตารางที่คัดลอกไปลองได้ทันที
+Wrap an image, table, or diagram with a caption. This example uses a table you can copy and test immediately.
 
 ```markdown
-::: figure {caption="ผลการตรวจทานเอกสาร"}
-| เอกสาร | สถานะ |
+::: figure {caption="Document review status"}
+| Document | Status |
 | --- | --- |
-| คู่มือเริ่มต้น | ผ่าน |
+| Quick start guide | Passed |
 :::
 ```
 
 ### tag
 
-แสดงป้ายชื่อหมวดหมู่ เลือก `tone=accent` หรือ `tone=neutral`
+Display a category tag with `tone=accent` or `tone=neutral`.
 
 ```markdown
-หมวดหมู่ :tag[Docs]{tone=accent}
+Category :tag[Docs]{tone=accent}
 ```
 
 ### samp
 
-แสดงตัวอย่างข้อความที่โปรแกรมส่งออก
+Display sample output from a program or command.
 
 ```markdown
-เมื่อสร้างไฟล์สำเร็จ ระบบจะแสดง :samp[Build complete]
+When the build succeeds, the CLI prints :samp[Build complete].
 ```
 
 ### spoiler
 
-ซ่อนข้อความไว้จนผู้อ่านกดปุ่มที่ตั้งชื่อผ่าน `label`
+Hide text behind a toggle button whose text is set via `label`.
 
 ```markdown
-คำใบ้ :spoiler[ใช้ Export .html เพื่อเปิดเอกสารแบบออฟไลน์]{label="เปิดดู"}
+Hint: :spoiler[Use Export .html to open the document offline]{label="Reveal"}
 ```
 
 ### outline
 
-วาง YAML front matter ไว้บรรทัดแรกของเอกสาร `title` ตั้งชื่อสำหรับการเข้าถึง และ `toc: true` สร้างสารบัญจากหัวข้อ H2–H3
+Place YAML front matter on the first line of the document. `title` sets the accessible document name and `toc: true` generates an outline from H2–H3 headings.
 
 ```markdown
 ---
-title: คู่มือ Workspace
+title: Workspace Guide
 toc: true
 ---
 
-# คู่มือ Workspace
+# Workspace Guide
 
-## เริ่มต้น
+## Getting started
 
-สร้าง Workspace แรกของคุณ
+Create your first workspace.
 
-### เพิ่มสมาชิก
+### Add members
 
-เชิญเพื่อนร่วมทีมเข้ามาทำงาน
+Invite teammates to collaborate.
 
-## เผยแพร่
+## Publishing
 
-แชร์ลิงก์เอกสารให้ทีม
+Share the document link with your team.
 ```
 
 ### paragraph
 
-เปิด `paragraph: true` เพื่อเพิ่มเส้นข้างย่อหน้า ใช้ตัวอย่าง JavaScript นี้ในแอปที่ติดตั้ง MDE แล้ว หากแยกติดตั้งแพ็กเกจ UI ให้ import จาก `mde-ui`
+Enable `paragraph: true` to add a side accent bar to every paragraph. Use this JavaScript example in an app with MDE installed (import from `mde-ui` if using the standalone UI package):
 
 ```js
 import { createEngine } from 'mde'
@@ -476,24 +476,24 @@ import { mdeUI } from 'mde/ui'
 const engine = createEngine().use(mdeUI, { paragraph: true })
 const target = document.body.appendChild(document.createElement('article'))
 
-engine.render('ย่อหน้าแรก\n\nย่อหน้าที่สอง', target)
+engine.render('First paragraph\n\nSecond paragraph', target)
 ```
 
-## ใช้หลายปลั๊กอินร่วมกัน
+## Combining multiple plugins
 
-ปิดแต่ละบล็อกด้วย `:::` บนบรรทัดใหม่ เมื่อซ้อนบล็อกให้ใช้ `::::` เปิดและปิดบล็อกชั้นนอก
+Close each block with `:::` on its own line. When nesting blocks, use `::::` (or more colons) for the outer block.
 
 ```markdown
-:::: card {title="คู่มือ"}
-::: disclosure {title="บันทึกอย่างไร?"}
-กด :kbd[Ctrl] + :kbd[S]
+:::: card {title="Guide"}
+::: disclosure {title="How do I save?"}
+Press :kbd[Ctrl] + :kbd[S]
 :::
 ::::
 ```
 
-`value` และ `max` ของ progress รับค่าตัวเลข โดย `max` ต้องมากกว่า 0 ค่านอกช่วงจะแสดงที่ขอบเขต 0 ถึง `max` หากค่าตัวเลขใช้ไม่ได้ คอมโพเนนต์จะแสดงเฉพาะชื่อและข้อความประกอบ
+`value` and `max` on `progress` accept numeric values where `max > 0`. Out-of-range values clamp to `0..max`; if values are invalid, the component displays only the label and description.
 
-เปิดทุกตัวโดยค่าเริ่มต้นยกเว้น `paragraph` ใช้ตัวเลือก boolean เพื่อปิดบางตัวหรือเปิดเส้นข้างย่อหน้า ถ้าใช้เพียงบางตัวให้ลงทะเบียนทีละตัวได้
+Every plugin is enabled by default except `paragraph`. Pass boolean options to disable specific plugins or enable paragraph side-bars, or register individual plugins directly:
 
 ```js
 import { createEngine } from 'mde'
@@ -503,133 +503,133 @@ const configured = createEngine().use(mdeUI, { outline: false, paragraph: true }
 const minimal = createEngine().use(badgePlugin).use(flowPlugin)
 ```
 
-ถ้า engine มี `validate` ให้ใช้ `engine.validate(source)` ตรวจตัวเลือก directive ได้ ส่วนการแสดงผลให้ใช้ `engine.render(source, target, { theme: 'dark' })` เพื่อใช้ธีมเดียวกับเอกสาร รองรับ `light`, `dark` และ `ocean`
+Use `engine.validate(source)` to validate directive options, and `engine.render(source, target, { theme: 'dark' })` to match the document theme (`light`, `dark`, or `ocean`).
 
 ### Forms
 
-ใช้ `:::: form` ครอบฟิลด์ และเพิ่มจำนวนโคลอนของบล็อกครอบเมื่อมีบล็อกซ้อนอีกชั้น ชื่อ `name` ของฟิลด์เป็นคีย์ใน `FormData` ส่วน `label` คือป้ายที่ผู้ใช้เห็น
+Wrap form fields in `:::: form`, increasing the outer colon count when nesting blocks. Each field's `name` becomes its key in `FormData`, while `label` is the visible label.
 
 ```markdown
-::::: form {id=contact lang=th title="ติดต่อทีม" submit="ส่งข้อความ" reset="ล้างค่า"}
-::: input {type=email name=email label="อีเมล" autocomplete=email required=true}
+::::: form {id=contact lang=en title="Contact the team" submit="Send message" reset="Reset"}
+::: input {type=email name=email label="Email" autocomplete=email required=true}
 :::
-:::: select {name=topic label="หัวข้อ" required=true}
-::: option {value="" label="เลือกหัวข้อ" disabled=true selected=true}
+:::: select {name=topic label="Topic" required=true}
+::: option {value="" label="Choose a topic" disabled=true selected=true}
 :::
-::: option {value=question label="สอบถาม"}
+::: option {value=question label="Question"}
 :::
-::: option {value=feedback label="ข้อเสนอแนะ"}
+::: option {value=feedback label="Feedback"}
 :::
 ::::
-::: textarea {name=message label="ข้อความ" rows=4 maxlength=500 required=true}
+::: textarea {name=message label="Message" rows=4 maxlength=500 required=true}
 :::
 :::::
 ```
 
-| บล็อก | ตัวเลือก |
+| Block | Options |
 | --- | --- |
-| `form` | `id` ระบุฟอร์มใน event, `title` ตั้งหัวข้อ, `submit` ตั้งข้อความปุ่มส่งหรือใช้ `submit=false` เพื่อซ่อนปุ่มที่สร้างอัตโนมัติ, `reset` ตั้งข้อความปุ่มคืนค่า, `lang` เลือกภาษาข้อความเริ่มต้น (`th` หรือ `en`), `novalidate=true` ข้ามการตรวจเมื่อกดส่ง |
-| `input` | `type`, `name`, `label`, `help`, `value`, `required`, `disabled`, `readonly`, `placeholder`, `autocomplete`, `inputmode`, `minlength`, `maxlength`, `pattern`, `min`, `max`, `step`, `size`, `checked`, `multiple`, `accept`, `capture`, `max-file-size` เป็นไบต์, `src`, `width`, `height` |
+| `form` | `id` (event identifier), `title`, `submit` (submit button label, or `submit=false` to hide the auto-generated button), `reset` (reset button label), `lang` (default message locale: `en` or `th`), `novalidate=true` (skip validation on submit) |
+| `input` | `type`, `name`, `label`, `help`, `value`, `required`, `disabled`, `readonly`, `placeholder`, `autocomplete`, `inputmode`, `minlength`, `maxlength`, `pattern`, `min`, `max`, `step`, `size`, `checked`, `multiple`, `accept`, `capture`, `max-file-size` (bytes), `src`, `width`, `height` |
 | `textarea` | `name`, `label`, `help`, `value`, `required`, `disabled`, `readonly`, `placeholder`, `autocomplete`, `inputmode`, `minlength`, `maxlength`, `rows`, `cols`, `wrap` |
 | `select` | `name`, `label`, `help`, `required`, `disabled`, `autocomplete`, `multiple`, `size` |
-| `option` | `label` หรือข้อความในบล็อก, `value`, `selected`, `disabled` |
-| `optgroup` | `label`, `disabled` ใช้ภายใน `select` เพื่อจัดกลุ่ม `option` |
-| `fieldset` | `label`, `disabled` ใช้จัดกลุ่มฟิลด์ เช่น radio ที่ใช้ `name` เดียวกัน |
+| `option` | `label` (or block content), `value`, `selected`, `disabled` |
+| `optgroup` | `label`, `disabled` (used inside `select` to group `option` blocks) |
+| `fieldset` | `label`, `disabled` (groups related fields such as radio buttons sharing a `name`) |
 
-Input รองรับ `text`, `search`, `email`, `password`, `tel`, `url`, `number`, `range`, `date`, `time`, `datetime-local`, `month`, `week`, `color`, `file`, `checkbox`, `radio`, `hidden`, `button`, `submit`, `reset` และ `image` ถ้าเว้น `type` จะได้ `text` รูปแบบตัวเลือกวันและเวลาขึ้นกับเบราว์เซอร์ ใช้ `true` หรือ `false` สำหรับตัวเลือกแบบบูลีน และใช้แอตทริบิวต์ตามชนิด input เช่น `checked=true` กับ checkbox หรือ `multiple=true` กับ file ถ้าใส่ `input` ชนิด `submit` หรือ `image` ฟอร์มจะใช้ปุ่มที่เขียนเอง
+`input` supports `text`, `search`, `email`, `password`, `tel`, `url`, `number`, `range`, `date`, `time`, `datetime-local`, `month`, `week`, `color`, `file`, `checkbox`, `radio`, `hidden`, `button`, `submit`, `reset`, and `image` (defaults to `text`). Date/time picker presentation depends on the browser. Use `true`/`false` for boolean options and type-appropriate attributes (e.g. `checked=true` for checkbox, `multiple=true` for file). If you include an `input` of type `submit` or `image`, the form uses your custom button instead of generating one.
 
-ช่องที่กำหนด `required=true` มีเครื่องหมาย `*` เมื่อส่งฟอร์ม MDE UI แสดงข้อผิดพลาดใต้ช่องและโฟกัสช่องแรกที่ต้องแก้ ใช้ `required-error` สำหรับข้อความเมื่อขาดค่า และ `invalid-error` สำหรับเงื่อนไขอื่น เช่น รูปแบบ ความยาว หรือชนิดไฟล์ ตั้งค่าได้บน `input`, `textarea` และ `select`
+Fields with `required=true` display `*`. On submit, MDE UI shows inline errors under invalid fields and focuses the first field that needs attention. Set `required-error` for missing-value messages and `invalid-error` for other constraints (format, length, file type) on `input`, `textarea`, and `select`.
 
-#### ส่งข้อมูลไปยัง API
+#### Submitting to an API
 
 ```markdown
-:::: form {id=api-test lang=th endpoint="https://httpbin.org/post" method=POST encoding=json success-message="ส่งข้อมูลสำเร็จ" success-reset=true success-dialog=true}
-::: input {name=sample label="ข้อความจำลอง" required=true}
+:::: form {id=api-test lang=en endpoint="https://httpbin.org/post" method=POST encoding=json success-message="Submitted successfully" success-reset=true success-dialog=true}
+::: input {name=sample label="Sample message" required=true}
 :::
 ::::
 ```
 
-| ตัวเลือกบน `form` | พฤติกรรม |
+| `form` option | Behavior |
 | --- | --- |
-| `endpoint` | URL แบบ HTTP(S) ระบุเต็มหรือใช้พาธสัมพัทธ์กับหน้าเว็บที่แสดงฟอร์ม |
-| `method` | `GET`, `HEAD`, `POST` (ค่าเริ่มต้น), `PUT`, `PATCH` หรือ `DELETE` |
-| `encoding` | `json` (ค่าเริ่มต้น), `multipart` สำหรับไฟล์, `urlencoded` สำหรับข้อมูลข้อความ ส่วน GET และ HEAD ส่งค่าเป็น query string |
-| `headers` | JSON object ที่มีค่าชนิด string เช่น `headers='{"Accept":"application/json"}'` ค่านี้อยู่ในเอกสารและผู้เปิดหน้าสามารถอ่านได้ |
-| `timeout`, `cancel` | เวลารอเป็นมิลลิวินาที ค่าเริ่มต้น 30000 และข้อความปุ่มยกเลิกระหว่างส่ง ใช้ `cancel=false` เพื่อซ่อนปุ่ม |
-| `invalid-message`, `pending-message` | ข้อความสรุปเมื่อข้อมูลยังไม่ผ่าน หรือขณะรอ API |
-| `success-message`, `success-reset`, `success-dialog`, `success-redirect` | แสดงข้อความหลังสำเร็จ (`success-message=false` ซ่อนข้อความในฟอร์ม), คืนค่าเมื่อเป็น `true`, เปิด dialog เมื่อเป็น `true` และเปลี่ยนหน้าไปยัง URL ที่กำหนดหลังปิด dialog |
-| `error-message`, `error-dialog` | ข้อความเมื่อส่งไม่สำเร็จและตัวเลือกเปิด dialog ค่าที่กรอกยังอยู่เพื่อให้แก้ไขหรือส่งใหม่ได้ |
-| `success-title`, `error-title`, `dialog-ok-label` | หัวเรื่องของ dialog หลังสำเร็จหรือผิดพลาด และข้อความปุ่มปิด |
+| `endpoint` | Full HTTP(S) URL or path relative to the page hosting the form |
+| `method` | `GET`, `HEAD`, `POST` (default), `PUT`, `PATCH`, or `DELETE` |
+| `encoding` | `json` (default), `multipart` (for files), `urlencoded` (text fields); `GET` and `HEAD` send values as query parameters |
+| `headers` | JSON object with string values, e.g. `headers='{"Accept":"application/json"}'` (stored in the document and visible to readers) |
+| `timeout`, `cancel` | Timeout in milliseconds (default `30000`) and cancel button label while submitting (`cancel=false` hides it) |
+| `invalid-message`, `pending-message` | Summary text shown when validation fails or while waiting for the API |
+| `success-message`, `success-reset`, `success-dialog`, `success-redirect` | Status text on success (`success-message=false` hides inline message), reset fields when `true`, open dialog when `true`, and redirect to URL after closing the dialog |
+| `error-message`, `error-dialog` | Error message and optional dialog on failure; entered values stay intact so users can edit and retry |
+| `success-title`, `error-title`, `dialog-ok-label` | Dialog titles for success/error and the dismiss button label |
 
-API ตอบ 2xx เพื่อเข้าสู่ขั้นตอนสำเร็จ หาก API ตอบ HTTP error พร้อม JSON เช่น `{"message":"ตรวจข้อมูล","errors":{"sample":["ชื่อนี้ถูกใช้แล้ว"]}}` MDE UI จะแสดงข้อผิดพลาดตาม `name` ของช่อง ใช้ `error-message` เพื่อกำหนดข้อความสรุปเอง ส่วน JSON ที่มีชื่อซ้ำส่งเป็น array และค่าใน `FormData` เป็น string หรือไฟล์ตามชนิดของช่อง
+Any 2xx response triggers the success path. If an API returns an HTTP error with JSON such as `{"message":"Check your input","errors":{"sample":["This name is already taken"]}}`, MDE UI displays field errors mapped by `name`. Repeated field names serialize as arrays in JSON, and `FormData` holds strings or `File` instances.
 
-Playground และ HTML ที่ส่งออกเปิดให้ใช้ API จากฟอร์มได้ สำหรับแอปที่ฝัง MDE ให้ส่ง `{ allowFormRequests: true }` ตอนเรียก `engine.render()` หรือใช้ `<mde-viewer ui allow-form-requests>` กับเอกสารที่อนุญาตให้ส่งข้อมูล ปลายทางข้าม origin ต้องรองรับ CORS และเปิด origin ที่จะใช้งาน หากเปิดไฟล์ HTML โดยตรง ให้ใช้ endpoint แบบ URL เต็มและปลายทางที่รองรับ origin ของไฟล์ คำขอใช้ `credentials: 'omit'` และจะหยุดเมื่อ API ตอบ redirect แอปที่ต้องใช้ session, token หรือขั้นตอนเพิ่มเติมจัดการคำขอเองได้จาก event `mde-form-submit` แบบยกเลิกได้
+The Playground and exported HTML allow form API requests. In embedded apps, pass `{ allowFormRequests: true }` to `engine.render()` or add `allow-form-requests` on `<mde-viewer ui>` for trusted documents. Cross-origin endpoints must enable CORS for the hosting origin (for local HTML files, use a full URL and an endpoint that allows the file origin). Requests use `credentials: 'omit'` and reject redirects. Apps needing sessions, auth tokens, or custom flows can intercept the cancelable `mde-form-submit` event.
 
-ดู [ตัวอย่างเต็ม](../examples/forms-and-dialogs.md) และ [วิธีรับค่าจากฟอร์ม](../docs/events.md#forms-และ-dialogs)
+See the [full example](../examples/forms-and-dialogs.md) and [handling form events](../docs/events.md#forms-and-dialogs).
 
 ### Dialogs
 
 ```markdown
-:alert[แจ้งเตือน]{message="บันทึกแล้ว" ok-label="ปิด"}
+:alert[Show notice]{message="Saved successfully" ok-label="Close"}
 
-:confirm[ยืนยัน]{message="ต้องการส่งข้อมูลไหม" ok-label="ส่ง" cancel-label="ยกเลิก"}
+:confirm[Confirm]{message="Do you want to submit this data?" ok-label="Submit" cancel-label="Cancel"}
 
-:prompt[ตั้งชื่อ]{message="ป้อนชื่อที่จะแสดง" input-label="ชื่อ" default-value="โปรเจกต์ใหม่" required=true}
+:prompt[Set name]{message="Enter a display name" input-label="Name" default-value="New project" required=true}
 ```
 
-ทั้งสาม directive รับ `message`, `title` และ `ok-label` ส่วน confirm และ prompt รับ `cancel-label` เพิ่มเติม และ prompt รับ `input-label`, `default-value`, `placeholder`, `required`, `required-error` และ `lang` ใช้ event `mde-dialog-close` เพื่ออ่านผลจากปุ่มในเอกสาร
+All three directives accept `message`, `title`, and `ok-label`. `confirm` and `prompt` also accept `cancel-label`, and `prompt` additionally accepts `input-label`, `default-value`, `placeholder`, `required`, `required-error`, and `lang`. Listen to `mde-dialog-close` to read results from in-document triggers.
 
 ```js
 import { mdeAlert, mdeConfirm, mdePrompt } from 'mde/ui'
 
-const name = await mdePrompt('ป้อนชื่อที่จะแสดง', {
-  title: 'ตั้งชื่อโปรเจกต์',
-  inputLabel: 'ชื่อโปรเจกต์',
-  defaultValue: 'โปรเจกต์ใหม่',
+const name = await mdePrompt('Enter a display name', {
+  title: 'Name your project',
+  inputLabel: 'Project name',
+  defaultValue: 'New project',
   required: true,
-  okLabel: 'ถัดไป',
-  cancelLabel: 'ยกเลิก',
+  okLabel: 'Next',
+  cancelLabel: 'Cancel',
 })
-if (name !== null && await mdeConfirm(`ใช้ชื่อ “${name}” ไหม`)) {
-  await mdeAlert('ยืนยันชื่อแล้ว')
+if (name !== null && await mdeConfirm(`Use the name “${name}”?`)) {
+  await mdeAlert('Project name confirmed')
 }
 ```
 
-`mdeAlert` คืน `Promise<void>`, `mdeConfirm` คืน `true` เมื่อยืนยันและ `false` เมื่อยกเลิก, `mdePrompt` คืนข้อความเมื่อยืนยันและ `null` เมื่อยกเลิก ข้อความว่าง `""` เป็นค่าที่ยืนยันได้เมื่อ `required` ปิดอยู่ กด Escape เพื่อปิดหรือยกเลิกได้ ใช้ `mount` เพื่อวางกล่องภายใน element หรือ Shadow Root ที่เชื่อมต่ออยู่และรับธีมของบริเวณนั้น ค่าเริ่มต้นคือ `document.body`
+`mdeAlert` resolves to `Promise<void>`, `mdeConfirm` resolves to `true` or `false`, and `mdePrompt` resolves to the entered string or `null` when canceled (empty string `""` is accepted when `required` is off). Press `Escape` to close or cancel. Pass `mount` to attach the dialog inside a connected element or Shadow Root to inherit its theme (defaults to `document.body`).
 
 ### Media
 
-ปลั๊กอิน `mediaPlugin` อยู่ในชุด `mdeUI` ใช้ `.use(mediaPlugin)` เพื่อเปิดเฉพาะสื่อ หรือ `.use(mdeUI, { media: false })` เพื่อปิดสื่อชุดนี้
+`mediaPlugin` is included in `mdeUI`. Use `.use(mediaPlugin)` to enable media blocks standalone, or `.use(mdeUI, { media: false })` to disable them.
 
-| บล็อก | การใช้งาน |
+| Block | Usage |
 | --- | --- |
-| `audio`, `video` | เครื่องเล่นเสียงและวิดีโอพร้อมปุ่มควบคุมของเบราว์เซอร์ ระบุ `src`, `type`, `id`, `title`, `caption`, `lang`, `preload` (`none`, `metadata`, `auto`), `autoplay`, `muted`, `loop` และ `crossorigin` ได้ วิดีโอรองรับ `poster` เพิ่มเติม |
-| `source` | วางโดยตรงใน `audio`, `video` หรือ `picture` ใช้ `src` และ `type` เรียงตามลำดับที่ต้องการ สำหรับ `picture` ใช้ `media` เพื่อกำหนดเงื่อนไขของหน้าจอ |
-| `track` | คำบรรยาย WebVTT ใน `audio` หรือ `video` ใช้ `src`, `kind` (`captions`, `subtitles`, `descriptions`, `chapters`, `metadata`), `srclang`, `label` และ `default` สำหรับไฟล์ข้ามโดเมน ตั้ง `crossorigin=anonymous` ที่เครื่องเล่นและเปิด CORS ที่เซิร์ฟเวอร์สื่อ |
-| `picture` | รูป responsive พร้อมรูปสำรองใน `src` ตั้ง `alt`, `width`, `height`, `loading` (`lazy` หรือ `eager`), `title` และ `caption` ได้ |
-| `gallery` | แสดงภาพทีละรูป วางรูป Markdown ทีละรูปแยกย่อหน้าหรือบล็อก `picture` ไว้โดยตรง ใช้ปุ่มหรือคีย์ลูกศรเมื่อโฟกัสที่แกลเลอรี ตั้ง `title`, `lang`, `prev-label`, `next-label` และ `wrap=true` สำหรับวนจากรูปสุดท้ายกลับรูปแรก |
-| `embed` | ฝัง URL แบบ HTTP(S) และโหลด iframe แบบ sandbox เมื่อผู้ใช้กดเปิด ใช้ `open=true` เพื่อเปิดกรอบทันทีเมื่อเรนเดอร์ ตั้ง `src`, `title`, `ratio` เช่น `16:9`, `provider` (`iframe`, `youtube`, `vimeo`), `load-label` และ `close-label` ได้ มีลิงก์เปิดต้นฉบับให้ใช้เมื่อปลายทางจำกัดการฝัง |
-| `file` | ลิงก์เปิด PDF หรือไฟล์แนบทั่วไป ตั้ง `src`, `title`, `caption` และ `download` เป็น `true` หรือชื่อไฟล์เพื่อแสดงลิงก์ดาวน์โหลด ไฟล์ข้ามโดเมนจะดาวน์โหลดหรือเปิดตามนโยบายของเบราว์เซอร์และเซิร์ฟเวอร์ |
+| `audio`, `video` | Native browser audio/video players with `src`, `type`, `id`, `title`, `caption`, `lang`, `preload` (`none`, `metadata`, `auto`), `autoplay`, `muted`, `loop`, and `crossorigin`; `video` also supports `poster` |
+| `source` | Direct child of `audio`, `video`, or `picture` with `src` and `type` in preference order; `picture` also supports `media` queries |
+| `track` | WebVTT captions/subtitles inside `audio` or `video` with `src`, `kind` (`captions`, `subtitles`, `descriptions`, `chapters`, `metadata`), `srclang`, `label`, and `default`; for cross-origin tracks, set `crossorigin=anonymous` on the player and enable CORS on the media host |
+| `picture` | Responsive image with fallback `src`, plus `alt`, `width`, `height`, `loading` (`lazy` or `eager`), `title`, and `caption` |
+| `gallery` | Image carousel displaying one image at a time; place Markdown images (each in its own paragraph) or `picture` blocks directly inside; supports buttons and arrow keys when focused, plus `title`, `lang`, `prev-label`, `next-label`, and `wrap=true` |
+| `embed` | Embeds HTTP(S) URLs in a sandboxed iframe loaded on click (or immediately with `open=true`); supports `src`, `title`, `ratio` (e.g. `16:9`), `provider` (`iframe`, `youtube`, `vimeo`), `load-label`, and `close-label`, with a fallback link when embedding is blocked |
+| `file` | Link to open PDFs or attachments with `src`, `title`, `caption`, and `download` (`true` or a filename) for a download link; cross-origin downloads follow browser and server policies |
 
 ```markdown
-:::: video {id=walkthrough src="./walkthrough.mp4" type="video/mp4" title="แนะนำขั้นตอน" poster="./cover.webp"}
+:::: video {id=walkthrough src="./walkthrough.mp4" type="video/mp4" title="Walkthrough" poster="./cover.webp"}
 ::: source {src="./walkthrough.webm" type="video/webm"}
 :::
-::: track {src="./captions-th.vtt" kind=captions srclang=th label="ไทย" default=true}
+::: track {src="./captions-en.vtt" kind=captions srclang=en label="English" default=true}
 :::
 ::::
 
-::: audio {src="./sample.ogg" title="ตัวอย่างเสียง" preload=none}
-วาง transcript แบบ Markdown ไว้ในบล็อกได้
+::: audio {src="./sample.ogg" title="Audio sample" preload=none}
+You can include a Markdown transcript inside the block.
 :::
 
-::: embed {src="./media/embed.html" title="ตัวอย่างสื่อแบบฝัง" open=true}
+::: embed {src="./media/embed.html" title="Embedded media example" open=true}
 :::
 
-::: file {src="./guide.pdf" title="คู่มือ PDF" download="guide.pdf"}
+::: file {src="./guide.pdf" title="PDF Guide" download="guide.pdf"}
 :::
 ```
 
-เบราว์เซอร์จะลอง `source` ตามลำดับก่อนใช้ `src` ของเครื่องเล่น สำหรับ `picture` เบราว์เซอร์จะเลือกรูปตามชนิดไฟล์และเงื่อนไขหน้าจอ แล้วใช้ `src` เป็นรูปสำรอง ไฟล์ GIF, PNG, JPEG, WebP, AVIF และ SVG แสดงได้ตามชนิดที่เบราว์เซอร์รองรับ อ่าน [Media events](../docs/events.md#media) หรือเปิด [ตัวอย่าง Media UI](../examples/media-ui.md)
+Browsers try `source` children in order before falling back to the player's `src`. For `picture`, the browser selects the best matching format and media query and falls back to `src`. GIF, PNG, JPEG, WebP, AVIF, and SVG render wherever supported by the browser. See [Media events](../docs/events.md#media) or open the [Media UI example](../examples/media-ui.md).
 
-URL สัมพัทธ์ของบล็อกสื่ออิง URL ของหน้าเว็บ หรือ `assetBase` ที่ส่งให้ `engine.render()` เมื่อ Viewer โหลด Markdown จาก `src` จะอิงตำแหน่งไฟล์ Markdown สำหรับ HTML ที่ส่งออกจาก Playground ไฟล์เสียง วิดีโอ รูป และคำบรรยายที่มากับตัวอย่าง Media UI ถูกบรรจุใน HTML ส่วน URL สื่ออื่นและ iframe ใช้ไฟล์จากตำแหน่งต้นฉบับ
+Relative media URLs resolve against the page URL or the `assetBase` passed to `engine.render()`. When `<mde-viewer>` loads Markdown from `src`, they resolve against the Markdown file's URL. In HTML exported from the Playground, bundled audio, video, images, and captions from the Media UI example are embedded inline, while external media URLs and iframes load from their original locations.

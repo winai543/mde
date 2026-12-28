@@ -1,14 +1,14 @@
 # MDE UI
 
-เพิ่มองค์ประกอบสำหรับคู่มือและเอกสารผลิตภัณฑ์ เช่น badge, card, grid และ timeline
+Add components for product documentation and guides, including badges, cards, grids, and timelines.
 
-## ใช้ใน Playground
+## Using in the Playground
 
-ช่อง **MDE UI** ที่หัวแผง **Preview** เปิดไว้ตามค่าเริ่มต้น จึงใช้ `card`, `disclosure`, `:kbd[…]` และองค์ประกอบอื่นได้ทันที เอาติ๊กออกได้เมื่อต้องการปิด Playground จะจำการตั้งค่าแยกตามร่างระหว่างสลับตัวอย่าง และ **Export .html** ใช้สถานะเดียวกับ Preview
+The **MDE UI** checkbox in the **Preview** header is enabled by default, so `card`, `disclosure`, `:kbd[…]`, and other UI components work right away. Uncheck it to disable the suite. The Playground remembers this setting per draft as you switch examples, and **Export .html** matches the Preview state.
 
-## เปิดชุดปลั๊กอิน
+## Enabling the plugin suite
 
-เปิดชุดปลั๊กอิน UI อย่างเป็นทางการด้วย `.use(mdeUI)` บน engine ที่มีอยู่ หรือสร้าง engine ใหม่ตามตัวอย่างนี้
+Enable the official UI plugin suite with `.use(mdeUI)` on an existing engine, or create a new engine as shown below:
 
 ```js
 import { createEngine } from 'mde'
@@ -16,47 +16,47 @@ import { mdeUI } from 'mde/ui'
 
 const engine = createEngine().use(mdeUI)
 engine.render(
-  ':badge[Ready] กด :kbd[Enter] เพื่อ ==เริ่มต้น==',
+  ':badge[Ready] Press :kbd[Enter] to ==get started==',
   document.querySelector('#post'),
 )
 ```
 
-ชุดนี้มีปลั๊กอิน 26 ตัว ครอบคลุมสไลด์นำเสนอ แผนภาพ กราฟข้อมูล กล่องเนื้อหา เลย์เอาต์การ์ด ตัวเลขสรุป แถบความคืบหน้า ไทม์ไลน์ และข้อความที่กดเปิดดูได้ หากต้องการเส้นข้างย่อหน้าหรือปิดสารบัญ ให้ใช้ `.use(mdeUI, { paragraph: true, outline: false })` หากต้องการเฉพาะแผนภาพ ให้ import `flowPlugin` จาก `mde/ui` แล้วเรียก `.use(flowPlugin)` ดู [รายการปลั๊กอินและตัวเลือกทั้งหมด](../ui/README.md)
+The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
 
-สำหรับโปรเจกต์ที่ติดตั้ง MDE 1.x อยู่แล้วและต้องการแยกแพ็กเกจ ให้รัน `npm pack ./ui` จากโฟลเดอร์ MDE แล้วติดตั้งไฟล์ที่ได้ด้วย `npm install /path/to/mde-ui-1.0.0.tgz` ในแอป จากนั้นเปลี่ยน import เป็น `import { mdeUI } from 'mde-ui'` ตัวเสริมใช้ engine เดิมผ่าน peer dependency
+For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.0.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 
-## Dashboard
+## Dashboards
 
-ใช้ `dashboard`, `panel` และ `kpi` เพื่อจัดหน้าแบบหลายคอลัมน์ แล้วให้กราฟ ตาราง และ KPI อ่านชุดข้อมูลร่วมและอัปเดตตามตัวกรอง เริ่มจาก [คู่มือจัด Dashboard](dashboard.md) หรือเลือก **Sales dashboard**, **Project dashboard** หรือ **Survey dashboard** ใน Playground
+Use `dashboard`, `panel`, and `kpi` to build multi-column layouts where charts, tables, and KPIs share a dataset and update together as filters change. Start with the [Dashboard guide](dashboard.md) or select **Sales dashboard**, **Project dashboard**, or **Survey dashboard** in the Playground.
 
-## Presentation
+## Presentations
 
-ใช้ `presentation` และ `slide` เขียนชุดสไลด์ด้วย Markdown พร้อมเลย์เอาต์ ธีม โหมดเต็มจอ โน้ตผู้พูด และหน้าต่าง Presenter view เริ่มจาก [คู่มือทำสไลด์นำเสนอ](presentation.md) หรือเลือก **Presentation** ใน Playground
+Use `presentation` and `slide` to author slide decks in Markdown with layouts, themes, full-screen presentation mode, speaker notes, and a Presenter view window. Start with the [Presentation guide](presentation.md) or select **Presentation** in the Playground.
 
-## กราฟข้อมูล
+## Charts
 
-ใช้ code fence ภาษา `chart` เพื่อแสดงกราฟ 13 แบบ ดู [โค้ดสำหรับคัดลอก](../ui/README.md#chart), [ตัวอย่างกราฟพื้นฐาน](../examples/mde-ui.md#charts) และ [กราฟสำหรับ Dashboard](../examples/dashboard.md) เปิดใช้เฉพาะกราฟด้วย `.use(chartPlugin)` จาก `mde/ui`
+Use a `chart` code fence to render 13 chart types. See the [copy-paste snippets](../ui/README.md#chart), [basic chart examples](../examples/mde-ui.md#charts), and [dashboard charts](../examples/dashboard.md). Enable only charts with `.use(chartPlugin)` from `mde/ui`.
 
-## ตัวอย่างที่ใช้ได้ทันที
+## Ready-to-use examples
 
-เปิด [ตัวอย่างพร้อมคัดลอกของปลั๊กอินทั้ง 26 ตัว](../ui/README.md#ตัวอย่างพร้อมคัดลอก) เพื่อเลือกโค้ดตามองค์ประกอบที่ต้องการใช้
+Browse the [copy-paste examples for all 26 plugins](../ui/README.md#copy-paste-examples) to pick the snippets you need.
 
 ```markdown
-:badge[Beta] กด :kbd[Enter] เพื่อเริ่ม
+:badge[Beta] Press :kbd[Enter] to begin
 
-::: card {title="ตั้งค่าโปรเจกต์"}
-เปิด Playground เพื่อทดลอง Markdown
+::: card {title="Project setup"}
+Open the Playground to try Markdown
 :::
 ```
 
-สำหรับ `<mde-viewer>` ให้เพิ่มแอตทริบิวต์ `ui` ดู [Web Component](viewer.md) และ [ตัวอย่าง MDE UI แบบโต้ตอบ](../examples/mde-ui.md)
+For `<mde-viewer>`, add the `ui` attribute. See [Web Component](viewer.md) and the [interactive MDE UI demo](../examples/mde-ui.md).
 
-## Forms และ Dialogs
+## Forms and Dialogs
 
-เลือก **Forms & Dialogs** ใน Playground หรือเปิด [ตัวอย่างใน Reader](../examples/forms-and-dialogs.md) ฟอร์มรองรับ input ทั้ง 22 ประเภทของ HTML รวมถึง `textarea`, `select`, `optgroup` และ `fieldset` ช่องบังคับมีเครื่องหมาย `*` และฟอร์มแสดงข้อผิดพลาดใต้ช่องพร้อมย้ายโฟกัสไปจุดแรกที่ต้องแก้ ตั้ง `endpoint` เพื่อส่งไปยัง API และกำหนดการแสดงข้อความ เปิด dialog คืนค่าฟอร์ม หรือเปลี่ยนหน้าหลังส่งสำเร็จ ตัวอย่าง **ทดสอบ HTTP POST** ใช้ httpbin สำหรับข้อมูลจำลอง ดู [ตัวเลือกฟอร์มและ API](../ui/README.md#forms)
+Select **Forms & Dialogs** in the Playground or open the [example in Reader](../examples/forms-and-dialogs.md). Forms support all 22 HTML input types along with `textarea`, `select`, `optgroup`, and `fieldset`. Required fields are marked with `*`, and validation displays errors under each field while moving focus to the first field that needs attention. Set `endpoint` to submit to an API and configure status messages, dialogs, form resets, or post-submit redirects. The **HTTP POST test** example uses httpbin for sample data. See [Form options and API](../ui/README.md#forms).
 
-ใช้ `:alert[…]`, `:confirm[…]` และ `:prompt[…]` เพื่อสร้างปุ่มเปิดกล่องโต้ตอบใน Markdown หรือ import `mdeAlert`, `mdeConfirm` และ `mdePrompt` เพื่อเรียกจาก JavaScript กล่องโต้ตอบอยู่ในหน้าเว็บและรองรับคีย์บอร์ด ดู [ไวยากรณ์ฟอร์ม](../ui/README.md#forms), [Dialog API](../ui/README.md#dialogs) และ [Events](events.md#forms-และ-dialogs)
+Use `:alert[…]`, `:confirm[…]`, and `:prompt[…]` to add dialog triggers in Markdown, or import `mdeAlert`, `mdeConfirm`, and `mdePrompt` to invoke them from JavaScript. Dialogs render in-page with full keyboard support. See [Form syntax](../ui/README.md#forms), [Dialog API](../ui/README.md#dialogs), and [Events](events.md#forms-and-dialogs).
 
 ## Media
 
-เลือก **Media UI** ใน Playground เพื่อทดลองเครื่องเล่นเสียงและวิดีโอพร้อมคำบรรยาย WebVTT, รูป responsive, แกลเลอรี, สื่อแบบฝัง และไฟล์แนบ บล็อก `audio` และ `video` รองรับแหล่งสื่อสำรองหลายรูปแบบ ส่วน `embed` โหลดเฟรมเมื่อผู้ใช้งานกดเปิด หรือใช้ `open=true` เพื่อโหลดทันทีเมื่อเรนเดอร์ ดู [ตัวอย่าง](../examples/media-ui.md), [ตัวเลือกแต่ละบล็อก](../ui/README.md#media) และ [Media events](events.md#media)
+Select **Media UI** in the Playground to try audio and video players with WebVTT captions, responsive pictures, galleries, embedded media, and file downloads. `audio` and `video` blocks support multiple fallback sources, while `embed` loads its frame on click (or immediately on render with `open=true`). See the [example](../examples/media-ui.md), [block options](../ui/README.md#media), and [Media events](events.md#media).

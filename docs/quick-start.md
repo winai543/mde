@@ -1,17 +1,17 @@
-# เริ่มต้นใช้งาน
+# Quick start
 
-ลอง Markdown ใน Playground แล้วนำ MDE ไปใช้กับเว็บของคุณตาม [คู่มือ Web Component](viewer.md) หรือ [Engine API](engine.md)
+Try Markdown in the Playground, then integrate MDE into your site with the [Web Component guide](viewer.md) or [Engine API](engine.md).
 
-## เปิด Playground บนเครื่อง
+## Run the Playground locally
 
-ใช้ Node.js 22.14 ขึ้นไป และ npm ในโฟลเดอร์โปรเจกต์
+Requires Node.js 22.14+ and npm in the project directory:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-เปิด URL ที่ Vite แสดง แล้วเลือก **Quick start** เพื่อแก้ตัวอย่างได้ทันที หรือเลือก **Blank document** แล้ววาง Markdown ด้านล่าง บนจอแคบสลับระหว่าง **Editor** และ **Preview** ได้
+Open the URL shown by Vite, then select **Quick start** to edit an example right away, or choose **Blank document** and paste the Markdown below. On narrow screens, you can switch between **Editor** and **Preview**.
 
 ````markdown
 # Release notes
@@ -40,17 +40,17 @@ pnpm install
 - [ ] Publish the release
 ````
 
-เลือก **Product guide** เพื่อลองคู่มือการตั้งค่า workspace ที่มีขั้นตอน วิธีเชิญสมาชิกแบบแท็บ ตัวทดลองเลือกสิทธิ์ checklist และตารางสถานะที่กรองได้ ไฟล์ต้นฉบับอยู่ใน [examples/product-guide.md](../examples/product-guide.md)
+Select **Product guide** to explore a workspace setup guide with steps, tabbed invitation methods, an interactive permissions picker, a checklist, and a filterable status table. The source file is in [examples/product-guide.md](../examples/product-guide.md).
 
-## ใช้ Editor และ Preview
+## Using the Editor and Preview
 
-- **Sync scroll** เลื่อนสองฝั่งตามสัดส่วนความยาวเอกสาร
-- ติ๊กงานใน Preview เพื่อแก้เครื่องหมายในต้นฉบับทันที
-- **Reset** คืนต้นฉบับของตัวอย่างปัจจุบัน ใช้ Undo เพื่อย้อนกลับ
-- **Export .md** ดาวน์โหลดต้นฉบับปัจจุบัน ภาพที่อ้างด้วย URL ยังเป็นลิงก์เดิม
-- **Export .html** ดาวน์โหลด HTML ไฟล์เดียวพร้อม CSS และ JavaScript เปิดได้โดยตรงในเบราว์เซอร์
-- เก็บร่างแต่ละตัวอย่างไว้ในหน่วยความจำจนกว่าจะโหลดหน้าใหม่ ควรส่งออกก่อนปิดหน้า
+- **Sync scroll** scrolls both panes proportionally to the document length.
+- Check off tasks in the Preview to update the checkboxes in the Markdown source immediately.
+- **Reset** restores the original source of the current example (use Undo to revert).
+- **Export .md** downloads the current Markdown source; images referenced by URL keep their original links.
+- **Export .html** downloads a self-contained HTML file with CSS and JavaScript that opens directly in any browser.
+- Edits to each example are kept in memory until the page reloads, so export before closing the tab.
 
-## สร้างและทดสอบเว็บ
+## Building and testing
 
-ใช้ `npm run build` เพื่อสร้างเว็บใน `dist/` และ `npm test` เพื่อทดสอบผ่าน Playwright หลังติดตั้ง Chromium ด้วย `npx playwright install chromium` ชุดทดสอบตรวจ keyboard navigation, accessibility tree, การกรอง HTML และการเปิดไฟล์ HTML ที่ส่งออกโดยตรงจากเครื่อง
+Run `npm run build` to build the site into `dist/`, and `npm test` to run the Playwright test suite (after installing Chromium with `npx playwright install chromium`). The test suite verifies keyboard navigation, the accessibility tree, HTML sanitization, and opening exported HTML files directly from disk.

@@ -1,86 +1,86 @@
-# จัด Dashboard ด้วย MDE UI
+# Building Dashboards with MDE UI
 
-ใช้ `dashboard` เป็นโครงหน้า วาง `kpi` สำหรับตัวเลขหลัก และวาง `panel` สำหรับกราฟ ตาราง หรือข้อความ กำหนดชุดข้อมูลครั้งเดียวเพื่อให้ตัวกรองอัปเดตทุกองค์ประกอบที่อ้างชุดนั้น
+Use `dashboard` for the page layout, `kpi` for headline metrics, and `panel` for charts, tables, or notes. Declare a dataset once so filters update every component bound to it.
 
-## เทมเพลตพร้อมแก้
+## Ready-to-edit templates
 
-| เทมเพลต | ใช้ทำอะไร |
+| Template | Use case |
 | --- | --- |
-| [Sales Dashboard](../examples/sales-dashboard.md) | กรองยอดตามเดือนหรือภูมิภาค กดกราฟเพื่อดูคำสั่งซื้อแยกช่องทาง |
-| [Project Dashboard](../examples/project-dashboard.md) | นับงาน ทีม และวันทำงาน พร้อมดูรายการงานตามสถานะ |
-| [Survey Dashboard](../examples/survey-dashboard.md) | สรุปคะแนนตามกลุ่มผู้ตอบ แล้วกดกราฟเพื่ออ่านคำตอบ |
+| [Sales Dashboard](../examples/sales-dashboard.md) | Filter revenue by month or region; click charts to inspect orders by channel |
+| [Project Dashboard](../examples/project-dashboard.md) | Track tasks, teams, and workdays with a filterable task list |
+| [Survey Dashboard](../examples/survey-dashboard.md) | Summarize scores by respondent group and click charts to read responses |
 
-เลือก **Sales dashboard**, **Project dashboard** หรือ **Survey dashboard** ใน Playground เพื่อแก้ข้อมูลตัวอย่าง ส่วน **Dashboard** เป็น [ตัวอย่างจัดวางกราฟหลายชนิด](../examples/dashboard.md)
+Select **Sales dashboard**, **Project dashboard**, or **Survey dashboard** in the Playground to edit sample data. **Dashboard** showcases [multiple chart types in one layout](../examples/dashboard.md).
 
-## โครงเริ่มต้นพร้อมคัดลอก
+## Copy-paste starter
 
 ````markdown
-# Dashboard ยอดขาย
+# Sales Dashboard
 
-::::: dashboard {title="สรุปรายเดือน" description="ข้อมูลจากทุกช่องทาง" columns=3}
-:::: kpi {label="รายได้สุทธิ" value="฿248,600" change="+12.4%" tone=positive description="เทียบกับเดือนก่อน"}
+::::: dashboard {title="Monthly summary" description="Data across all channels" columns=3}
+:::: kpi {label="Net revenue" value="$248,600" change="+12.4%" tone=positive description="vs. last month"}
 ::::
 
-:::: panel {title="เทียบยอดขายกับเป้าหมาย" span=2}
+:::: panel {title="Sales vs. target" span=2}
 
 ```chart
 {
   "type": "combo",
-  "labels": ["ม.ค.", "ก.พ.", "มี.ค."],
-  "yLabel": "พันบาท",
+  "labels": ["Jan", "Feb", "Mar"],
+  "yLabel": "USD (k)",
   "series": [
-    {"name": "ยอดขาย", "type": "bar", "values": [180, 210, 248.6]},
-    {"name": "เป้าหมาย", "type": "line", "values": [200, 220, 240]}
+    {"name": "Sales", "type": "bar", "values": [180, 210, 248.6]},
+    {"name": "Target", "type": "line", "values": [200, 220, 240]}
   ]
 }
 ```
 
 ::::
 
-:::: panel {title="ยอดขายแยกตามช่องทาง" span=full}
+:::: panel {title="Revenue by channel" span=full}
 
-| ช่องทาง | รายได้สุทธิ |
-| ------ | -------: |
-| ออนไลน์ | ฿159,250 |
-| หน้าร้าน |  ฿89,350 |
+| Channel | Net revenue |
+| --- | ---: |
+| Online | $159,250 |
+| In-store | $89,350 |
 
 ::::
 :::::
 ````
 
-## ตั้งค่าการจัดวาง
+## Layout options
 
-| บล็อก        | ตัวเลือก                                                                                                |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| `dashboard` | `title`, `description`, `columns` เป็น 2, 3 หรือ 4 ค่าเริ่มต้นคือ 3                                          |
-| `panel`     | `title`, `description`, `span` เป็น 1–4 หรือ `full` ค่าเริ่มต้นคือ 1                                         |
-| `kpi`       | ต้องมี `label` และ `value` เพิ่ม `change`, `description` และ `tone=positive`, `negative` หรือ `neutral` ได้ |
+| Block | Options |
+| --- | --- |
+| `dashboard` | `title`, `description`, `columns` (`2`, `3`, or `4`; defaults to `3`) |
+| `panel` | `title`, `description`, `span` (`1`–`4` or `full`; defaults to `1`) |
+| `kpi` | `label` and `value` (required); optional `change`, `description`, and `tone` (`positive`, `negative`, or `neutral`) |
 
-บล็อกชั้นนอกใช้เครื่องหมายโคลอนมากกว่าบล็อกชั้นใน จำนวนคอลัมน์ปรับตามความกว้างที่มี และการ์ดเรียงเป็นคอลัมน์เดียวบนจอแคบ `span=full` ขยายการ์ดเต็มแถว
+Outer blocks must use more colons than nested blocks. Columns adapt to the available width and stack into a single column on narrow screens. `span=full` spans the entire row.
 
-## ใช้ชุดข้อมูลร่วม
+## Sharing a dataset
 
-ใส่บล็อก `dataset` ภายใน Dashboard แล้วตั้งชื่อ เช่น `sales` รองรับ CSV ที่มีหัวคอลัมน์ หรือ JSON ที่เป็นอาร์เรย์ของอ็อบเจ็กต์แบบแบน ใน JSON ให้เขียนค่าที่จะคำนวณเป็นตัวเลข เช่น `1200` ใน CSV เขียนตัวเลขได้โดยตรง และใช้เครื่องหมายคำพูดครอบข้อความที่มีเครื่องหมายจุลภาค
+Add a named `dataset` block inside a dashboard (for example, `sales`). Supports CSV with a header row or a JSON array of flat objects. In JSON, write numeric values as numbers (e.g. `1200`). In CSV, write numbers directly and quote text containing commas.
 
 ~~~~markdown
-# Dashboard รายได้
+# Revenue Dashboard
 
-::::: dashboard {title="ยอดขาย" columns=2}
+::::: dashboard {title="Sales" columns=2}
 
 ```dataset sales csv
 order,month,channel,revenue
-S-001,2026-06,ออนไลน์,1200
-S-002,2026-06,หน้าร้าน,800
-S-003,2026-07,ออนไลน์,1750
+S-001,2026-06,Online,1200
+S-002,2026-06,In-store,800
+S-003,2026-07,Online,1750
 ```
 
-:::: dashboard-filter {dataset=sales field=month label="เดือน"}
+:::: dashboard-filter {dataset=sales field=month label="Month"}
 ::::
 
-:::: kpi {label="ยอดขายรวม" dataset=sales field=revenue aggregate=sum prefix="฿"}
+:::: kpi {label="Total sales" dataset=sales field=revenue aggregate=sum prefix="$"}
 ::::
 
-:::: panel {title="ยอดขายตามช่องทาง"}
+:::: panel {title="Sales by channel"}
 
 ```chart
 {
@@ -95,53 +95,53 @@ S-003,2026-07,ออนไลน์,1750
 
 ::::
 
-:::: panel {title="คำสั่งซื้อ" span=full}
+:::: panel {title="Orders" span=full}
 ::: data-table {dataset=sales columns="order,month,channel,revenue"}
 :::
 ::::
 :::::
 ~~~~
 
-| องค์ประกอบ | วิธีผูกข้อมูล |
+| Component | Data binding |
 | --- | --- |
-| `kpi` | ใช้ `dataset`, `field`, `aggregate`, `prefix` และ `suffix` สำหรับค่าที่คำนวณจากข้อมูล |
-| `dashboard-filter` | ใช้ `dataset`, `field` และ `label` เพื่อสร้างรายการค่าของคอลัมน์นั้น |
-| `data-table` | ใช้ `dataset` และระบุ `columns` คั่นด้วยจุลภาคได้ หากละไว้จะแสดงทุกคอลัมน์ ตารางยังค้นหาและเรียงได้ |
-| `chart` | ใช้ `dataset` และกำหนดคอลัมน์ตามประเภทกราฟ ดูตารางด้านล่าง |
+| `kpi` | Uses `dataset`, `field`, `aggregate`, `prefix`, and `suffix` to compute values from data |
+| `dashboard-filter` | Uses `dataset`, `field`, and `label` to generate a dropdown of distinct column values |
+| `data-table` | Uses `dataset` and an optional comma-separated `columns` list (omit to show all columns); supports search and sorting |
+| `chart` | Uses `dataset` and chart-specific column bindings (see table below) |
 
-`aggregate` รองรับ `count` นับแถว, `sum` รวม, `avg` เฉลี่ย, `min` ค่าต่ำสุด, `max` ค่าสูงสุด และ `distinct` นับค่าที่ไม่ซ้ำ ตัวเลขที่ใช้รวมและเฉลี่ยมาจากเซลล์ตัวเลขในคอลัมน์ที่เลือก ค่าเริ่มต้นคือ `sum` เมื่อระบุ `field` และ `count` เมื่อไม่ระบุ
+`aggregate` supports `count` (rows), `sum`, `avg`, `min`, `max`, and `distinct` (unique values). Numeric aggregations read numeric cells in the selected column. Defaults to `sum` when `field` is provided and `count` otherwise.
 
-| กราฟที่อ้างชุดข้อมูล | คอลัมน์และตัวเลือก |
+| Dataset-bound chart | Columns and options |
 | --- | --- |
-| Bar, Horizontal bar, Stacked bar, Line, Area, Pie, Donut, Heatmap | `category` เป็นหมวดบนกราฟ และ `field` เป็นค่าที่ใช้คำนวณ เพิ่ม `group` เพื่อแยกชุดข้อมูลหรือแถว Heatmap ได้ Pie และ Donut ใช้หนึ่งค่าต่อหมวด |
-| Combo | `category` เป็นหมวด และ `series` แต่ละรายการระบุ `name`, `type`, `field` และ `aggregate` ของตัวเอง |
-| Scatter | `x` และ `field` เป็นคอลัมน์ตัวเลขของแกน X และ Y เพิ่ม `group` เพื่อแบ่งสีได้ |
-| Histogram | `field` เป็นคอลัมน์ตัวเลขของตัวอย่าง |
-| Sparkline | `field` เป็นคอลัมน์ตัวเลขตามลำดับแถว เพิ่ม `category` เมื่อต้องการสรุปตามหมวด |
-| Gauge | ใช้ `field` และ `aggregate` คำนวณค่าปัจจุบัน และกำหนด `min`, `max`, `target` ตามหน่วยของข้อมูล |
+| Bar, Horizontal bar, Stacked bar, Line, Area, Pie, Donut, Heatmap | `category` for chart categories and `field` for values; add `group` to split series or Heatmap rows (Pie and Donut take one value per category) |
+| Combo | `category` for categories; each item in `series` specifies its own `name`, `type`, `field`, and `aggregate` |
+| Scatter | Numeric `x` and `field` columns for X and Y axes; optional `group` for color series |
+| Histogram | Numeric `field` column for sample values |
+| Sparkline | Numeric `field` column in row order; optional `category` to aggregate by category |
+| Gauge | Uses `field` and `aggregate` for the current value, plus `min`, `max`, and `target` in the same unit |
 
-### ตัวกรองและการกดดูรายละเอียด
+### Filters and drill-down
 
-ตัวกรองหลายตัวของชุดข้อมูลเดียวกันทำงานร่วมกัน เช่น เลือกเดือนและภูมิภาคพร้อมกัน กราฟแบบหมวดหมู่ที่ตั้ง `"drill": true` ให้กดแท่ง จุด หรือส่วนของวงกลมเพื่อกรองชุดข้อมูลตามหมวดนั้นได้ ใช้ Tab แล้วกด Enter หรือ Space เพื่อเลือกด้วยคีย์บอร์ด
+Multiple filters on the same dataset combine together (for example, selecting both month and region). Categorical charts with `"drill": true` let users click a bar, point, or slice to filter the dataset by that category. Focus with `Tab` and press `Enter` or `Space` to select via keyboard.
 
-กราฟต้นทางยังแสดงหมวดอื่นไว้ให้สลับได้ ส่วน KPI กราฟอื่น และตารางของชุดเดียวกันแสดงเฉพาะข้อมูลที่เลือก ใช้ **Clear selection** เพื่อล้างหมวดที่เลือก หรือ **Reset filters** เพื่อล้างทั้งหน้า เมื่อเปลี่ยนตัวกรองแบบรายการ การเลือกจากกราฟจะถูกล้าง
+The source chart keeps other categories visible so you can switch selections, while KPIs, other charts, and tables bound to the same dataset show only the filtered rows. Click **Clear selection** to clear the chart drill-down, or **Reset filters** to clear everything. Changing a dropdown filter clears any active chart selection.
 
-ชื่อชุดข้อมูลมีขอบเขตภายใน Dashboard แต่ละอัน ข้อมูลและการโต้ตอบฝังอยู่ในไฟล์ HTML ที่ส่งออก เมื่อเปิดไฟล์จะเริ่มจากมุมมองที่แสดงทุกแถว
+Dataset names are scoped to each dashboard. Data and interactivity are bundled into exported HTML files, starting with all rows visible on load.
 
-## เลือกกราฟตามข้อมูล
+## Choosing a chart type
 
-| งาน                                   | ประเภทกราฟ                             |
-| ------------------------------------- | -------------------------------------- |
-| เทียบหมวดหรือแยกส่วนของยอดรวม            | `bar`, `horizontal-bar`, `stacked-bar` |
-| ดูแนวโน้มหรือเทียบกับเป้าหมาย               | `line`, `area`, `combo`, `sparkline`   |
-| แสดงสัดส่วนหรือความคืบหน้า                 | `pie`, `donut`, `gauge`                |
-| วิเคราะห์ความสัมพันธ์ การกระจาย และความเข้ม | `scatter`, `histogram`, `heatmap`      |
+| Goal | Chart types |
+| --- | --- |
+| Compare categories or parts of a whole | `bar`, `horizontal-bar`, `stacked-bar` |
+| Track trends or compare against a target | `line`, `area`, `combo`, `sparkline` |
+| Show proportions or progress | `pie`, `donut`, `gauge` |
+| Analyze correlation, distribution, or density | `scatter`, `histogram`, `heatmap` |
 
-ดู [รูปแบบข้อมูลและโค้ดพร้อมคัดลอก](../ui/README.md#chart) ของกราฟทุกแบบ `combo` ใช้แกน Y เดียวกันทั้งแท่งและเส้น จึงเหมาะกับข้อมูลที่ใช้หน่วยเดียวกัน
+See [chart data formats and copy-paste snippets](../ui/README.md#chart) for every chart type. `combo` shares a single Y axis across bars and lines, so use it for series in the same unit.
 
-## ใช้ในเว็บและส่งออก
+## Embedding and exporting
 
-Playground เปิด MDE UI ไว้ตามค่าเริ่มต้น ใช้ **Export .html** เพื่อนำ Dashboard ไปเปิดออฟไลน์พร้อมกราฟและตาราง ใช้ `<mde-viewer ui>` เมื่อต้องการฝังในเว็บ หรือเปิดเฉพาะปลั๊กอินที่ต้องใช้จาก JavaScript
+The Playground enables MDE UI by default. Use **Export .html** to view dashboards offline with interactive charts and tables. Use `<mde-viewer ui>` to embed in a web page, or register only the plugins you need in JavaScript:
 
 ```js
 import { createEngine } from 'mde'

@@ -1,10 +1,10 @@
-# Markdown และบล็อกโต้ตอบ
+# Markdown & interactive blocks
 
-MDE รองรับ Markdown พื้นฐาน รวมถึงเช็กลิสต์ ตาราง เชิงอรรถ สมการ Mermaid และ directive สำหรับสร้างแท็บ ขั้นตอน และเดโม เปิด [Product guide](../examples/product-guide.md) เพื่อดูหลายรูปแบบในเอกสารเดียว
+MDE supports standard Markdown along with checklists, tables, footnotes, math, Mermaid diagrams, and directives for tabs, steps, and demos. Open [Product guide](../examples/product-guide.md) to see many of these combined in a single document.
 
-## ตัวอย่างไวยากรณ์
+## Syntax examples
 
-เพิ่มช่วงบรรทัดในวงเล็บปีกกาหลังชื่อภาษา ภาษาที่ไม่รู้จักจะแสดงเป็นข้อความธรรมดา
+Add line ranges in curly braces after the language name. Unrecognized languages render as plain text.
 
 ````markdown
 ```js {1,3-4}
@@ -15,11 +15,11 @@ console.log(c)
 ```
 
 > [!TIP]
-> ข้อแนะนำ
+> Helpful advice
 
-อ่านต่อได้ที่เชิงอรรถ[^1]
+Read more in the footnote[^1].
 
-[^1]: รายละเอียดเพิ่มเติม
+[^1]: Additional details
 
 $E=mc^2$
 
@@ -33,45 +33,45 @@ flowchart LR
 ```
 
 <details>
-<summary>อ่านเพิ่ม</summary>
+<summary>Read more</summary>
 
-เนื้อหา **Markdown**
+**Markdown** content
 </details>
 ````
 
-เขียน details แยกบรรทัดตามตัวอย่าง ใช้ `<details open>` เพื่อเปิดไว้ตั้งแต่ต้น รองรับ summary แบบข้อความล้วนและกล่องชั้นเดียว
+Write `<details>` across separate lines as shown above. Use `<details open>` to expand it by default. Plain-text summaries and single-level disclosures are supported.
 
-## Interactive blocks และการตรวจ directive
+## Interactive blocks and directive validation
 
-| Directive | ตัวเลือก                                                                                       | เนื้อหา                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `callout` | `type` เป็น `note`, `tip`, `info`, `warning`, `caution` หรือ `important` และ `title` เป็นข้อความ | Markdown ทั่วไป ค่า type เริ่มต้นคือ `note`                                                   |
-| `tabs`    | `label` เป็นชื่อชุดแท็บ                                                                           | บล็อก `tab` อย่างน้อยหนึ่งบล็อก                                                              |
-| `tab`     | `title` เป็นชื่อแท็บและต้องระบุ                                                                    | Markdown ของแท็บ อยู่ภายใน `tabs` โดยตรง                                                  |
-| `steps`   | `label` เป็นชื่อรายการขั้นตอน                                                                     | บล็อก `step` อย่างน้อยหนึ่งบล็อก                                                             |
-| `step`    | `title` เป็นชื่อขั้นตอนและต้องระบุ                                                                  | Markdown ของขั้นตอน อยู่ภายใน `steps` โดยตรง                                               |
-| `demo`    | `title` เป็นชื่อ preview                                                                        | code fence โดยตรงหนึ่งบล็อก ใช้ภาษา `html`, `js` หรือ `javascript` ใส่คำอธิบาย Markdown เพิ่มได้ |
+| Directive | Options | Content |
+| --- | --- | --- |
+| `callout` | `type` (`note`, `tip`, `info`, `warning`, `caution`, or `important`) and text `title` | Standard Markdown; `type` defaults to `note` |
+| `tabs` | `label` for the tab group name | One or more `tab` blocks |
+| `tab` | `title` (required) for the tab label | Tab Markdown, nested directly inside `tabs` |
+| `steps` | `label` for the step list name | One or more `step` blocks |
+| `step` | `title` (required) for the step heading | Step Markdown, nested directly inside `steps` |
+| `demo` | `title` for the preview heading | One direct code fence (`html`, `js`, or `javascript`); optional Markdown description |
 
-โฟกัสแท็บด้วย Tab ใช้ลูกศรซ้ายและขวาเพื่อเปลี่ยนแท็บ ใช้ Home และ End เพื่อไปแท็บแรกหรือสุดท้าย แล้วกด Tab เพื่อเข้าเนื้อหาที่เลือก ตัวกรองตารางแสดงจำนวนแถวที่ตรงกัน และหัวคอลัมน์แจ้งลำดับการเรียง
+Focus tabs with `Tab`, switch between tabs with the Left and Right arrow keys, jump to the first or last tab with `Home` and `End`, and press `Tab` to move into the active panel. Table filters announce the matching row count, and column headers expose their sort order.
 
-เลือก **Demo calculator** ใน Playground เพื่อคำนวณราคาโดยเลือก preset ปรับชั่วโมง และเผื่องบ สลับ **Preview** กับ **Code** เพื่ออ่านหรือคัดลอกโค้ดโดยคงค่าที่ทดลองไว้ ปุ่ม **Fit**, **Tablet** และ **Phone** ปรับความกว้างของ preview ตามพื้นที่ที่มี ปุ่ม **Run again** เริ่มเดโมใหม่ ส่วน **Clear preview** หยุดและปิด preview
+Select **Demo calculator** in the Playground to estimate pricing by choosing presets, adjusting hours, and adding contingency. Toggle between **Preview** and **Code** to inspect or copy the code while preserving your current inputs. **Fit**, **Tablet**, and **Phone** resize the preview width within the available space. **Run again** restarts the demo, and **Clear preview** stops and closes it.
 
-`engine.validate(source)` ตรวจ directive ด้วยชุดปลั๊กอินของ engine โดยไม่ต้องมี target ส่วน `engine.render(source, target, { env })` เติมผลชุดเดียวกันใน `env.diagnostics` ทุกครั้ง แต่ละรายการมี `directive`, `code`, `line` ที่เริ่มจาก 1 และ `message` ที่บอกวิธีแก้ ใน Playground เปิด **directive issues** แล้วกดหมายเลขบรรทัดเพื่อกลับไปแก้ที่ editor
+`engine.validate(source)` validates directives against the engine's registered plugins without needing a DOM target. `engine.render(source, target, { env })` populates the same diagnostics in `env.diagnostics` on every render. Each entry contains `directive`, `code`, a 1-based `line`, and a `message` explaining how to fix it. In the Playground, open **Directive issues** and click a line number to jump straight to that line in the editor.
 
 ```js
-const issues = engine.validate('::: callout {type=urgent}\nตรวจรายการ\n:::')
+const issues = engine.validate('::: callout {type=urgent}\nCheck the list\n:::')
 console.log(issues[0])
 // { directive: 'callout', code: 'invalid-value', line: 1, message: '...' }
 ```
 
-เมื่อรูปแบบตัวเลือกผิด MDE คงข้อความไว้ในเอกสาร เมื่อค่าผิด schema ระบบรายงานและใช้ค่าเริ่มต้นของ component ตัวเลือกที่เขียนซ้ำใช้ค่าตัวแรก บล็อกที่ขาดตัวปิดจะสิ้นสุดที่ขอบเขตของบล็อกแม่หรือท้ายเอกสาร
+When option syntax is malformed, MDE preserves the text in the document. When a value fails schema validation, MDE reports a diagnostic and falls back to the component default. Duplicate options use the first value. Unclosed blocks terminate at their parent block boundary or the end of the document.
 
-## เขียนแท็บและขั้นตอนแบบซ้อน
+## Nesting tabs and steps
 
-ใช้โคลอนของบล็อกด้านนอกมากกว่าบล็อกด้านใน
+Use more colons for the outer block than the inner blocks:
 
 ````markdown
-:::: tabs {label="วิธีติดตั้ง"}
+:::: tabs {label="Installation"}
 ::: tab {title="npm"}
 
 ```sh
@@ -79,33 +79,33 @@ npm ci
 ```
 
 :::
-::: tab {title="ตรวจสอบ"}
-เปิด Playground แล้วเลือก Quick start
+::: tab {title="Verify"}
+Open the Playground and select Quick start.
 :::
 ::::
 ````
 
-ใช้รูปแบบเดียวกันกับ `steps` และ `step` โดยตั้ง `title` ให้แต่ละขั้นตอน
+Use the same pattern for `steps` and `step`, setting `title` on each step.
 
-## รายการ Component
+## Components
 
-| Markdown    | Component                    | การทำงาน                                                       |
-| ----------- | ---------------------------- | -------------------------------------------------------------- |
-| เอกสาร      | mde-document                 | ขอบเขตเอกสารและธีม                                              |
-| H1 ถึง H6    | mde-heading                  | สร้าง ID รองรับภาษาไทย เติมเลขเมื่อซ้ำ มีลิงก์และปุ่มคัดลอก                |
-| ย่อหน้า       | mde-paragraph                | กำหนดความกว้าง ระยะบรรทัด และ drop cap                           |
-| เส้นคั่น       | mde-divider                  | เลือกรูปแบบและป้ายข้อความ                                          |
-| รายการ      | mde-list                     | คง ol, ul, li และลำดับซ้อน                                       |
-| งาน         | mde-task-list, mde-task-item | checkbox พร้อม event                                            |
-| โค้ดสั้น       | mde-inline-code              | คลิกเพื่อคัดลอก                                                    |
-| บล็อกโค้ด     | mde-code-block               | Highlight.js ชุด common เลขบรรทัด คัดลอก และตัดบรรทัด               |
-| ข้อความอ้างอิง | mde-callout                  | quote, tip, note, info, important, warning, caution            |
-| ตาราง       | mde-table                    | เลื่อนแนวนอน ค้นหาและเรียงตามคอลัมน์                                 |
-| ลิงก์         | mde-link                     | แสดงปลายทางเมื่อชี้ เปิดเว็บภายนอกในแท็บใหม่                           |
-| รูปภาพ       | mde-image                    | โหลดเมื่อใกล้จอ ใช้ title หรือ alt เป็นคำบรรยาย คลิกซูม ยกเว้นรูปที่เป็นลิงก์ |
-| เชิงอรรถ     | mde-footnote                 | แสดงเมื่อชี้หรือโฟกัส                                                |
-| แผนภาพ      | mde-mermaid                  | กดบวกหรือลบเพื่อซูม ลากเพื่อเลื่อน                                     |
-| สมการ       | mde-math                     | KaTeX ทั้งแบบในบรรทัดและแยกบล็อก                                   |
-| เนื้อหาพับได้   | mde-details                  | ใช้ details และ summary ของเบราว์เซอร์                            |
+| Markdown | Component | Behavior |
+| --- | --- | --- |
+| Document | `mde-document` | Document boundary and theme scope |
+| H1–H6 | `mde-heading` | Generates IDs (including Unicode/Thai), deduplicates with suffixes, adds anchor link and copy button |
+| Paragraph | `mde-paragraph` | Controls measure, line height, and drop cap |
+| Horizontal rule | `mde-divider` | Configurable variant and centered label |
+| List | `mde-list` | Preserves `ol`, `ul`, `li`, and nesting |
+| Task list | `mde-task-list`, `mde-task-item` | Interactive checkboxes with change events |
+| Inline code | `mde-inline-code` | Click to copy |
+| Code block | `mde-code-block` | Highlight.js common bundle, line numbers, copy button, and line wrapping |
+| Blockquote | `mde-callout` | Supports `quote`, `tip`, `note`, `info`, `important`, `warning`, and `caution` |
+| Table | `mde-table` | Horizontal scroll, search filter, and column sorting |
+| Link | `mde-link` | Shows destination on hover; opens external links in a new tab |
+| Image | `mde-image` | Lazy loads near viewport, uses `title` or `alt` as caption, click-to-zoom (except linked images) |
+| Footnote | `mde-footnote` | Displays popover on hover or focus |
+| Diagram | `mde-mermaid` | Zoom with `+`/`-` and drag to pan |
+| Math | `mde-math` | KaTeX inline and display equations |
+| Collapsible | `mde-details` | Uses native `<details>` and `<summary>` |
 
-คง strong, em, s และส่วนย่อยของตารางเป็น native HTML เพื่อลดจำนวน Shadow Root ใช้ API render เพื่อสร้างโครงสร้างภายในที่แต่ละ component ต้องใช้
+`strong`, `em`, `s`, and table sub-elements remain native HTML to minimize Shadow Root overhead. Use the render API to generate the internal structure each component expects.

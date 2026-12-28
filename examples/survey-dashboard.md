@@ -1,30 +1,30 @@
-# Dashboard ผลสำรวจ
+# Survey Dashboard
 
-::::: dashboard {title="ความพึงพอใจต่อคู่มือ" description="ข้อมูลตัวอย่างจากแบบสำรวจ · คะแนนเต็ม 5" columns=3}
+::::: dashboard {title="Documentation satisfaction" description="Sample survey responses · Score out of 5" columns=3}
 
 ```dataset responses csv
 id,segment,channel,score,comment
-R-01,ผู้ใช้ใหม่,เว็บ,5,"ค้นหาตัวอย่างได้ง่าย"
-R-02,ผู้ใช้ใหม่,เว็บ,4,"อยากได้ตัวอย่างเพิ่ม, โดยเฉพาะกราฟ"
-R-03,ผู้ใช้ใหม่,มือถือ,3,"เปิดตารางแล้วต้องเลื่อน"
-R-04,ผู้ใช้ประจำ,เว็บ,5,"คัดลอกโค้ดได้สะดวก"
-R-05,ผู้ใช้ประจำ,มือถือ,4,"อ่านโหมดมืดสบายตา"
-R-06,ผู้ใช้ประจำ,มือถือ,5,"เปิดไฟล์ส่งออกได้ทันที"
+R-01,New user,Web,5,"Easy to find examples"
+R-02,New user,Web,4,"Would like more examples, especially charts"
+R-03,New user,Mobile,3,"Tables require horizontal scrolling"
+R-04,Regular user,Web,5,"Convenient code copying"
+R-05,Regular user,Mobile,4,"Dark mode is comfortable to read"
+R-06,Regular user,Mobile,5,"Exported file opens right away"
 ```
 
-:::: dashboard-filter {dataset=responses field=segment label="กลุ่มผู้ตอบ"}
+:::: dashboard-filter {dataset=responses field=segment label="Respondent group"}
 ::::
-:::: dashboard-filter {dataset=responses field=channel label="อุปกรณ์"}
-::::
-
-:::: kpi {label="จำนวนผู้ตอบ" dataset=responses aggregate=count}
-::::
-:::: kpi {label="คะแนนเฉลี่ย" dataset=responses field=score aggregate=avg suffix=" / 5"}
-::::
-:::: kpi {label="คะแนนสูงสุด" dataset=responses field=score aggregate=max suffix=" / 5"}
+:::: dashboard-filter {dataset=responses field=channel label="Device"}
 ::::
 
-:::: panel {title="จำนวนผู้ตอบตามคะแนน" description="กดคะแนนบนกราฟเพื่ออ่านคำตอบของกลุ่มนั้น" span=2}
+:::: kpi {label="Responses" dataset=responses aggregate=count}
+::::
+:::: kpi {label="Average score" dataset=responses field=score aggregate=avg suffix=" / 5"}
+::::
+:::: kpi {label="Highest score" dataset=responses field=score aggregate=max suffix=" / 5"}
+::::
+
+:::: panel {title="Responses by score" description="Click a score bar to read comments from that group" span=2}
 
 ```chart
 {"type":"bar","dataset":"responses","category":"score","aggregate":"count","drill":true}
@@ -32,7 +32,7 @@ R-06,ผู้ใช้ประจำ,มือถือ,5,"เปิดไฟ�
 
 ::::
 
-:::: panel {title="คะแนนเทียบเป้าหมาย"}
+:::: panel {title="Score vs. target"}
 
 ```chart
 {"type":"gauge","dataset":"responses","field":"score","aggregate":"avg","min":0,"max":5,"target":4.5}
@@ -40,7 +40,7 @@ R-06,ผู้ใช้ประจำ,มือถือ,5,"เปิดไฟ�
 
 ::::
 
-:::: panel {title="คำตอบแต่ละรายการ" span=full}
+:::: panel {title="Individual responses" span=full}
 ::: data-table {dataset=responses columns="id,segment,channel,score,comment"}
 :::
 ::::

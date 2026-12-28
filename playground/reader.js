@@ -25,25 +25,6 @@ const status = document.querySelector('#reader-status')
 const sidebar = document.querySelector('.reader-sidebar')
 const outline = document.querySelector('.reader-outline')
 const desktop = matchMedia('(min-width: 981px)')
-const thaiDocuments = [
-  'README.md',
-  'ui/README.md',
-  'examples/product-guide.md',
-  'examples/mde-ui.md',
-  'examples/forms-and-dialogs.md',
-  'examples/media-ui.md',
-  'examples/dashboard.md',
-  'examples/sales-dashboard.md',
-  'examples/project-dashboard.md',
-  'examples/survey-dashboard.md',
-  'examples/presentation.md',
-]
-if (
-  path.startsWith('docs/') ||
-  thaiDocuments.includes(path) ||
-  !documentPaths.includes(path)
-)
-  document.documentElement.lang = 'th'
 
 function createLink(label, href) {
   const link = document.createElement('a')
@@ -121,10 +102,10 @@ function addPageLinks() {
 
   const nav = document.createElement('nav')
   nav.className = 'reader-pagination'
-  nav.setAttribute('aria-label', 'หน้าก่อนหน้าและหน้าถัดไป')
+  nav.setAttribute('aria-label', 'Previous and next pages')
   for (const [offset, label] of [
-    [-1, 'ก่อนหน้า'],
-    [1, 'ถัดไป'],
+    [-1, 'Previous'],
+    [1, 'Next'],
   ]) {
     const page = pages[index + offset]
     if (!page) continue
@@ -142,9 +123,9 @@ function addPageLinks() {
 async function renderDocument() {
   try {
     if (!documentPaths.includes(path)) {
-      status.textContent = 'ไม่พบเอกสาร'
+      status.textContent = 'Document not found'
       status.after(
-        createLink('กลับไปหน้าเอกสาร MDE', documentUrl(docsHome, baseUrl)),
+        createLink('Back to MDE Docs', documentUrl(docsHome, baseUrl)),
       )
       return
     }
@@ -181,7 +162,7 @@ async function renderDocument() {
     }
   } catch (error) {
     console.error(error)
-    status.textContent = 'โหลดเอกสารไม่สำเร็จ'
+    status.textContent = 'Failed to load document'
     target.replaceChildren(status)
   } finally {
     target.setAttribute('aria-busy', 'false')

@@ -1,8 +1,8 @@
-# สร้างปลั๊กอิน
+# Authoring plugins
 
-## ลงทะเบียนปลั๊กอินและอ่าน PluginContext
+## Registering plugins and using PluginContext
 
-แต่ละ engine ที่สร้างด้วย `createEngine()` มี parser, ปลั๊กอิน และ component override ของตัวเอง ติดตั้งปลั๊กอินด้วย `engine.use()` ก่อนเรนเดอร์
+Each engine created with `createEngine()` maintains its own parser, plugins, and component overrides. Register plugins with `engine.use()` before rendering.
 
 ```js
 import { createEngine } from 'mde'
@@ -17,29 +17,29 @@ const engine = createEngine().use(
   { tag: 'acme-heading' },
 )
 
-engine.render('# หัวข้อ', document.querySelector('#post'))
+engine.render('# Heading', document.querySelector('#post'))
 ```
 
-ตัวอย่างนี้ให้แอปลงทะเบียน `acme-heading` ด้วย `customElements.define()` และใช้ `<slot>` เพื่อแสดงหัวข้อเดิม แบบระบุชื่อแท็กจะย้าย attributes และ children เดิมให้ รวมถึง ID ที่ใช้เป็นจุดอ้างอิง หากต้องการปรับ component เดิม ให้ส่งฟังก์ชันแทนชื่อแท็ก ฟังก์ชันรับ `(element, { env })` และคืน `HTMLElement` เพื่อแทนที่ หรือคืน `undefined` เพื่อใช้ element เดิม
+In this example, your app defines `acme-heading` via `customElements.define()` and uses `<slot>` to display the original heading. Passing a tag name automatically transfers attributes and children, including anchor IDs. To customize the existing component instead, pass a function `(element, { env }) => HTMLElement | undefined` that returns a replacement element or `undefined` to keep the original.
 
-| API                                            | ใช้เมื่อ                                                                                                                                                                      |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `engine.use({ name, setup }, options?)`        | ลงทะเบียนปลั๊กอินก่อน render โดย setup ทำงานแบบ synchronous หนึ่งครั้งต่อชื่อในแต่ละ engine และรายงานข้อผิดพลาดเมื่อชื่อซ้ำ                                                                    |
-| `setup({ markdown }, options)`                 | เรียก `markdown.use(plugin, options)` สำหรับปลั๊กอิน markdown-it หรือเพิ่มกฎผ่าน `markdown.inline.ruler`, `markdown.block.ruler` และ `markdown.renderer.rules`                      |
-| `registerFence(language, tag)`                 | ให้บล็อกโค้ดที่ระบุชื่อภาษาส่งเนื้อหาไปยัง Custom Element                                                                                                                              |
-| `registerBlockDirective(name, tag, options?)`  | ให้ `::: name` ครอบเนื้อหา Markdown ที่เรนเดอร์แล้ว                                                                                                                               |
-| `registerInlineDirective(name, tag, options?)` | ให้ `:name[text]` สร้าง Custom Element ในบรรทัด                                                                                                                               |
-| `enableFrontMatter()`                          | อ่าน YAML ต้นเอกสารเป็น `env.frontMatter`                                                                                                                                     |
-| `afterRender(callback)`                        | อ่านและปรับ DOM ของเอกสารก่อนนำไปแสดง                                                                                                                                         |
-| `overrideComponent(tag, replacement)`          | ปรับหรือแทน Custom Element ภายใน `mde-document` หลัง MDE สร้างโครงสร้างแล้วและก่อนแสดงในหน้า ทำงานจาก element ลูกไปหา element แม่ เมื่อมีหลายปลั๊กอิน override แท็กเดียวกัน ใช้ตัวที่ลงทะเบียนล่าสุด |
-| `engine.render(source, target, { env })`       | ส่งข้อมูลต่อการเรนเดอร์ให้กฎ parser, renderer และ callback ของ override ถ้าไม่ระบุจะสร้างอ็อบเจ็กต์ใหม่ทุกครั้ง                                                                             |
+| API | When to use |
+| --- | --- |
+| `engine.use({ name, setup }, options?)` | Register a plugin before rendering; `setup` runs synchronously once per name per engine and throws on duplicate names |
+| `setup({ markdown }, options)` | Call `markdown.use(plugin, options)` for markdown-it plugins or add rules via `markdown.inline.ruler`, `markdown.block.ruler`, and `markdown.renderer.rules` |
+| `registerFence(language, tag)` | Route fenced code blocks of a given language to a Custom Element |
+| `registerBlockDirective(name, tag, options?)` | Wrap rendered Markdown inside `::: name` with a Custom Element |
+| `registerInlineDirective(name, tag, options?)` | Turn `:name[text]` into an inline Custom Element |
+| `enableFrontMatter()` | Parse leading YAML front matter into `env.frontMatter` |
+| `afterRender(callback)` | Inspect or modify the rendered document DOM before it is mounted |
+| `overrideComponent(tag, replacement)` | Modify or replace Custom Elements inside `mde-document` after MDE builds the tree and before mounting; runs bottom-up, and the last registered override for a tag wins |
+| `engine.render(source, target, { env })` | Pass per-render data to parser rules, renderers, and override callbacks; defaults to a fresh object each render |
 
-### เพิ่มไวยากรณ์และใช้ปลั๊กอินที่มีอยู่
+### Adding syntax and using existing plugins
 
-ปลั๊กอิน MDE ใช้ `name` และ `setup` เป็นจุดเชื่อมต่อ ส่วนกฎ Markdown ใช้ API ของ markdown-it v14 ที่ engine ใช้อยู่ ตัวอย่างนี้ส่งปลั๊กอินของ markdown-it เข้า parser โดยตรง [คู่มือ markdown-it v14](https://github.com/markdown-it/markdown-it/tree/14.1.0#plugins-load)
+MDE plugins use `name` and `setup` as their entry point, while Markdown rules use the `markdown-it` v14 API under the hood. This example passes a `markdown-it` plugin directly to the parser ([markdown-it v14 guide](https://github.com/markdown-it/markdown-it/tree/14.1.0#plugins-load)):
 
 ```js
-// ติดตั้ง markdown-it-container ในแอปก่อนใช้ตัวอย่างนี้
+// Install markdown-it-container in your app before using this example
 import { createEngine } from 'mde'
 import container from 'markdown-it-container'
 
@@ -51,18 +51,18 @@ const notice = {
 }
 
 const engine = createEngine().use(notice)
-engine.render('::: notice\n**ประกาศ**\n:::', document.querySelector('#post'))
+engine.render('::: notice\n**Announcement**\n:::', document.querySelector('#post'))
 ```
 
-เลือกตัวอย่าง **Plugins** ใน Playground เพื่อลอง `==ข้อความ==` ที่เรนเดอร์เป็น `<demo-highlight>` และ override ที่เติมขอบให้ `mde-paragraph` ดูโค้ดใน `examples/highlight-plugin.js`
+Select the **Plugins** example in the Playground to try `==text==` rendered as `<demo-highlight>` and an override that adds a border to `mde-paragraph`. See the code in `examples/highlight-plugin.js`.
 
-แพ็กเกจมี TypeScript declarations สำหรับ `MdePlugin<Options>`, `PluginContext` และ `RenderOptions` ใช้ชื่อ rule และ Custom Element ที่มี prefix ของปลั๊กอินเพื่อเลี่ยงชื่อซ้ำ เพราะเบราว์เซอร์ใช้ Custom Elements registry ร่วมกันในหน้าเดียว แม้ parser แต่ละ engine จะแยกกัน
+The package includes TypeScript declarations for `MdePlugin<Options>`, `PluginContext`, and `RenderOptions`. Prefix rule names and Custom Element tags with your plugin namespace to avoid collisions, since browsers share a single Custom Elements registry per page even though each engine's parser is isolated.
 
-ปลั๊กอินรัน JavaScript ด้วยสิทธิ์ของแอป ติดตั้งจากแหล่งที่เชื่อถือได้ คงการปิด raw HTML สำหรับเอกสารทั่วไป และใช้ `markdown.utils.escapeHtml()` ก่อนประกอบข้อความจาก token ลงใน HTML
+Plugins execute JavaScript with your app's privileges. Only install plugins from trusted sources, keep raw HTML disabled for untrusted documents, and call `markdown.utils.escapeHtml()` before interpolating token text into HTML.
 
-### สร้างปลั๊กอินแบบ Mermaid
+### Creating a Mermaid-style plugin
 
-ใช้ `registerFence('flow', 'demo-flow')` เมื่อปลั๊กอินอ่านข้อมูลจากบล็อกที่ขึ้นต้นด้วยสาม backticks และชื่อภาษา เช่น
+Use `registerFence('flow', 'demo-flow')` when a plugin reads from a triple-backtick code fence with a language identifier, such as:
 
 ````markdown
 ```flow
@@ -86,15 +86,15 @@ const flowPlugin = {
 const engine = createEngine().use(flowPlugin)
 ```
 
-ใน `connectedCallback()` ให้อ่านข้อมูลจาก `this.textContent` และอ่านชื่อภาษาพร้อมตัวเลือกหลัง backticks จาก `this.dataset.info` เช่น `flow compact` MDE escape เนื้อหาและตัวเลือกก่อนส่งเข้า element ให้ใช้ `textContent` เมื่อแสดงข้อความ หรือใช้ renderer ที่รองรับข้อมูลจากผู้ใช้เมื่อต้องการสร้างแผนภาพ
+Inside `connectedCallback()`, read the fence content from `this.textContent` and the language plus info string from `this.dataset.info` (for example, `flow compact`). MDE escapes content and options before passing them to the element; use `textContent` when displaying text, or a renderer safe for untrusted input when drawing diagrams.
 
-ชื่อภาษาไม่สนตัวพิมพ์เล็กใหญ่ การลงทะเบียนมีผลต่อ engine ที่ติดตั้งปลั๊กอินเท่านั้น โดยชื่อภาษาที่ไม่ได้ลงทะเบียนยังแสดงเป็นโค้ดตามปกติ Mermaid ใช้กลไกเดียวกัน ถ้าต้องการเปลี่ยน renderer ของ Mermaid ให้ลงทะเบียนชื่อ `mermaid` กับแท็กใหม่ ตัวที่ลงทะเบียนล่าสุดมีผล
+Language names are case-insensitive. Registrations apply only to the engine where the plugin is installed; unregistered languages continue to render as regular code blocks. Mermaid uses the same mechanism—to replace the Mermaid renderer, register `mermaid` with a new tag (the last registration wins).
 
-เลือก **Plugins** ใน Playground เพื่อลอง `flow` ใช้ `->` หรือ `→` คั่นแต่ละขั้นตอน แผนภาพจะเรียงแนวตั้งเมื่อพื้นที่แคบหรือมีมากกว่าสี่ขั้นตอน ตัวอย่างอยู่ใน `examples/flow-plugin.js`
+Select **Plugins** in the Playground to try `flow`. Separate steps with `->` or `→`; the diagram stacks vertically in narrow containers or when there are more than four steps. See the implementation in `examples/flow-plugin.js`.
 
-### Block และ Inline directive
+### Block and inline directives
 
-ใช้ directive เมื่อ component ต้องรับเนื้อหาที่ผ่านการแปลง Markdown แล้ว ลงทะเบียนชื่อกับ Custom Element ภายใน `setup()`
+Use directives when a component needs to receive already-rendered Markdown content. Register directive names with Custom Elements inside `setup()`.
 
 ```js
 const directives = {
@@ -110,7 +110,7 @@ const directives = {
 }
 ```
 
-ให้แอปลงทะเบียน `acme-notice` ด้วย `customElements.define()` และใช้ slot เพื่อแสดง Markdown ที่เรนเดอร์แล้ว ตัวอย่างนี้ให้ badge อ่านค่าที่ส่งมาจาก Markdown และแสดงเนื้อหาผ่าน slot
+Register `acme-notice` with `customElements.define()` and render its Markdown children via `<slot>`. In this example, the badge reads the attribute passed from Markdown and projects its content through a slot:
 
 ```js
 customElements.define(
@@ -130,32 +130,32 @@ customElements.define(
 
 ```markdown
 :::: notice {variant="warning"}
-**ตรวจสอบก่อนเผยแพร่** :badge[ฉบับร่าง]{variant=muted}
+**Review before publishing** :badge[Draft]{variant=muted}
 
 ::: notice
 
-- กล่องด้านในยังรองรับ Markdown
+- Nested blocks still support Markdown
   :::
   ::::
 ```
 
-- ชื่อ directive ใช้ตัวพิมพ์เล็ก ตัวเลข และขีดกลาง โดยเริ่มด้วยตัวอักษร
-- Block เปิดด้วย colon อย่างน้อยสามตัวตามด้วยชื่อ ปิดด้วย colon อย่างน้อยเท่ากับตัวเปิดบนบรรทัดของตัวเอง เมื่อต้องการซ้อนใช้ colon ของบล็อกด้านนอกยาวกว่าด้านใน บรรทัด colon ใน code fence เป็นส่วนหนึ่งของโค้ด
-- Inline ใช้ `:ชื่อ[ข้อความ]` ข้อความรองรับ Markdown ในบรรทัดเดียว เช่น ตัวหนาและตัวเอียง ใช้ backslash เพื่อเขียนวงเล็บเหลี่ยมเป็นข้อความ
-- ตัวเลือกเป็น `{key=value key2="หลายคำ"}` รองรับค่าแบบไม่ใส่เครื่องหมาย คำพูดเดี่ยว และคำพูดคู่ MDE ส่งเป็น `data-*` ที่ escape แล้ว อ่าน `variant` ด้วย `this.dataset.variant`
-- ชื่อที่ไม่ได้ลงทะเบียนคงเป็น Markdown ปกติ หากลงทะเบียนชื่อซ้ำในประเภทเดียวกัน ตัวล่าสุดมีผลสำหรับ engine นั้น ปลั๊กอินที่ส่ง `options.attributes` ระบุคีย์ที่รับได้ กำหนด `required: true` เมื่อต้องการค่าที่ไม่ว่าง และใช้ `values` เพื่อจำกัดค่าที่รับได้
+- Directive names use lowercase letters, digits, and hyphens, starting with a letter.
+- Block directives open with at least three colons followed by the name, and close with at least as many colons on their own line. When nesting, use more colons for the outer block than the inner block. Colon lines inside code fences are treated as code.
+- Inline directives use `:name[text]`. The text supports inline Markdown such as bold and italic; escape square brackets with a backslash.
+- Options use `{key=value key2="multiple words"}` with unquoted, single-quoted, or double-quoted values. MDE exposes them as escaped `data-*` attributes (e.g., read `variant` via `this.dataset.variant`).
+- Unregistered names remain plain Markdown. Registering the same name twice in the same category replaces the previous handler for that engine. Plugins passing `options.attributes` can declare allowed keys, set `required: true` for non-empty values, and restrict allowed values with `values`.
 
-### Front matter และ post-render hook
+### Front matter and post-render hook
 
-เปิด front matter จากปลั๊กอินด้วย `enableFrontMatter()` แล้วเขียน YAML mapping คร่อมด้วย `---` ที่บรรทัดแรกของเอกสาร
+Enable front matter from a plugin with `enableFrontMatter()`, then place a YAML mapping fenced by `---` at the first line of the document.
 
 ```markdown
 ---
-title: คู่มือการใช้งาน
+title: User guide
 toc: true
 ---
 
-# เริ่มต้น
+# Getting started
 ```
 
 ```js
@@ -177,8 +177,8 @@ engine.render(source, document.querySelector('#post'), { env })
 console.log(env.frontMatter)
 ```
 
-ข้อมูลอยู่ที่ `env.frontMatter` และไม่แสดงในเนื้อหา การแปลงจะคงเลขบรรทัดเดิมไว้สำหรับ event ของงาน หาก YAML ที่มีตัวปิดไม่ถูกต้อง จะคงข้อความเดิมไว้ให้แก้ต่อและรายงานข้อความผิดพลาดใน `env.frontMatterError` รองรับ mapping ที่มีข้อมูลซ้อนกัน และปิด YAML aliases
+Parsed data is available on `env.frontMatter` and stripped from the rendered body. Line numbers are preserved so task events still match the source. If a closed YAML block is invalid, MDE keeps the raw text in place and reports the error in `env.frontMatterError`. Nested mappings are supported; YAML aliases are disabled.
 
-`afterRender(callback)` ทำงานแบบ synchronous ตามลำดับที่ลงทะเบียน หลังใช้ component overrides และก่อนนำเอกสารเข้า target ใช้ `root` เพื่ออ่านโครงสร้างและสร้างสารบัญ หรือเติม attributes จาก metadata ช่วงนี้ยังวัดขนาดที่แสดงบนหน้าจอไม่ได้ และ component ที่โหลดแบบ async อาจยังไม่พร้อมใช้งาน
+`afterRender(callback)` runs synchronously in registration order after component overrides are applied and before the document is mounted into `target`. Use `root` to inspect the tree, build a table of contents, or set attributes from metadata. Layout measurements are not yet available at this stage, and async-loaded components may not be ready yet.
 
-เลือก **Plugin directives** ใน Playground เพื่อทดสอบทั้งสอง directive, front matter, สารบัญ และ code fence `flow` ในเอกสารเดียวกัน ดูโค้ดใน `examples/directives-plugin.js`
+Select **Plugin directives** in the Playground to test both directive types, front matter, a table of contents, and `flow` code fences in a single document. See the code in `examples/directives-plugin.js`.

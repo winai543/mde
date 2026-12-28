@@ -1,31 +1,31 @@
-# Dashboard ติดตามโครงการ
+# Project Tracking Dashboard
 
-::::: dashboard {title="สถานะงานของทีม" description="เลือกทีมและรอบงานเพื่อดูภาระงานในช่วงที่สนใจ" columns=3}
+::::: dashboard {title="Team task status" description="Filter by team and sprint to inspect workload" columns=3}
 
 ```dataset tasks json
 [
-  {"task":"ออกแบบหน้าแรก","team":"Design","sprint":"รอบ 1","status":"เสร็จแล้ว","days":3},
-  {"task":"ทบทวนฟอร์มค้นหา","team":"Design","sprint":"รอบ 2","status":"กำลังทำ","days":2},
-  {"task":"เพิ่มหน้า Dashboard","team":"Engineering","sprint":"รอบ 1","status":"เสร็จแล้ว","days":5},
-  {"task":"เพิ่มตัวกรอง","team":"Engineering","sprint":"รอบ 2","status":"กำลังทำ","days":4},
-  {"task":"ตรวจบนมือถือ","team":"QA","sprint":"รอบ 1","status":"เสร็จแล้ว","days":2},
-  {"task":"ทดสอบไฟล์ออฟไลน์","team":"QA","sprint":"รอบ 2","status":"รอเริ่ม","days":3}
+  {"task":"Design homepage","team":"Design","sprint":"Sprint 1","status":"Done","days":3},
+  {"task":"Review search form","team":"Design","sprint":"Sprint 2","status":"In progress","days":2},
+  {"task":"Add Dashboard view","team":"Engineering","sprint":"Sprint 1","status":"Done","days":5},
+  {"task":"Add filter controls","team":"Engineering","sprint":"Sprint 2","status":"In progress","days":4},
+  {"task":"Verify mobile layout","team":"QA","sprint":"Sprint 1","status":"Done","days":2},
+  {"task":"Test offline HTML export","team":"QA","sprint":"Sprint 2","status":"To do","days":3}
 ]
 ```
 
-:::: dashboard-filter {dataset=tasks field=team label="ทีม"}
+:::: dashboard-filter {dataset=tasks field=team label="Team"}
 ::::
-:::: dashboard-filter {dataset=tasks field=sprint label="รอบงาน"}
-::::
-
-:::: kpi {label="จำนวนงาน" dataset=tasks aggregate=count}
-::::
-:::: kpi {label="จำนวนทีม" dataset=tasks field=team aggregate=distinct}
-::::
-:::: kpi {label="วันทำงานที่ประเมิน" dataset=tasks field=days aggregate=sum suffix=" วัน"}
+:::: dashboard-filter {dataset=tasks field=sprint label="Sprint"}
 ::::
 
-:::: panel {title="งานตามสถานะ" description="เลือกสถานะบนกราฟเพื่อดูงานในตาราง" span=2}
+:::: kpi {label="Total tasks" dataset=tasks aggregate=count}
+::::
+:::: kpi {label="Teams" dataset=tasks field=team aggregate=distinct}
+::::
+:::: kpi {label="Estimated workdays" dataset=tasks field=days aggregate=sum suffix=" days"}
+::::
+
+:::: panel {title="Tasks by status" description="Click a status bar to filter the table below" span=2}
 
 ```chart
 {"type":"horizontal-bar","dataset":"tasks","category":"status","aggregate":"count","drill":true}
@@ -33,7 +33,7 @@
 
 ::::
 
-:::: panel {title="ภาระงานของแต่ละทีม"}
+:::: panel {title="Workload by team"}
 
 ```chart
 {"type":"donut","dataset":"tasks","category":"team","field":"days","aggregate":"sum"}
@@ -41,7 +41,7 @@
 
 ::::
 
-:::: panel {title="รายการงาน" span=full}
+:::: panel {title="Task list" span=full}
 ::: data-table {dataset=tasks columns="task,team,sprint,status,days"}
 :::
 ::::

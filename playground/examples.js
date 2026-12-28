@@ -52,19 +52,19 @@ export const markdownExamples = {
       componentTour.indexOf('::: demo'),
       componentTour.indexOf('## More'),
     ),
-  'Text & callouts': `# รูปแบบข้อความ
+  'Text & callouts': `# Text formatting
 
-**ตัวหนา** *ตัวเอียง* ~~ขีดฆ่า~~ และ \`inline code\`
+**Bold**, *italic*, ~~strikethrough~~, and \`inline code\`
 
 ---
 
 > A simple quote
 
 > [!NOTE]
-> ข้อมูลเพิ่มเติม
+> Additional information
 
 > [!WARNING]
-> ตรวจสอบก่อนบันทึก
+> Review before saving
 
 ## Nested lists
 

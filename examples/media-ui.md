@@ -1,39 +1,39 @@
 # MDE UI Media
 
-## เสียง
+## Audio
 
-:::: audio {id=sample-audio title="สัญญาณเสียงทดสอบ" src="./media/pulse.mp3" type="audio/mpeg" lang=th}
+:::: audio {id=sample-audio title="Test audio tone" src="./media/pulse.mp3" type="audio/mpeg" lang=en}
 ::: source {src="./media/pulse.ogg" type="audio/ogg"}
 :::
-คลิปนี้มีเสียงสัญญาณสั้นสองครั้ง แล้วจบที่ประมาณ 2.5 วินาที
+This clip plays two short pulses and ends after about 2.5 seconds.
 ::::
 
-## วิดีโอและคำบรรยาย
+## Video and captions
 
-:::: video {id=sample-video src="./media/preview.mp4" type="video/mp4" poster="./brand/mde-ui.webp" title="ตัวอย่างวิดีโอ MDE UI" caption="เปิด CC เพื่ออ่านคำบรรยายเสียงทดสอบ" lang=th}
+:::: video {id=sample-video src="./media/preview.mp4" type="video/mp4" poster="./brand/mde-ui.webp" title="MDE UI video sample" caption="Turn on CC to read the test audio captions" lang=en}
 ::: source {src="./media/preview.webm" type="video/webm"}
 :::
 ::: track {src="./media/preview.vtt" kind=captions srclang=en label="English" default=true}
 :::
 ::::
 
-## รูปภาพและแกลเลอรี
+## Pictures and gallery
 
-::::: gallery {id=sample-gallery title="รูปตัวอย่าง" lang=th wrap=true}
-![ทะเลสาบ](./lake.svg)
+::::: gallery {id=sample-gallery title="Sample images" lang=en wrap=true}
+![Mountain lake](./lake.svg)
 
-:::: picture {id=sample-picture src="./lake.svg" alt="ภาพสำหรับหน้าจอตามขนาด" caption="ภาพทะเลสาบบนหน้าจอแคบและภาพมาสคอตบนหน้าจอกว้าง" lang=th}
+:::: picture {id=sample-picture src="./lake.svg" alt="Responsive viewport image" caption="Shows the lake on narrow screens and the mascot on wide screens" lang=en}
 ::: source {src="./brand/mde-ui.webp" type="image/webp" media="(min-width: 800px)"}
 :::
 ::::
 :::::
 
-## สื่อแบบฝัง
+## Embedded media
 
-::: embed {id=sample-embed src="./media/embed.html" title="ตัวอย่างสื่อแบบฝัง" lang=th ratio=3:1}
+::: embed {id=sample-embed src="./media/embed.html" title="Embedded media example" lang=en ratio=3:1}
 :::
 
-## ไฟล์แนบ
+## File attachment
 
-::: file {src="./media/preview.vtt" title="คำบรรยายวิดีโอ" caption="WebVTT" download="mde-preview.vtt" lang=th}
+::: file {src="./media/preview.vtt" title="Video captions" caption="WebVTT" download="mde-preview.vtt" lang=en}
 :::
