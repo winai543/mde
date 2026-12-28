@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตัวอย่างสื่อแบบฝัง</title>
+  <style>
+    html {
+      color-scheme: light dark;
+      background: light-dark(#efedf8, #252136);
+      color: light-dark(#211b36, #f1ecff);
+    }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      align-items: center;
+      box-sizing: border-box;
+      margin: 0;
+      padding: clamp(.75rem, 4vw, 1.75rem);
+      font: 1rem system-ui, sans-serif;
+    }
+    main {
+      border-inline-start: .25rem solid light-dark(#6543d4, #b39aff);
+      padding-inline-start: clamp(.65rem, 3vw, 1.2rem);
+    }
+    h1 { margin: 0; font-size: clamp(1.05rem, 3.5vw, 1.45rem); line-height: 1.4; }
+    p { margin: .3rem 0 0; font-size: .9rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ตัวอย่างสื่อแบบฝัง</h1>
+    <p>หน้านี้แสดงอยู่ภายในเอกสาร Markdown</p>
+  </main>
+</body>
+</html>

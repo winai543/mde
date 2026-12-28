@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MDE Playground</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="icon" type="image/webp" href="/brand/mde.webp" />
+  </head>
+  <body>
+    <header class="top">
+      <img id="mascot" src="/brand/mde-ui.webp" width="40" height="40" alt="" />
+      <strong>MDE</strong><span class="brand">Playground</span>
+      <button id="docs">Docs</button
+      ><button id="theme" aria-label="Toggle dark mode"></button
+      ><button id="downloadHtml" aria-label="Export HTML">
+        <span class="export-label">Export</span><span> .html</span></button
+      ><button id="download" aria-label="Export Markdown">
+        <span class="export-label">Export</span><span> .md</span>
+      </button>
+    </header>
+    <main>
+      <nav>
+        <div id="examples">
+          <button id="example-trigger" type="button" aria-haspopup="listbox"
+            aria-expanded="false" aria-controls="example-options"
+            aria-labelledby="example-label example-value">
+            <span id="example-label">Example</span>
+            <span id="example-value">Component tour</span>
+          </button>
+          <div id="example-options" role="listbox" aria-label="Examples" tabindex="-1" hidden></div>
+        </div>
+        <div id="modes">
+          <button class="mode" data-mode="editor">Editor</button
+          ><button class="mode" data-mode="split">Split</button
+          ><button class="mode" data-mode="preview">Preview</button>
+        </div>
+        <button id="sync" aria-pressed="true">Sync scroll</button>
+      </nav>
+      <div id="panels">
+        <section id="source">
+          <header>
+            <b>Markdown</b
+            ><button id="reset" aria-label="Reset example"></button
+            ><button id="copy" aria-label="Copy Markdown"></button>
+          </header>
+          <div id="editor"></div>
+        </section>
+        <section id="output">
+          <header>
+            <b>Preview</b>
+            <label class="preview-plugin">
+              <input id="enable-ui" type="checkbox" autocomplete="off" checked />
+              MDE UI
+            </label>
+            <button id="expand" aria-label="Expand preview"></button>
+          </header>
+          <details id="diagnostics" hidden>
+            <summary>Directive issues</summary>
+            <ul></ul>
+          </details>
+          <div id="preview"></div>
+        </section>
+      </div>
+      <footer><span id="stats"></span><span id="position"></span></footer>
+    </main>
+    <dialog aria-labelledby="docs-title" aria-describedby="docs-intro">
+      <header>
+        <b id="docs-title" tabindex="-1" autofocus>MDE Docs</b>
+        <button id="close" aria-label="Close"></button>
+      </header>
+      <div class="docs-summary" lang="th">
+        <div class="docs-summary-intro">
+          <div>
+            <h1>Markdown ที่โต้ตอบได้</h1>
+            <p id="docs-intro">
+              ใช้ MDE ทำคู่มือบนเว็บที่มีแท็บ เช็กลิสต์ และตารางค้นหาได้ ลองเขียนใน Playground
+              หรือนำไปใช้ในเว็บของคุณ
+            </p>
+          </div>
+          <img src="/brand/mde.webp" width="88" height="88" alt="" />
+        </div>
+        <ul class="docs-summary-links">
+          <li>
+            <a
+              href="%BASE_URL%docs/?doc=docs%2Fquick-start.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <strong>เริ่มต้นใช้งาน</strong>
+              <span>เปิด Playground และลอง Markdown ตัวแรก</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="%BASE_URL%docs/?doc=docs%2Fmarkdown.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <strong>ดูไวยากรณ์ Markdown</strong>
+              <span>เขียนแท็บ ขั้นตอน และบล็อกโต้ตอบ</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="%BASE_URL%docs/?doc=docs%2Fviewer.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <strong>นำไปใช้ในเว็บ</strong>
+              <span>แสดงเอกสารด้วย Web Component</span>
+            </a>
+          </li>
+        </ul>
+        <a
+          class="docs-summary-cta"
+          href="%BASE_URL%docs/"
+          target="_blank"
+          rel="noopener"
+        >
+          อ่านเอกสารฉบับเต็ม <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </dialog>
+    <div role="status"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

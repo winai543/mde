@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/export-assets/
+.DS_Store
+
+# Local packages produced by npm pack
+*.tgz

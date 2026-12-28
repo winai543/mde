@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MDE Docs</title>
+    <link rel="icon" type="image/webp" href="/brand/mde.webp" />
+    <link rel="stylesheet" href="/playground/reader.css" />
+  </head>
+  <body>
+    <a class="reader-skip" href="#document" lang="th">ข้ามไปยังเนื้อหา</a>
+    <header class="reader-header">
+      <div class="reader-header-inner">
+        <a class="reader-brand" href="%BASE_URL%docs/">
+          <img src="/brand/mde.webp" width="34" height="34" alt="" />
+          MDE Docs
+        </a>
+        <a class="reader-playground" href="%BASE_URL%"
+          >Playground <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <div class="reader-layout">
+      <details class="reader-sidebar" lang="th">
+        <summary>เมนูเอกสาร</summary>
+        <nav aria-label="เมนูเอกสาร"></nav>
+      </details>
+      <details class="reader-outline" lang="th" hidden>
+        <summary>ในหน้านี้</summary>
+        <nav aria-label="ในหน้านี้">
+          <p aria-hidden="true">ในหน้านี้</p>
+          <ul></ul>
+        </nav>
+      </details>
+      <div class="reader-content">
+        <main
+          id="document"
+          class="reader-document"
+          aria-busy="true"
+          tabindex="-1"
+        >
+          <p id="reader-status" role="status" lang="th">กำลังโหลดเอกสาร…</p>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/playground/reader.js"></script>
+  </body>
+</html>

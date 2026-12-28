@@ -1,0 +1,126 @@
+export const docsHome = 'docs/index.md'
+
+export const docsGroups = [
+  {
+    label: 'คู่มือ',
+    pages: [
+      [docsHome, 'ภาพรวม'],
+      ['docs/quick-start.md', 'เริ่มต้นใช้งาน'],
+      ['docs/markdown.md', 'Markdown และบล็อกโต้ตอบ'],
+      ['docs/dashboard.md', 'จัด Dashboard'],
+      ['docs/presentation.md', 'ทำสไลด์นำเสนอ'],
+      ['docs/publishing.md', 'ธีมและการเผยแพร่'],
+    ],
+  },
+  {
+    label: 'สำหรับนักพัฒนา',
+    pages: [
+      ['docs/viewer.md', 'Web Component'],
+      ['docs/engine.md', 'Engine API'],
+      ['docs/ui.md', 'MDE UI'],
+      ['docs/events.md', 'Events API'],
+      ['docs/plugins.md', 'สร้างปลั๊กอิน'],
+      ['ui/README.md', 'รายการปลั๊กอิน MDE UI'],
+    ],
+  },
+  {
+    label: 'ตัวอย่าง',
+    pages: [
+      ['examples/product-guide.md', 'Product guide'],
+      ['examples/mde-ui.md', 'MDE UI demo'],
+      ['examples/forms-and-dialogs.md', 'Forms & Dialogs'],
+      ['examples/media-ui.md', 'Media UI'],
+      ['examples/dashboard.md', 'Dashboard layout'],
+      ['examples/sales-dashboard.md', 'Sales Dashboard'],
+      ['examples/project-dashboard.md', 'Project Dashboard'],
+      ['examples/survey-dashboard.md', 'Survey Dashboard'],
+      ['examples/presentation.md', 'Presentation demo'],
+      ['examples/directives.md', 'Directive examples'],
+    ],
+  },
+]
+
+export const documentPaths = [
+  ...docsGroups.flatMap(({ pages }) => pages.map(([path]) => path)),
+  'README.md',
+  'CONTRIBUTING.md',
+  'CODE_OF_CONDUCT.md',
+  'SECURITY.md',
+  'tour.md',
+  'public/brand/README.md',
+  'examples/quick-start.md',
+]
+
+export function documentUrl(path, baseUrl) {
+  if (path === docsHome) return new URL('docs/', baseUrl)
+  const url = new URL(
+    path.startsWith('docs/') ? 'docs/' : 'reader.html',
+    baseUrl,
+  )
+  url.searchParams.set('doc', path)
+  return url
+}
+
+export function updateDocumentLinks(
+  root,
+  sourcePath,
+  baseUrl,
+  { newTab = false, resolveAssets = true } = {},
+) {
+  const sourceUrl = new URL(sourcePath, baseUrl)
+
+  for (const link of root.querySelectorAll('a[href]')) {
+    const href = link.getAttribute('href')
+    if (href.startsWith('#') || !URL.canParse(href, sourceUrl)) continue
+    const url = new URL(href, sourceUrl)
+    if (
+      url.origin !== baseUrl.origin ||
+      !url.pathname.startsWith(baseUrl.pathname)
+    )
+      continue
+
+    const path = url.pathname.slice(baseUrl.pathname.length)
+    if (documentPaths.includes(path)) {
+      const readerUrl = documentUrl(path, baseUrl)
+      readerUrl.hash = url.hash
+      link.href = readerUrl.href
+      if (newTab) {
+        link.target = '_blank'
+        link.relList.add('noopener')
+      }
+      continue
+    }
+    if (!resolveAssets) continue
+    if (path.startsWith('public/')) {
+      link.href = new URL(
+        path.slice('public/'.length) + url.search + url.hash,
+        baseUrl,
+      )
+    } else {
+      link.href = url.href
+    }
+  }
+
+  if (!resolveAssets) return
+
+  for (const image of root.querySelectorAll('img[src]')) {
+    const src = image.getAttribute('src')
+    if (!URL.canParse(src, sourceUrl)) continue
+    const url = new URL(src, sourceUrl)
+    if (
+      url.origin !== baseUrl.origin ||
+      !url.pathname.startsWith(baseUrl.pathname)
+    )
+      continue
+
+    const path = url.pathname.slice(baseUrl.pathname.length)
+    if (path.startsWith('public/')) {
+      image.src = new URL(
+        path.slice('public/'.length) + url.search + url.hash,
+        baseUrl,
+      )
+    } else {
+      image.src = url.href
+    }
+  }
+}
