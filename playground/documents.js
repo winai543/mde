@@ -30,6 +30,7 @@ export const docsGroups = [
       ['examples/mde-ui.md', 'MDE UI demo'],
       ['examples/forms-and-dialogs.md', 'Forms & Dialogs'],
       ['examples/media-ui.md', 'Media UI'],
+      ['examples/js-events.md', 'JavaScript events'],
       ['examples/dashboard.md', 'Dashboard layout'],
       ['examples/sales-dashboard.md', 'Sales Dashboard'],
       ['examples/project-dashboard.md', 'Project Dashboard'],

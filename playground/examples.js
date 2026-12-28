@@ -1,6 +1,7 @@
 import uiDemo from '../examples/mde-ui.md?raw'
 import formsAndDialogs from '../examples/forms-and-dialogs.md?raw'
 import mediaUi from '../examples/media-ui.md?raw'
+import jsEvents from '../examples/js-events.md?raw'
 import dashboardDemo from '../examples/dashboard.md?raw'
 import salesDashboard from '../examples/sales-dashboard.md?raw'
 import projectDashboard from '../examples/project-dashboard.md?raw'
@@ -15,7 +16,7 @@ export const initialExample = 'Component tour'
 
 export const exampleGroups = [
   ['Getting started', ['Quick start', 'Component tour', 'Blank document']],
-  ['Interactive UI', ['MDE UI', 'Forms & Dialogs', 'Media UI']],
+  ['Interactive UI', ['MDE UI', 'Forms & Dialogs', 'Media UI', 'JavaScript events']],
   [
     'Markdown basics',
     [
@@ -40,6 +41,7 @@ export const markdownExamples = {
   'MDE UI': uiDemo,
   'Forms & Dialogs': formsAndDialogs,
   'Media UI': mediaUi,
+  'JavaScript events': jsEvents,
   Dashboard: dashboardDemo,
   'Sales dashboard': salesDashboard,
   'Project dashboard': projectDashboard,
@@ -113,4 +115,79 @@ Markdown -> Plugin -> Preview
 \`\`\``,
   'Plugin directives': directivesDemo,
   'Blank document': '',
+}
+
+export const javascriptExamples = {
+  'JavaScript events': `// Available in Playground:
+//   on(eventName, handler)  -> preview.addEventListener with auto-cleanup
+//   log(tag, ...args)       -> prints to the Event console below
+//   root, preview, signal   -> <mde-document>, container, AbortSignal
+//   mdeAlert, mdeConfirm, mdePrompt -> built-in MDE UI dialogs
+
+let activeEnv = 'Development'
+
+// 1. Track checklist progress & celebrate when all tasks are checked
+on('mde-task-change', ({ detail }) => {
+  log('mde-task-change', \`\${detail.checked ? '✓' : '○'} \${detail.title} (line \${detail.line})\`)
+  const boxes = [...preview.querySelectorAll('mde-task-item input[type="checkbox"]')]
+  const done = boxes.filter((box) => box.checked).length
+  if (boxes.length > 0 && done === boxes.length) {
+    mdeAlert(\`All \${done} release checks passed! Ready to deploy to \${activeEnv}.\`, {
+      title: 'Release ready',
+    })
+  }
+})
+
+// 2. React to tab switches
+on('mde-tab-change', ({ detail }) => {
+  activeEnv = detail.title
+  log('mde-tab-change', \`\${detail.label} → \${detail.title}\`)
+})
+
+// 3. Observe table filtering & sorting
+on('mde-table-filter', ({ detail }) => {
+  log('mde-table-filter', \`\${detail.visibleRows}/\${detail.totalRows} rows (query: "\${detail.query}")\`)
+})
+
+on('mde-table-sort', ({ detail }) => {
+  log('mde-table-sort', \`\${detail.label} (\${detail.direction})\`)
+})
+
+// 4. Listen to disclosures, spoilers, and copy actions
+on('mde-disclosure-toggle', ({ detail }) => {
+  log('mde-disclosure-toggle', \`\${detail.title}: \${detail.open ? 'opened' : 'closed'}\`)
+})
+
+on('mde-spoiler-toggle', ({ detail }) => {
+  log('mde-spoiler-toggle', \`\${detail.label}: \${detail.revealed ? 'revealed' : 'hidden'}\`)
+})
+
+on('mde-copy', ({ detail }) => {
+  log('mde-copy', \`\${detail.kind} (\${detail.ok ? 'copied' : 'failed'})\`)
+})
+
+// 5. Intercept form submission with a confirmation dialog
+on('mde-form-submit', async (event) => {
+  const { formId, data } = event.detail
+  if (formId !== 'deploy') return
+  event.preventDefault()
+
+  const version = data.get('version')
+  const notes = data.get('notes') || 'No notes'
+  const confirmed = await mdeConfirm(
+    \`Deploy \${version} to \${activeEnv}?\\n\\nNotes: \${notes}\`,
+    { title: 'Confirm deployment', okLabel: 'Deploy', cancelLabel: 'Cancel' },
+  )
+
+  if (confirmed) {
+    log('deploy', \`Deployed \${version} to \${activeEnv}\`)
+    await mdeAlert(\`Deployment \${version} queued for \${activeEnv}.\`, {
+      title: 'Deployment started',
+    })
+  } else {
+    log('deploy', 'Deployment canceled')
+  }
+})
+
+log('ready', 'Listening for MDE events — interact with the preview!')`,
 }

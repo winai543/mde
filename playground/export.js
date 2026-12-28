@@ -10,7 +10,7 @@ const bundledMedia = {
 
 export async function createHtmlExport(
   source,
-  { title, theme, plugins, ui, allowDemos },
+  { title, theme, plugins, ui, allowDemos, script = '' },
 ) {
   const appBase = new URL(import.meta.env.BASE_URL, location.href)
   const [runtime, styles, assets] = await Promise.all([
@@ -56,7 +56,7 @@ export async function createHtmlExport(
       const runtime = new Blob([${scriptString(runtime)}], { type: 'text/javascript' })
       const runtimeUrl = URL.createObjectURL(runtime)
       try {
-        const { ${factory} } = await import(runtimeUrl)
+        const { ${factory}, mdeAlert, mdeConfirm, mdePrompt } = await import(runtimeUrl)
         const engine = ${factory}(${plugins ? scriptString({ ui }) : ''})
         const assets = ${scriptString(Object.fromEntries(assets))}
         if (Object.keys(assets).length) {
@@ -86,7 +86,8 @@ export async function createHtmlExport(
             },
           })
         }
-        engine.render(${scriptString(source)}, document.querySelector('#document'), ${scriptString(
+        const preview = document.querySelector('#document')
+        const root = engine.render(${scriptString(source)}, preview, ${scriptString(
           {
             theme,
             taskStorageKey,
@@ -95,6 +96,24 @@ export async function createHtmlExport(
             assetBase: appBase.href,
           },
         )})
+        const userScript = ${scriptString(script)}
+        if (userScript.trim()) {
+          const controller = new AbortController()
+          const on = (eventName, handler) =>
+            preview.addEventListener(eventName, handler, { signal: controller.signal })
+          const log = (...args) => console.log('[MDE]', ...args)
+          new Function(
+            'preview',
+            'root',
+            'on',
+            'log',
+            'signal',
+            'mdeAlert',
+            'mdeConfirm',
+            'mdePrompt',
+            userScript,
+          )(preview, root, on, log, controller.signal, mdeAlert, mdeConfirm, mdePrompt)
+        }
       } finally {
         URL.revokeObjectURL(runtimeUrl)
       }

@@ -40,8 +40,25 @@
       <div id="panels">
         <section id="source">
           <header>
-            <b>Markdown</b
-            ><button id="reset" aria-label="Reset example"></button
+            <div class="source-tabs" role="tablist" aria-label="Source language">
+              <button
+                id="tab-markdown"
+                class="source-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-lang="markdown"
+              >Markdown</button>
+              <button
+                id="tab-javascript"
+                class="source-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-lang="javascript"
+              >JavaScript</button>
+            </div>
+            <button id="reset" aria-label="Reset example"></button
             ><button id="copy" aria-label="Copy Markdown"></button>
           </header>
           <div id="editor"></div>
@@ -60,6 +77,15 @@
             <ul></ul>
           </details>
           <div id="preview"></div>
+          <details id="js-console" hidden>
+            <summary>
+              <span class="js-console-title">Event console</span>
+              <span id="js-console-count" class="js-console-count">0</span>
+              <button id="js-console-clear" type="button">Clear</button>
+            </summary>
+            <p id="js-error" class="js-error" role="alert" hidden></p>
+            <ol id="js-console-log"></ol>
+          </details>
         </section>
       </div>
       <footer><span id="stats"></span><span id="position"></span></footer>

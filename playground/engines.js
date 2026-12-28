@@ -1,4 +1,4 @@
-import { mdeUI } from '../ui/index.js'
+import { mdeAlert, mdeConfirm, mdePrompt, mdeUI } from '../ui/index.js'
 import { createEngine } from '../engine/index.js'
 import {
   highlightPlugin,
@@ -10,7 +10,7 @@ import {
   documentOutlinePlugin,
 } from '../examples/directives-plugin.js'
 
-export { createEngine }
+export { createEngine, mdeAlert, mdeConfirm, mdePrompt }
 
 export function createExampleEngine({ ui = false } = {}) {
   const engine = createEngine()
