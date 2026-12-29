@@ -167,7 +167,11 @@ try {
     await exampleList.locator('.example-group-label').allTextContents(),
     ['Getting started', 'Interactive UI', 'Markdown basics', 'Dashboards', 'Document examples', 'Extending MDE'],
   )
-  assert.equal(await exampleList.getByRole('option').count(), 20)
+  const exampleNames = await page.evaluate(async () => {
+    const { markdownExamples } = await import('/playground/examples.js')
+    return Object.keys(markdownExamples).sort()
+  })
+  assert.deepEqual((await exampleList.getByRole('option').allTextContents()).sort(), exampleNames)
   await page.keyboard.press('End')
   assert.equal(await activeExample(), 'Plugin directives')
   await page.keyboard.press('f')
@@ -360,14 +364,37 @@ try {
       .evaluate((button) => button === button.getRootNode().activeElement),
   )
   assert.equal(await page.locator('mde-task-item').count(), 3)
-  await page.locator('mde-task-item input').nth(1).check()
-  assert(
-    (await page.locator('.cm-content').innerText()).includes(
-      '[x] Write some Markdown',
-    ),
+  const task = page.locator('mde-task-item input').nth(1)
+  const sourceTabs = page.getByRole('tablist', { name: 'Source language' })
+  const firstCodeLine = page.locator('#preview mde-code-block code .line').first()
+  const originalCodeLine = await firstCodeLine.elementHandle()
+  const sameCodeLine = () => firstCodeLine.evaluate(
+    (line, original) => line === original, originalCodeLine,
   )
-  await page.locator('mde-task-item input').nth(1).waitFor()
-  assert(await page.locator('mde-task-item input').nth(1).isChecked())
+  async function waitForTaskSource(text) {
+    // CodeMirror only renders source near the visible editor viewport.
+    await page.locator('#editor .cm-scroller').evaluate((scroller) => {
+      scroller.scrollTop = 0
+    })
+    await page.locator('#editor .cm-line').filter({ hasText: text }).waitFor()
+  }
+  await task.check()
+  await waitForTaskSource('[x] Write some Markdown')
+  assert(await task.isChecked())
+  assert(await sameCodeLine())
+  const undo = process.platform === 'darwin' ? 'Meta+z' : 'Control+z'
+  await page.locator('.cm-content').press(undo)
+  assert.equal(await task.isChecked(), false)
+  assert(await sameCodeLine())
+  await task.check()
+  await sourceTabs.getByRole('tab', { name: 'JavaScript', exact: true }).click()
+  await task.uncheck()
+  assert(await sameCodeLine())
+  await sourceTabs.getByRole('tab', { name: 'Markdown', exact: true }).click()
+  await waitForTaskSource('[ ] Write some Markdown')
+  await task.check()
+  assert(await sameCodeLine())
+  await originalCodeLine.dispose()
   const downloaded = page.waitForEvent('download')
   await page.click('#download')
   const file = await downloaded
@@ -1455,6 +1482,49 @@ try {
   await page.keyboard.press('Enter')
   assert.equal(await docs.isVisible(), false)
   assert.equal(await page.locator(':focus').getAttribute('id'), 'docs')
+
+  const slowPreview = await browser.newPage()
+  let resumeRenderers
+  const holdRenderers = new Promise((resolve) => { resumeRenderers = resolve })
+  await slowPreview.route((url) =>
+    url.pathname === '/engine/katex-renderer.js' ||
+    /\/node_modules\/(?:\.vite\/deps\/mermaid\.js|mermaid\/dist\/mermaid[^/]*\.m?js)$/.test(url.pathname),
+  async (route) => {
+    await holdRenderers
+    await route.continue()
+  })
+  try {
+    await slowPreview.goto(server.resolvedUrls.local[0])
+    await slowPreview.getByRole('button', { name: /^Example / }).click()
+    await slowPreview.getByRole('option', { name: 'Math & diagrams' }).click()
+    const preview = slowPreview.locator('#preview')
+    const math = preview.locator('mde-math')
+    const diagram = preview.locator('mde-mermaid')
+    await math.first().getByText('Rendering equation…', { exact: true }).waitFor()
+    await diagram.getByText('Rendering diagram…', { exact: true }).waitFor()
+    for (const block of [math.first(), math.last(), diagram]) {
+      assert.equal(await block.getAttribute('aria-busy'), 'true')
+      assert.equal(await block.locator('slot').count(), 0)
+    }
+    await preview.getByRole('heading', { name: 'Rendering pipeline' }).waitFor()
+    resumeRenderers()
+    await math.last().locator('.katex').waitFor()
+    await diagram.locator('svg').first().waitFor()
+    assert.equal(await diagram.getAttribute('aria-busy'), 'false')
+    assert.equal(await diagram.getByRole('status').count(), 0)
+
+    await slowPreview.locator('.cm-content').fill(
+      '$\\unknowncommand{a}$\n\n```mermaid\nunknown diagram kind\n```',
+    )
+    await math.getByText('Equation unavailable', { exact: true }).waitFor()
+    await diagram.getByText('Diagram unavailable', { exact: true }).waitFor()
+    assert.equal(await math.locator('slot').count(), 0)
+    assert.equal(await diagram.locator('slot').count(), 0)
+  } finally {
+    resumeRenderers()
+    await slowPreview.close()
+  }
+
   await chooseExample('Math & diagrams')
   await page.locator('mde-math .katex').first().waitFor()
   const mathExport = await openExport(await downloadHtml())

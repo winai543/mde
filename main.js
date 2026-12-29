@@ -288,7 +288,11 @@ function createLanguageState(doc, lang) {
         if (update.docChanged) {
           if (lang === 'markdown') {
             markdownState = update.state
-            updatePreview(update.state.doc)
+            syncMarkdownPreview(
+              update.startState.doc,
+              update.changes,
+              update.state.doc,
+            )
           } else {
             javascriptState = update.state
             const code = update.state.doc.toString()
@@ -370,6 +374,49 @@ function updatePreview(editorDocument, { resetConsole = false } = {}) {
   if (activeTab === 'markdown') updateStats(editorDocument)
 }
 
+function taskMarkerOffset(line) {
+  const marker = line.text.search(/\[[ xX]\]/)
+  return marker < 0 ? -1 : line.from + marker + 1
+}
+
+function syncMarkdownPreview(previousDoc, changes, doc) {
+  const tasks = []
+  let onlyTasks = true
+  changes.iterChanges((from, to, _newFrom, _newTo, inserted) => {
+    if (!onlyTasks) return
+    const marker = inserted.toString()
+    const line = previousDoc.lineAt(from)
+    if (
+      to !== from + 1 ||
+      !/^[ xX]$/.test(marker) ||
+      from !== taskMarkerOffset(line)
+    ) {
+      onlyTasks = false
+      return
+    }
+    const item = renderedRoot?.querySelector(
+      `li.task[data-line="${line.number}"]`,
+    )
+    const checkbox = item?.querySelector(
+      ':scope > mde-task-item > input, :scope > mde-paragraph > p > mde-task-item > input',
+    )
+    if (!checkbox) {
+      onlyTasks = false
+      return
+    }
+    tasks.push({ checkbox, checked: marker !== ' ' })
+  })
+
+  if (!onlyTasks || !tasks.length) {
+    updatePreview(doc)
+    return
+  }
+  // A checkbox marker only changes the state of its existing preview control.
+  for (const { checkbox, checked } of tasks) checkbox.checked = checked
+  drafts.set(selectedExample, doc.toString())
+  if (activeTab === 'markdown') updateStats(doc)
+}
+
 function updateDiagnostics(diagnostics) {
   const panel = select('#diagnostics')
   panel.hidden = diagnostics.length === 0
@@ -410,7 +457,9 @@ updatePreview(editor.state.doc)
 runUserScript(currentJavaScriptText(), { clear: true })
 
 previewPane.addEventListener('mde-task-change', ({ detail }) => {
+  const root = renderedRoot
   queueMicrotask(() => {
+    if (root !== renderedRoot) return
     const mdState = activeTab === 'markdown' ? editor.state : markdownState
     if (
       !Number.isInteger(detail.line) ||
@@ -418,20 +467,16 @@ previewPane.addEventListener('mde-task-change', ({ detail }) => {
       detail.line > mdState.doc.lines
     )
       return
-    const line = mdState.doc.line(detail.line)
-    const marker = line.text.search(/\[[ xX]\]/)
-    if (marker < 0) return
-    const from = line.from + marker + 1
+    const from = taskMarkerOffset(mdState.doc.line(detail.line))
+    if (from < 0) return
     const change = { from, to: from + 1, insert: detail.checked ? 'x' : ' ' }
     if (activeTab === 'markdown') {
       editor.dispatch({ changes: change })
     } else {
-      markdownState = markdownState.update({ changes: change }).state
-      updatePreview(markdownState.doc)
+      const update = mdState.update({ changes: change })
+      markdownState = update.state
+      syncMarkdownPreview(mdState.doc, update.changes, markdownState.doc)
     }
-    previewPane
-      .querySelector('li[data-line="' + detail.line + '"] input')
-      ?.focus({ preventScroll: true })
   })
 })
 select('#position').textContent = 'Ln 1, Col 1'

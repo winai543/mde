@@ -1,6 +1,7 @@
 import { createElement, Link, Lightbulb, Info, TriangleAlert } from 'lucide'
 import { defineComponent, createButton, copyWithFeedback } from './shared.js'
 import { emitMdeEvent } from '../events.js'
+import { renderStatusStyles, startRender } from './render-status.js'
 
 for (const name of ['document', 'paragraph', 'list', 'task-list'])
   defineComponent(name)
@@ -21,20 +22,28 @@ for (const name of ['link', 'task-item'])
   defineComponent(name, undefined, ':host{display:inline}')
 defineComponent(
   'math',
-  async (host) => {
+  async (host, shadowRoot) => {
+    const source = host.textContent
+    const displayMode = host.hasAttribute('display')
+    const pending = startRender(host, shadowRoot, 'equation', {
+      inline: !displayMode,
+    })
     try {
       const { default: katex } = await import('../katex-renderer.js')
-      katex.render(host.textContent, host, {
-        displayMode: host.hasAttribute('display'),
+      const rendered = host.ownerDocument.createElement('span')
+      katex.render(source, rendered, {
+        displayMode,
         trust: false,
-        throwOnError: false,
+        throwOnError: true,
         maxSize: 20,
       })
+      host.replaceChildren(...rendered.childNodes)
+      pending.complete()
     } catch {
-      host.title = 'Math unavailable'
+      pending.fail('Equation unavailable')
     }
   },
-  ':host{display:inline}:host([display]){display:block}',
+  `:host{display:inline}:host([display]){display:block}${renderStatusStyles}`,
 )
 defineComponent(
   'heading',

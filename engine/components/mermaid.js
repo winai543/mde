@@ -1,5 +1,6 @@
 import { defineComponent, createButton } from './shared.js'
 import { emitMdeEvent } from '../events.js'
+import { renderStatusStyles, startRender } from './render-status.js'
 import DOMPurify from 'dompurify'
 
 let nextDiagramId = 0
@@ -7,6 +8,7 @@ defineComponent(
   'mermaid',
   async function initializeDiagram(host, shadowRoot) {
     const source = host.textContent
+    const pending = startRender(host, shadowRoot, 'diagram')
     try {
       const { default: mermaid } = await import('mermaid')
       if (!host.isConnected) return
@@ -34,7 +36,7 @@ defineComponent(
         canvas.style.width = scale * 100 + '%'
         emitMdeEvent(host, 'mde-diagram-zoom', { scale })
       }
-      shadowRoot.querySelector('slot').replaceWith(
+      pending.complete(
         createButton('−', null, () => zoom(-0.25)),
         createButton('+', null, () => zoom(0.25)),
         canvas,
@@ -48,8 +50,10 @@ defineComponent(
           host.scrollBy(-event.movementX, -event.movementY)
       }
     } catch {
-      shadowRoot.prepend('Diagram unavailable\n')
+      pending.fail('Diagram unavailable')
     }
   },
-  'div{cursor:grab;touch-action:none}div svg{width:100%!important;max-width:none!important;height:auto}',
+  `:host{--mde-render-status-height:6rem}
+  div{cursor:grab;touch-action:none}div svg{width:100%!important;max-width:none!important;height:auto}
+  ${renderStatusStyles}`,
 )
