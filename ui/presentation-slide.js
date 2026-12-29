@@ -6,7 +6,7 @@ export const notesTag = 'mde-ui-speaker-notes'
 const Slide = component(
   `
   <style>
-    :host { display: block; min-inline-size: 0; }
+    :host { display: block; min-inline-size: 0; container-type: inline-size; }
     :host([data-inactive]) { display: none; }
     :host, * { box-sizing: border-box; }
     article {

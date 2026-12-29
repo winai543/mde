@@ -10,6 +10,7 @@ Turn Markdown into interactive web documents with tabs, checklists, searchable t
 - [Creating presentations](presentation.md) — Author slides in Markdown and present full screen.
 - [Web Component](viewer.md) — Render Markdown files with `<mde-viewer>`.
 - [Engine API](engine.md) — Control rendering, options, and events from JavaScript.
+- [React, Vue & Svelte](frameworks.md) — Render Markdown from framework components.
 - [Events API](events.md) — Listen to state changes from documents, dashboards, and slide decks.
 - [MDE UI](ui.md) — Add forms, dialogs, cards, badges, and layouts.
 - [Authoring plugins](plugins.md) — Register directives, code fences, and Custom Elements.

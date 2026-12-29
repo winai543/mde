@@ -607,8 +607,70 @@ select('#docs').onclick = () => {
 select('#close').onclick = () => docsDialog.close()
 
 const mobileViewport = matchMedia('(max-width:740px)')
+const panels = select('#panels')
+const panelDivider = select('#panel-divider')
+let editorShare = 50
+let panelDrag
+
+function updatePanelWidths(requestedShare = editorShare) {
+  const dividerWidth = panelDivider.offsetWidth
+  if (!dividerWidth) return
+  const paneWidth = panels.clientWidth - dividerWidth
+  if (paneWidth <= 0) return
+
+  const min = Math.min(45, Math.ceil((320 / paneWidth) * 100))
+  const max = 100 - min
+  const share = Math.round(Math.max(min, Math.min(max, requestedShare)))
+  panels.style.setProperty('--editor-share', share / 100)
+  panelDivider.setAttribute('aria-valuemin', min)
+  panelDivider.setAttribute('aria-valuemax', max)
+  panelDivider.setAttribute('aria-valuenow', share)
+  return share
+}
+
+function resizePanels(share) {
+  editorShare = updatePanelWidths(share) ?? editorShare
+}
+
+panelDivider.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return
+  event.preventDefault()
+  panelDivider.focus({ preventScroll: true })
+  panelDivider.setPointerCapture(event.pointerId)
+  panelDivider.dataset.dragging = ''
+  panelDrag = {
+    x: event.clientX,
+    share: Number(panelDivider.getAttribute('aria-valuenow')),
+  }
+})
+panelDivider.addEventListener('pointermove', (event) => {
+  if (!panelDrag || !panelDivider.hasPointerCapture(event.pointerId)) return
+  const width = panels.clientWidth - panelDivider.offsetWidth
+  const delta = ((event.clientX - panelDrag.x) / width) * 100
+  resizePanels(panelDrag.share + delta)
+})
+panelDivider.addEventListener('lostpointercapture', () => {
+  panelDrag = undefined
+  delete panelDivider.dataset.dragging
+})
+panelDivider.addEventListener('dblclick', () => resizePanels(50))
+panelDivider.addEventListener('keydown', (event) => {
+  const current = Number(panelDivider.getAttribute('aria-valuenow'))
+  const widths = {
+    ArrowLeft: current - 2,
+    ArrowRight: current + 2,
+    Home: 0,
+    End: 100,
+  }
+  if (!Object.hasOwn(widths, event.key)) return
+  event.preventDefault()
+  resizePanels(widths[event.key])
+})
+new ResizeObserver(() => updatePanelWidths()).observe(panels)
+
 function setLayout(mode) {
   document.body.dataset.mode = mode
+  updatePanelWidths()
   document
     .querySelectorAll('[data-mode].mode')
     .forEach((button) =>

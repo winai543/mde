@@ -336,9 +336,41 @@ nav {
 }
 #panels {
   display: flex;
-  gap: 18px;
   flex: 1;
   min-height: 0;
+}
+#panel-divider {
+  display: none;
+  flex: 0 0 18px;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+#panel-divider::before {
+  content: "";
+  width: 4px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--line);
+}
+#panel-divider:is(:hover, :focus-visible, [data-dragging])::before {
+  background: var(--purple);
+}
+#panel-divider:focus-visible {
+  outline: 2px solid var(--purple);
+}
+#panels:has(#panel-divider[data-dragging]) {
+  user-select: none;
+}
+@media (width > 740px) {
+  body[data-mode="split"] #panel-divider {
+    display: grid;
+  }
+  body[data-mode="split"] #panels > #source {
+    flex: 0 0 calc((100% - 18px) * var(--editor-share, .5));
+  }
 }
 section#source,
 section#output,
@@ -733,7 +765,6 @@ dialog::backdrop {
 @media (max-width: 740px) {
   body:not([data-mode]) #output,
   #sync,
-  .mode[data-mode="split"],
   .brand,
   .export-label,
   #docs svg,
@@ -743,6 +774,10 @@ dialog::backdrop {
   #modes {
     position: static;
     transform: none;
+  }
+  .mode {
+    padding: 7px 6px;
+    font-size: 12px;
   }
   nav {
     height: 62px;
@@ -762,6 +797,8 @@ dialog::backdrop {
   }
   #example-trigger {
     gap: 6px;
+    inline-size: 12rem;
+    max-inline-size: 42vw;
     font-size: 12px;
     padding-inline: 7px;
   }
@@ -773,6 +810,17 @@ dialog::backdrop {
   }
   #preview {
     padding: 22px 16px;
+  }
+  body[data-mode="split"] #panels {
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  body[data-mode="split"] #panels > section {
+    flex: 0 0 calc(100% - 24px);
+    scroll-snap-align: start;
   }
   #editor .cm-gutters {
     padding-left: 0;
