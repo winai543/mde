@@ -133,6 +133,8 @@ export function createEngine() {
         theme,
         allowDemos = false,
         allowFormRequests = false,
+        allowDatasetRequests = false,
+        datasetFetch,
         assetBase,
         ...documentOptions
       } = {},
@@ -195,7 +197,10 @@ export function createEngine() {
             renderer,
             env,
             allowFormRequests: allowFormRequests === true,
+            allowDatasetRequests: allowDatasetRequests === true,
+            datasetFetch,
             assetBase,
+            signal: controller.signal,
           })
         // Build parent layouts before activating their projected children.
         for (const mount of mounts.reverse()) mount(root)

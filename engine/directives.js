@@ -26,7 +26,14 @@ export const builtInBlockDirectives = new Map([
   ['demo', { tag: 'mde-demo', attributes: { title: {} } }],
   [
     'button',
-    { tag: 'mde-button', attributes: { title: {}, href: { required: true } } },
+    {
+      tag: 'mde-button',
+      attributes: {
+        title: {},
+        href: { required: true },
+        size: { values: ['small', 'medium', 'large'] },
+      },
+    },
   ],
 ])
 

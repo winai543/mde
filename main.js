@@ -573,6 +573,7 @@ function updatePreview(editorDocument) {
     env,
     allowDemos: true,
     allowFormRequests: true,
+    allowDatasetRequests: true,
   })
   previewEngine = engine
   updateDocumentLinks(renderedRoot, '', baseUrl, {

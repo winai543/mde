@@ -189,6 +189,24 @@ a {
 .reader-document img[src*="/brand/mde"] {
   width: 156px;
 }
+.reader-email {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.reader-email > h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+.reader-email-preview {
+  display: block;
+  width: 100%;
+  height: clamp(26rem, calc(100dvh - 12rem), 55rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #f4f5f9;
+  color-scheme: light;
+}
 .reader-home mde-heading:first-child {
   margin-bottom: 0.65rem;
 }
@@ -211,15 +229,21 @@ a {
 }
 .reader-home mde-list:first-of-type > ul > li {
   margin: 0;
-  padding: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
   border-radius: 0.65rem;
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: 0.875rem;
 }
+.reader-home mde-list:first-of-type > ul > li:is(:hover, :focus-within) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .reader-home mde-list:first-of-type > ul > li mde-link {
-  display: block;
   font-weight: 680;
+}
+.reader-home mde-list:first-of-type > ul > li p {
+  margin: 0;
 }
 .reader-pagination {
   display: grid;
@@ -282,6 +306,9 @@ a {
   }
   .reader-content {
     grid-area: 1 / 2;
+  }
+  .reader-email-layout {
+    grid-template-columns: clamp(11rem, 17vw, 14rem) minmax(0, 1fr);
   }
   .reader-document {
     padding-top: 2.25rem;

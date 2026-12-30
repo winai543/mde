@@ -89,6 +89,14 @@
   font-weight: 650;
   text-decoration: none;
 }
+:is(mde-button, :where(article.mde-document .mde-button))[data-size='small'] > a {
+  font-size: .875em;
+  padding: .3em .8em;
+}
+:is(mde-button, :where(article.mde-document .mde-button))[data-size='large'] > a {
+  font-size: 1.125em;
+  padding: .65em 1.3em;
+}
 :is(mde-document, :where(article.mde-document))[data-theme='dark']
   :is(mde-button, .mde-button) > a {
   color: #181923;

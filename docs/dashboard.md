@@ -128,6 +128,46 @@ The source chart keeps other categories visible so you can switch selections, wh
 
 Dataset names are scoped to each dashboard. Data and interactivity are bundled into exported HTML files, starting with all rows visible on load.
 
+## Loading a dataset from an API
+
+Use `dataset <name> api` inside the dashboard. The same dataset name works with filters, KPIs, charts, and tables.
+
+~~~~markdown
+::::: dashboard {title="Dispatch queue" columns=2}
+
+```dataset shipments api
+{
+  "url": "/api/dashboard/shipments",
+  "path": "data.records",
+  "fallback": [
+    { "hub": "Bangkok", "status": "Awaiting pickup" }
+  ]
+}
+```
+
+:::: dashboard-filter {dataset=shipments field=hub label="Hub"}
+::::
+
+:::: kpi {label="Shipments" dataset=shipments aggregate=count}
+::::
+
+:::: panel {title="Dispatch details" span=full}
+::: data-table {dataset=shipments columns="hub,status"}
+:::
+::::
+:::::
+~~~~
+
+For this example, return `{"data":{"records":[{"hub":"Bangkok","status":"Ready"}]}}`. For a top-level JSON array, omit `path`. Set `"format": "csv"` for CSV with a header row and omit `path`. Records use flat fields with strings, numbers, booleans, or nulls. The optional `fallback` always uses a JSON array of records, including when the API returns CSV. Use a real snapshot or omit the fallback in production.
+
+MDE loads the endpoint when the dashboard opens and provides a **Refresh data** button. Existing data stays visible if a refresh fails. A filter selection survives a refresh when its value is still available. Bound components show a loading or error state when they have no records to display yet. API responses are limited to 5 MiB and 10,000 records, with a 10-second timeout per request. Return a bounded reporting snapshot from the API. Dashboard filters and aggregates run over the records in that response.
+
+Enable requests for trusted documents with `engine.render(source, target, { allowDatasetRequests: true })` or `<mde-viewer ui allow-dataset-requests src="/reports/dispatch.md"></mde-viewer>`. Relative endpoints resolve against the document asset base or the host page URL. Requests use GET, omit credentials, and reject redirects. Cross-origin APIs must allow the page’s origin through CORS.
+
+For an authenticated endpoint, use the Engine API and pass a fetch-compatible `datasetFetch` option. Validate the requested origin and path before adding auth, and forward the request options, including its abort signal. Keep credentials in the host app.
+
+The Playground loads API data in the web renderers with MDE UI enabled. Exported HTML fetches when opened with JavaScript. Use an absolute endpoint URL when sharing an export and configure CORS for the browser origin that opens it. Live rows are excluded from the HTML snapshot. MJML renders the declared fallback records as a static snapshot and reports their use in diagnostics.
+
 ## Choosing a chart type
 
 | Goal | Chart types |
@@ -141,7 +181,7 @@ See [chart data formats and copy-paste snippets](../ui/README.md#chart) for ever
 
 ## Embedding and exporting
 
-The Playground enables MDE UI by default. Use **Export .html** to view dashboards offline with interactive charts and tables. Use `<mde-viewer ui>` to embed in a web page, or register only the plugins you need in JavaScript:
+The Playground enables MDE UI by default. Use **Export .html** to share dashboards with interactive charts and tables. Inline datasets work offline. API datasets need a reachable endpoint for fresh data. Use `<mde-viewer ui>` to embed a dashboard in a web page, or register only the plugins you need in JavaScript:
 
 ```js
 import { createEngine } from 'mde'

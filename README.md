@@ -12,6 +12,93 @@ Browse the [online MDE Documentation](https://winai543.github.io/mde/docs/) (or 
 
 MDE lets you maintain one Markdown source and choose how to publish it. A product update can use interactive tabs on the web, ship as a styled HTML file, and supply the content for an email. You can switch renderers in the Playground to see how each format handles the same headings, links, and content blocks. [See how MDE’s renderers work](docs/engine.md#why-mde-offers-multiple-renderers).
 
+See how teams can publish release updates, onboard staff, share operational reports, and collect requests. [MDE in practice](docs/use-cases.md)
+
+### From Markdown to an email
+
+Write the announcement once. MDE turns its headings and copy into email-safe MJML, and turns tabs into expandable email sections.
+
+```markdown
+---
+title: Fieldnote is here
+preview: A calmer way to keep your team in sync
+webUrl: https://example.com/fieldnote
+---
+# Meet Fieldnote
+
+Plan the week together, with **less busywork** and a clearer view of what matters.
+
+:::: tabs {label="See what’s inside"}
+::: tab {title="Plan"}
+Bring notes and next steps into one shared space.
+:::
+::: tab {title="Share"}
+Give everyone a useful view of the work ahead.
+:::
+::::
+
+::: button {title="Explore Fieldnote" href="https://example.com/fieldnote"}
+:::
+```
+
+Save the source as `fieldnote.md`, then compile it to an editable `.mjml` template and ready-to-send `.html` file:
+
+```js
+import { readFile, writeFile } from 'node:fs/promises'
+import { createEngine } from 'mde'
+import { mjmlRenderer } from 'mde/renderers/mjml'
+
+const engine = createEngine().use(mjmlRenderer)
+const markdown = await readFile('fieldnote.md', 'utf8')
+const { mjml, html, diagnostics } = await engine.renderTo(markdown, {
+  renderer: 'mjml',
+})
+
+for (const issue of diagnostics) console.warn(`Line ${issue.line}: ${issue.message}`)
+await writeFile('fieldnote.mjml', mjml)
+await writeFile('fieldnote.html', html)
+```
+
+The generated MJML is a complete template. Paste it into an MJML renderer, or open `fieldnote.mjml` in an editor and render it there:
+
+```xml
+<mjml>
+  <mj-head>
+    <mj-title>Fieldnote is here</mj-title>
+    <mj-preview>A calmer way to keep your team in sync</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Arial, sans-serif" />
+      <mj-text color="#303342" font-size="16px" line-height="1.6" />
+      <mj-table color="#303342" font-size="14px" />
+      <mj-button background-color="#6543d4" color="#ffffff" border-radius="6px" />
+      <mj-divider border-color="#dedee7" border-width="1px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f4f5f9" width="600px">
+    <mj-section background-color="#ffffff" padding="20px 0">
+      <mj-column>
+        <mj-text><h1 style="margin:0;line-height:1.25">Meet Fieldnote</h1></mj-text>
+        <mj-text><p style="margin:0">Plan the week together, with <strong>less busywork</strong> and a clearer view of what matters.</p></mj-text>
+        <mj-text><p><strong>See what’s inside</strong></p></mj-text>
+        <mj-accordion border="1px solid #dedee7" font-family="Arial, sans-serif" icon-width="16px" icon-height="16px">
+          <mj-accordion-element>
+            <mj-accordion-title background-color="#f3f1fb" color="#303342" font-size="16px" font-weight="bold">Plan</mj-accordion-title>
+            <mj-accordion-text background-color="#ffffff" color="#303342" font-size="16px" line-height="160%"><p style="margin:0">Bring notes and next steps into one shared space.</p></mj-accordion-text>
+          </mj-accordion-element>
+          <mj-accordion-element>
+            <mj-accordion-title background-color="#f3f1fb" color="#303342" font-size="16px" font-weight="bold">Share</mj-accordion-title>
+            <mj-accordion-text background-color="#ffffff" color="#303342" font-size="16px" line-height="160%"><p style="margin:0">Give everyone a useful view of the work ahead.</p></mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+        <mj-button href="https://example.com/fieldnote">Explore Fieldnote</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
+```
+
+MDE carries the same source into the web preview and email output, while adapting interactive content to email-friendly markup. [See the MJML renderer guide](docs/engine.md#creating-an-email) for image URLs, options, and content support.
+
 ## Quick start
 
 Try MDE directly in the online [Playground](https://winai543.github.io/mde/), or run it locally with Node.js 22.14+ and npm in the project directory:

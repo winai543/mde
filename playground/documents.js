@@ -6,10 +6,12 @@ export const docsGroups = [
     pages: [
       [docsHome, 'Overview'],
       ['docs/quick-start.md', 'Quick start'],
+      ['docs/use-cases.md', 'MDE in practice'],
       ['docs/markdown.md', 'Markdown & interactive blocks'],
       ['docs/dashboard.md', 'Building dashboards'],
       ['docs/presentation.md', 'Creating presentations'],
       ['docs/publishing.md', 'Themes & publishing'],
+      ['docs/troubleshooting.md', 'Troubleshooting'],
     ],
   },
   {
@@ -18,6 +20,7 @@ export const docsGroups = [
       ['docs/viewer.md', 'Web Component'],
       ['docs/engine.md', 'Engine API'],
       ['docs/ui.md', 'MDE UI'],
+      ['docs/frameworks.md', 'React, Vue & Svelte'],
       ['docs/events.md', 'Events API'],
       ['docs/plugins.md', 'Authoring plugins'],
       ['ui/README.md', 'MDE UI plugin reference'],
@@ -37,6 +40,8 @@ export const docsGroups = [
       ['examples/survey-dashboard.md', 'Survey Dashboard', 'Survey dashboard'],
       ['examples/presentation.md', 'Presentation demo', 'Presentation'],
       ['examples/directives.md', 'Directive examples', 'Plugin directives'],
+      ['examples/email-product-update.md', 'Product update email'],
+      ['examples/email-workshop-invitation.md', 'Workshop invitation email'],
     ],
   },
 ]

@@ -3,7 +3,10 @@ import { registerHtml } from './html.js'
 import {
   categoryLabel,
   cell,
+  apiDatasetFence,
+  fetchApiDataset,
   groupRows,
+  parseApiDataset,
   readCell,
   readDataset,
   requireColumn,
@@ -13,6 +16,7 @@ import { component, directive, emitUiEvent } from './component.js'
 import { selectFieldStyles } from './select-field.css.js'
 
 export const dashboardTag = 'mde-ui-dashboard'
+const dashboardOptions = new WeakMap()
 
 const Dataset = component('<style>:host{display:none!important}</style>')
 const Filter = component(`
@@ -47,6 +51,10 @@ export function registerDashboardControls(context) {
     customElements.define('mde-ui-dataset', Dataset)
   registerHtml(context, 'dataset')
   context.registerFence('dataset', 'mde-ui-dataset')
+  context.afterRender(({ root, allowDatasetRequests, datasetFetch, assetBase, signal }) => {
+    for (const dashboard of root.querySelectorAll(dashboardTag + ', .' + dashboardTag))
+      dashboardOptions.set(dashboard, { allowDatasetRequests, datasetFetch, assetBase, signal })
+  })
   directive('dashboard-filter', Filter, {
     dataset: { required: true },
     field: { required: true },
@@ -77,8 +85,16 @@ function mountDashboard(host, root) {
     )
   const doc = host.ownerDocument
   const datasets = new Map()
+  const sources = new Map()
+  const failures = new Map()
+  const loading = new Set()
+  const names = new Set()
   const messages = []
+  const { allowDatasetRequests, datasetFetch, assetBase, signal } = dashboardOptions.get(host) ?? {}
   const errorBox = root.querySelector('.data-errors')
+  const apiControls = root.querySelector('.data-api')
+  const apiStatus = apiControls.querySelector('p')
+  const refresh = apiControls.querySelector('button')
   const controls = root.querySelector('.controls')
   const reset = root.querySelector('.reset')
   const clear = root.querySelector('.clear-drill')
@@ -88,12 +104,24 @@ function mountDashboard(host, root) {
   let drill
   for (const source of owned('mde-ui-dataset')) {
     try {
-      const dataset = readDataset(source)
-      if (datasets.has(dataset.name)) {
-        datasets.set(dataset.name, null)
-        throw new Error(`Dataset “${dataset.name}” is defined more than once.`)
+      const info = source.dataset.info?.trim() ?? ''
+      const match = apiDatasetFence.exec(info)
+      const name = info.split(/\s+/)[1]
+      if (names.has(name)) {
+        datasets.delete(name)
+        sources.delete(name)
+        failures.delete(name)
+        throw new Error(`Dataset “${name}” is defined more than once.`)
       }
-      datasets.set(dataset.name, dataset)
+      names.add(name)
+      if (match) {
+        const api = parseApiDataset(info, source.textContent)
+        sources.set(name, api)
+        if (api.fallback) datasets.set(name, api.fallback)
+        if (!allowDatasetRequests) failures.set(name, 'API requests are disabled.')
+      } else {
+        datasets.set(name, readDataset(source))
+      }
     } catch (error) {
       messages.push(error.message)
     }
@@ -101,6 +129,8 @@ function mountDashboard(host, root) {
 
   const getDataset = (name) => {
     const dataset = datasets.get(name)
+    if (!dataset && loading.has(name)) throw new Error('Loading records…')
+    if (!dataset && failures.has(name)) throw new Error(failures.get(name))
     if (!dataset)
       throw new Error(
         `Dataset “${name ?? ''}” is unavailable in this dashboard.`,
@@ -110,35 +140,43 @@ function mountDashboard(host, root) {
 
   const filterControls = []
   const filterElements = owned('mde-ui-dashboard-filter')
-  for (const filter of filterElements) {
-    if (filter.parentElement === host) filter.slot = 'filters'
-    const { dataset: name, field, label = field } = filter.dataset
-    const shadow = filter.shadowRoot ?? filter
-    if (!shadow) continue
-    shadow.querySelector('label > span').textContent = label ?? ''
-    const select = shadow.querySelector('select')
-    const error = shadow.querySelector('p')
-    try {
-      const dataset = getDataset(name)
-      requireColumn(dataset, field)
-      const values = [...groupRows(dataset.rows, field).keys()]
-      addOption(doc, select, '', 'All')
-      values.forEach((value, index) =>
-        addOption(doc, select, String(index), categoryLabel(value)),
-      )
-      if (!filters.has(name)) filters.set(name, new Map())
-      const selection = filters.get(name)
-      filterControls.push({ select, selection, field, values })
-      select.onchange = () => {
-        if (select.value === '') selection.delete(field)
-        else selection.set(field, values[Number(select.value)])
-        drill = undefined
-        update('filter')
+  function populateFilters() {
+    filterControls.length = 0
+    for (const filter of filterElements) {
+      if (filter.parentElement === host) filter.slot = 'filters'
+      const { dataset: name, field, label = field } = filter.dataset
+      const shadow = filter.shadowRoot ?? filter
+      if (!shadow) continue
+      shadow.querySelector('label > span').textContent = label ?? ''
+      const select = shadow.querySelector('select')
+      const error = shadow.querySelector('p')
+      select.replaceChildren()
+      select.onchange = null
+      shadow.querySelector('label').hidden = false
+      error.hidden = true
+      try {
+        const dataset = getDataset(name)
+        requireColumn(dataset, field)
+        const values = [...groupRows(dataset.rows, field).keys()]
+        addOption(doc, select, '', 'All')
+        values.forEach((value, index) =>
+          addOption(doc, select, String(index), categoryLabel(value)),
+        )
+        if (!filters.has(name)) filters.set(name, new Map())
+        const selection = filters.get(name)
+        if (!values.includes(selection.get(field))) selection.delete(field)
+        filterControls.push({ select, selection, field, values })
+        select.onchange = () => {
+          if (select.value === '') selection.delete(field)
+          else selection.set(field, values[Number(select.value)])
+          drill = undefined
+          update('filter')
+        }
+      } catch (failure) {
+        shadow.querySelector('label').hidden = true
+        error.textContent = failure.message
+        error.hidden = false
       }
-    } catch (failure) {
-      shadow.querySelector('label').hidden = true
-      error.textContent = failure.message
-      error.hidden = false
     }
   }
 
@@ -177,7 +215,66 @@ function mountDashboard(host, root) {
     if (reset.hidden)
       (filterControls[0]?.select ?? root.querySelector('section')).focus()
   }
-  update()
+  apiControls.hidden = sources.size === 0
+  refresh.hidden = !allowDatasetRequests
+  refresh.onclick = () => void loadSources()
+  if (allowDatasetRequests && sources.size) void loadSources()
+  else {
+    showStatus()
+    populateFilters()
+    update()
+  }
+
+  function showStatus() {
+    const statuses = Array.from(sources, ([name, source]) => {
+      const fallback = datasets.get(name) === source.fallback && source.fallback
+      const saved = datasets.has(name)
+      if (loading.has(name))
+        return `${name}: loading${fallback ? ' (showing fallback)' : saved ? ' (showing previous data)' : ''}…`
+      if (failures.has(name))
+        return `${name}: ${failures.get(name)}${fallback ? ' Showing fallback.' : saved ? ' Showing previous data.' : ''}`
+      const rows = datasets.get(name)?.rows.length ?? 0
+      return `${name}: ${rows} ${rows === 1 ? 'record' : 'records'} loaded.`
+    })
+    apiStatus.textContent = statuses.join(' ')
+    refresh.setAttribute('aria-disabled', String(loading.size > 0))
+  }
+
+  async function loadSources() {
+    if (loading.size || signal?.aborted || !host.isConnected) return
+    for (const name of sources.keys()) loading.add(name)
+    showStatus()
+    // Leave working controls in place during refresh.
+    if (!filterControls.length) {
+      populateFilters()
+      update()
+    }
+    const base = URL.parse(assetBase ?? '', doc.baseURI)?.href ?? doc.baseURI
+    await Promise.all(Array.from(sources, async ([name, source]) => {
+      const timeout = AbortSignal.timeout(10_000)
+      try {
+        const data = await fetchApiDataset(
+          source, base, signal ? AbortSignal.any([signal, timeout]) : timeout, datasetFetch,
+        )
+        if (signal?.aborted || !host.isConnected) return
+        datasets.set(name, data)
+        failures.delete(name)
+        if (drill?.name === name && !data.rows.some(
+          (row) => cell(readCell(row, drill.field)) === drill.value,
+        )) drill = undefined
+      } catch (error) {
+        if (signal?.aborted || !host.isConnected) return
+        failures.set(name, timeout.aborted ? 'The request timed out.' : error.message)
+      } finally {
+        loading.delete(name)
+        if (!signal?.aborted && host.isConnected) {
+          showStatus()
+          populateFilters()
+          update('data')
+        }
+      }
+    }))
+  }
 
   function update(action) {
     const filtered = new Map()
@@ -251,7 +348,7 @@ function mountDashboard(host, root) {
           : '—'
         output.removeAttribute('title')
       } catch (error) {
-        output.textContent = 'Unavailable'
+        output.textContent = loading.has(dataset) ? 'Loading…' : 'Unavailable'
         output.title = error.message
       }
     }

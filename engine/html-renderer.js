@@ -83,8 +83,11 @@ export function renderHtml({
   switch (type) {
     case 'document':
       return wrap('article')
-    case 'button':
-      return wrap('div')
+    case 'button': {
+      const button = wrap('div')
+      if (attributes['data-size']) button.dataset.size = attributes['data-size']
+      return button
+    }
     case 'heading': {
       child.id = attributes.id
       const heading = wrap('div')

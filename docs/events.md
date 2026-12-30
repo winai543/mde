@@ -176,7 +176,7 @@ Events in this section require MDE UI. Try them with [Sales Dashboard](../exampl
 
 ### mde-dashboard-change
 
-Fired after a dashboard recalculates its KPIs, tables, and charts. `action` is `filter`, `drill`, `clear-selection`, or `reset`. `filters` holds the active filter values, `selection` is the drilled chart category or `null`, and `datasets` reports visible and total row counts for each dataset.
+Fired after a dashboard recalculates its KPIs, tables, and charts. `action` is `filter`, `drill`, `clear-selection`, `reset`, or `data` when an API request finishes. `filters` holds the active filter values, `selection` is the drilled chart category or `null`, and `datasets` reports visible and total row counts for each available dataset.
 
 ```js
 post.addEventListener('mde-dashboard-change', ({ detail }) => {

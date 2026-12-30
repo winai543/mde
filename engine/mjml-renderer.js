@@ -3,6 +3,8 @@ import { normalizeChart, parseChartInput } from '../ui/chart-data.js'
 import { bindChart } from '../ui/chart-binding.js'
 import {
   readCell,
+  apiDatasetFence,
+  parseApiDataset,
   parseDataset,
   requireColumn,
   summarize,
@@ -93,8 +95,16 @@ async function renderEmail({ markdown, parse, env, options }) {
           continue
         if (token.type === 'fence' && /^dataset\s/i.test(token.info.trim())) {
           try {
-            const dataset = parseDataset(token.info, token.content)
-            result.set(dataset.name, result.has(dataset.name) ? null : dataset)
+            const api = apiDatasetFence.exec(token.info.trim())
+            const dataset = api
+              ? parseApiDataset(token.info, token.content).fallback
+              : parseDataset(token.info, token.content)
+            if (api)
+              warn(token, dataset
+                ? 'Email uses the fallback snapshot for this API dataset.'
+                : 'Add fallback records to include this API dataset in the email.')
+            const name = api?.[1] ?? dataset.name
+            result.set(name, result.has(name) ? null : dataset)
           } catch (error) {
             warn(token, error.message)
           }
@@ -275,7 +285,8 @@ async function renderEmail({ markdown, parse, env, options }) {
     const language = token.info.trim().split(/[\s{]/)[0].toLowerCase()
     const wrap = nested ? (content) => content : paragraph
     if (language === 'dataset') {
-      warn(token, 'Dataset omitted from the email.')
+      if (!apiDatasetFence.test(token.info.trim()))
+        warn(token, 'Dataset omitted from the email.')
       return ''
     }
     if (['chart', 'mermaid', 'flow'].includes(language)) {
@@ -527,10 +538,15 @@ async function renderEmail({ markdown, parse, env, options }) {
       const caption =
         label || text(children[0]?.children[0]?.token.content || 'View online')
       const link = (target || name === 'button') && url(target, token)
+      const sizing = name === 'button' && attrs.size === 'small'
+        ? ' font-size="12px" inner-padding="8px 16px"'
+        : name === 'button' && attrs.size === 'large'
+          ? ' font-size="18px" inner-padding="14px 24px"'
+          : ''
       const action = link
         ? nested
           ? `<a href="${link}">${caption}</a>`
-          : `<mj-button href="${link}">${caption}</mj-button>`
+          : `<mj-button href="${link}"${sizing}>${caption}</mj-button>`
         : wrap(name === 'button' ? caption : heading || text(name))
       if (name === 'button' || name === 'demo') return action
       const poster =

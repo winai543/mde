@@ -1,29 +1,65 @@
 # MDE Documentation
 
-Turn Markdown into interactive web documents with tabs, checklists, searchable tables, math, and diagrams. Try writing in the Playground or embed MDE to render documents in your own site.
+Write in Markdown and publish an interactive guide, a dashboard, a standalone HTML file, or an email. Try a working example, then adapt it to your own content.
 
 ## Choose your path
 
-- [Quick start](quick-start.md) — Open the Playground and try your first example.
-- [Markdown & interactive blocks](markdown.md) — Syntax reference, components, and directive validation.
-- [Building dashboards](dashboard.md) — Combine KPIs, charts, and tables on a single page.
-- [Creating presentations](presentation.md) — Author slides in Markdown and present full screen.
-- [Web Component](viewer.md) — Render Markdown files with `<mde-viewer>`.
-- [Engine API](engine.md) — Control rendering, options, and events from JavaScript.
-- [React, Vue & Svelte](frameworks.md) — Render Markdown from framework components.
-- [Events API](events.md) — Listen to state changes from documents, dashboards, and slide decks.
-- [MDE UI](ui.md) — Add forms, dialogs, cards, badges, and layouts.
-- [Authoring plugins](plugins.md) — Register directives, code fences, and Custom Elements.
-- [Themes & publishing](publishing.md) — Customize appearance and export standalone HTML.
+- [Write your first document](quick-start.md)\
+  Try tabs, a checklist, and the Preview renderer picker.
+- [Build a live dashboard](dashboard.md#loading-a-dataset-from-an-api)\
+  Connect JSON or CSV to filters, charts, KPIs, and tables.
+- [Create a newsletter](engine.md#creating-an-email)\
+  Generate an editable MJML template and compiled email HTML.
+- [Embed Markdown in your app](viewer.md)\
+  Load a Markdown file with `<mde-viewer>`.
+- [Publish a standalone HTML file](publishing.md#publishing-as-html)\
+  Share a document that opens directly in a browser.
+- [Explore real projects](use-cases.md)\
+  Adapt a migration guide, staff handbook, dispatch report, or request form.
 
-## Readable examples
+## Try a component here
 
-- [Product guide](../examples/product-guide.md) — Workspace setup guide with steps, tabs, and a filterable table.
-- [MDE UI demo](../examples/mde-ui.md) — Page layouts and components from the MDE UI suite.
-- [Forms & Dialogs](../examples/forms-and-dialogs.md) — Interactive forms and modal dialogs.
-- [Media UI](../examples/media-ui.md) — Audio, captioned video, image gallery, and embedded media.
-- [Sales Dashboard](../examples/sales-dashboard.md) — Sales tracking with filters and an order table.
-- [Project Dashboard](../examples/project-dashboard.md) — Track tasks by team and sprint.
-- [Survey Dashboard](../examples/survey-dashboard.md) — Analyze scores and survey responses.
-- [Presentation demo](../examples/presentation.md) — Multi-layout slide deck with charts and speaker notes.
-- [Directive examples](../examples/directives.md) — Custom directives from add-on plugins.
+Switch between the rendered checklist and the Markdown that defines it.
+
+:::: tabs {label="Checklist example"}
+::: tab {title="Try it"}
+- [ ] Review the release notes.
+- [ ] Open the exported page in a browser.
+:::
+::: tab {title="Markdown"}
+```markdown
+- [ ] Review the release notes.
+- [ ] Open the exported page in a browser.
+```
+:::
+::::
+
+## Pick a renderer
+
+| I want to… | Choose |
+| --- | --- |
+| Publish an interactive guide or embed it in a web app | [Web Components](viewer.md) |
+| Inspect and style native HTML | [HTML](engine.md#choosing-a-dom-renderer) |
+| Generate native HTML with Tailwind utilities and bundled styles | [Tailwind CSS](engine.md#rendering-with-tailwind-css) |
+| Publish a newsletter or product announcement | [MJML](engine.md#creating-an-email) |
+
+## Open a working example
+
+Each example links to the editable version in the Playground from the reader toolbar.
+
+| Example | Try this |
+| --- | --- |
+| [Product guide](../examples/product-guide.md) | Follow the onboarding steps and filter invitations by role. |
+| [Sales dashboard](../examples/sales-dashboard.md) | Filter by month and click a chart bar to inspect matching orders. |
+| [Forms and dialogs](../examples/forms-and-dialogs.md) | Submit an empty form to see validation, then try a confirmation dialog. |
+| [Presentation](../examples/presentation.md) | Advance through the deck and open the speaker notes. |
+| [Product update email](../examples/email-product-update.md) | Read the rendered email, then inspect the MJML template in the Playground. |
+| [Workshop invitation](../examples/email-workshop-invitation.md) | Preview the compiled invitation, then customize the copy in the Playground. |
+
+## Reference and troubleshooting
+
+- Find directive syntax and options, including `size` for link buttons. [Markdown & interactive blocks](markdown.md)
+- Add charts, forms, callouts, and layouts with the UI suite. [MDE UI](ui.md)
+- Use the engine from JavaScript or a framework and react to document events. [Engine API](engine.md) · [React, Vue & Svelte](frameworks.md) · [Events API](events.md)
+- Register a directive, fence, component, or renderer. [Authoring plugins](plugins.md)
+- Fix missing components, unavailable datasets, and export issues. [Troubleshooting](troubleshooting.md)

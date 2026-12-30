@@ -129,6 +129,26 @@ function addPageLinks() {
   target.after(nav)
 }
 
+async function renderEmailExample(source, title) {
+  target.classList.add('reader-email')
+  target.closest('.reader-layout').classList.add('reader-email-layout')
+  document.title = title + ' · MDE Docs'
+  const heading = document.createElement('h1')
+  heading.textContent = title
+  status.textContent = 'Preparing email preview…'
+  target.prepend(heading)
+
+  const { compileEmail } = await import('./email.js')
+  const { html } = await compileEmail(source, 'light')
+  const frame = document.createElement('iframe')
+  frame.title = title + ' preview'
+  frame.className = 'reader-email-preview'
+  frame.setAttribute('sandbox', '')
+  frame.referrerPolicy = 'no-referrer'
+  frame.srcdoc = html
+  status.replaceWith(frame)
+}
+
 async function renderDocument() {
   try {
     if (!documentPaths.includes(path)) {
@@ -143,6 +163,11 @@ async function renderDocument() {
       path === 'public/brand/README.md'
         ? await loadBrandNotes()
         : await documents['../' + path]()
+    if (/^examples\/email-[a-z-]+\.md$/.test(path)) {
+      const title = playgroundUrl?.searchParams.get('example') ?? 'Email example'
+      await renderEmailExample(source, title)
+      return
+    }
     const themePreference = matchMedia('(prefers-color-scheme: dark)')
     const root = createDocumentEngine(path).render(source, target, {
       theme: themePreference.matches ? 'dark' : 'light',

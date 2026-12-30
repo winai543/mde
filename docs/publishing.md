@@ -27,6 +27,15 @@ In **HTML** and **Tailwind CSS** modes, the export includes formatted document m
 
 Open the file directly from disk with a current browser that supports module import maps and gzip decompression. The export includes referenced media from the Playground examples. External image URLs still load from their origin, while other relative image paths resolve relative to the HTML file's location. Checklist state persists when the browser allows `localStorage`.
 
+## Publishing as email
+
+1. Choose **MJML** in Preview. Start with a [product update](../examples/email-product-update.md) or a [workshop invitation](../examples/email-workshop-invitation.md) to see how Markdown becomes an email layout.
+2. Replace sample URLs and sender details. Read **Directive issues** for content that changes in email, and check the preview at a narrow width.
+3. Use **Code** to inspect the generated markup. Download **.mjml** if you want to edit the template later or **Export .html** to import it into your email service.
+4. Set the subject and audience in your email service, and preview a test message in the email clients your readers use.
+
+For scripted builds, the engine can generate both versions from a Markdown file in Node.js. [Creating an email with the Engine API](engine.md#creating-an-email)
+
 ## Publishing Playground and Docs on GitHub Pages
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** in your GitHub repository, then push to the default branch or run **Actions → Deploy to GitHub Pages → Run workflow** from the default branch. See [Configuring a publishing source for your GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

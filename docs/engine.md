@@ -146,6 +146,8 @@ The renderer generates a 600px single-column template. By default it loads the M
 | `theme` | Inherited CSS | Choose `light`, `dark`, or `ocean` |
 | `allowDemos` | `false` | Enables the **Run demo** button for trusted documents |
 | `allowFormRequests` | `false` | Allows MDE UI forms to call APIs and redirect after submission |
+| `allowDatasetRequests` | `false` | Enables [API datasets](dashboard.md#loading-a-dataset-from-an-api) in MDE UI dashboards |
+| `datasetFetch` | Browser `fetch` | Fetch-compatible function supplied by the host for dashboard API requests |
 | `assetBase` | Page URL | Base URL for relative paths in MDE UI media blocks |
 | `env` | New object | Read `env.diagnostics` after rendering and pass data to plugins |
 | `taskStorageKey` | Empty string | Document identifier to enable `localStorage` persistence for tasks |

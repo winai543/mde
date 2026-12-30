@@ -52,7 +52,15 @@ const Dashboard = component(
       border-radius: .65rem;
       background: var(--mde-panel, Canvas);
     }
-    .controls[hidden] { display: none; }
+    .controls[hidden], .data-api[hidden] { display: none; }
+    .data-api {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .data-api button[aria-disabled="true"] { opacity: .65; cursor: wait; }
     button {
       min-block-size: 2.25rem;
       padding: .25rem .65rem;
@@ -95,6 +103,10 @@ const Dashboard = component(
   <section tabindex="-1">
     <header><h2 id="title"></h2><p></p></header>
     <div class="data-errors" hidden></div>
+    <div class="data-api" hidden>
+      <p role="status"></p>
+      <button type="button">Refresh data</button>
+    </div>
     <div class="controls" hidden>
       <slot name="filters"></slot>
       <button type="button" class="clear-drill" hidden>Clear selection · <span class="drill-status"></span></button>

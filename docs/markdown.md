@@ -109,3 +109,14 @@ Use the same pattern for `steps` and `step`, setting `title` on each step.
 | Collapsible | `mde-details` | Uses native `<details>` and `<summary>` |
 
 `strong`, `em`, `s`, and table sub-elements remain native HTML to minimize Shadow Root overhead. Use the render API to generate the internal structure each component expects.
+
+## Link buttons
+
+Use `button` for a link that needs a clear call to action. Set `size` to `small`, `medium` (the default), or `large`. The web renderers and standalone MJML buttons apply the selected size.
+
+```markdown
+::: button {title="Open the guide" href="/docs/migration" size=large}
+:::
+```
+
+For email, use an absolute HTTPS URL or configure an asset base. A button inside an email text block that cannot contain an MJML button displays as an inline link. [Creating an email](engine.md#creating-an-email)

@@ -14,6 +14,7 @@ export class MdeViewer extends HTMLElement {
     'anchor-prefix',
     'task-storage-key',
     'allow-form-requests',
+    'allow-dataset-requests',
   ]
 
   #markdown
@@ -93,6 +94,7 @@ export class MdeViewer extends HTMLElement {
         anchorPrefix,
         taskStorageKey: this.getAttribute('task-storage-key') ?? '',
         allowFormRequests: this.hasAttribute('allow-form-requests'),
+        allowDatasetRequests: this.hasAttribute('allow-dataset-requests'),
         assetBase: url,
         env,
       })

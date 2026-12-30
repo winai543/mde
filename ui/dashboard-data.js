@@ -33,21 +33,99 @@ export function parseDataset(info, content) {
     } catch {
       throw new Error(`Dataset “${name}” has invalid JSON.`)
     }
-    if (
-      !Array.isArray(rows) ||
-      rows.some(
-        (row) =>
-          !row ||
-          typeof row !== 'object' ||
-          Array.isArray(row) ||
-          !Object.values(row).every(scalar),
-      )
-    )
-      throw new Error(
-        `Dataset “${name}” must contain an array of flat records.`,
-      )
+    validateRows(name, rows)
   }
   return { name, rows, columns: [...new Set(rows.flatMap(Object.keys))] }
+}
+
+function validateRows(name, rows) {
+  if (!Array.isArray(rows) || rows.some((row) =>
+    !row || typeof row !== 'object' || Array.isArray(row) ||
+    !Object.values(row).every(scalar),
+  )) throw new Error(`Dataset “${name}” must contain an array of flat records.`)
+}
+
+export const apiDatasetFence = /^dataset\s+([a-z][a-z0-9_-]*)\s+api$/i
+
+export function parseApiDataset(info, content) {
+  const [, name] = apiDatasetFence.exec(info.trim()) ?? []
+  if (!name) throw new Error('Use a dataset fence with a name and api format.')
+  let config
+  try {
+    config = JSON.parse(content)
+  } catch {
+    throw new Error(`Dataset “${name}” has invalid API configuration JSON.`)
+  }
+  if (!config || typeof config !== 'object' || Array.isArray(config))
+    throw new Error(`Dataset “${name}” needs a JSON configuration object.`)
+  const { url, format = 'json', path, fallback } = config
+  if (typeof url !== 'string' || !url.trim() || !['json', 'csv'].includes(format))
+    throw new Error(`Dataset “${name}” needs a URL and a json or csv format.`)
+  if (path !== undefined && (format !== 'json' || typeof path !== 'string' ||
+    !path.split('.').every((key) => key && !['__proto__', 'constructor', 'prototype'].includes(key))))
+    throw new Error(`Dataset “${name}” needs a valid JSON records path.`)
+  return {
+    name, url, format, path,
+    fallback: fallback === undefined ? undefined : apiRows(name, fallback),
+  }
+}
+
+function apiRows(name, rows) {
+  if (!Array.isArray(rows) || rows.length > 10_000)
+    throw new Error(`Dataset “${name}” needs an array of at most 10,000 records.`)
+  validateRows(name, rows)
+  return { name, rows, columns: [...new Set(rows.flatMap(Object.keys))] }
+}
+
+export async function fetchApiDataset(source, base, signal, request = globalThis.fetch) {
+  const url = URL.parse(source.url, base)
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password)
+    throw new Error('Use an HTTP or HTTPS dataset URL without embedded credentials.')
+  const response = await request(url, {
+    signal,
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    headers: { Accept: source.format === 'csv' ? 'text/csv' : 'application/json' },
+  })
+  if (!response.ok) throw new Error(`Request failed (HTTP ${response.status}).`)
+  const reader = response.body?.getReader()
+  if (!reader) throw new Error('The API returned an empty response.')
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let content = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > 5 * 1024 * 1024) {
+        await reader.cancel()
+        throw new Error('Dataset responses are limited to 5 MiB.')
+      }
+      content += decoder.decode(value, { stream: true })
+    }
+    content += decoder.decode()
+  } finally {
+    reader.releaseLock()
+  }
+  if (source.format === 'csv') {
+    const dataset = parseDataset(`dataset ${source.name} csv`, content)
+    if (dataset.rows.length > 10_000) throw new Error('Datasets are limited to 10,000 records.')
+    return dataset
+  }
+  let rows
+  try {
+    rows = JSON.parse(content)
+  } catch {
+    throw new Error('The API did not return valid JSON.')
+  }
+  for (const key of source.path?.split('.') ?? [])
+    rows = rows && typeof rows === 'object' && Object.hasOwn(rows, key)
+      ? rows[key]
+      : undefined
+  return apiRows(source.name, rows)
 }
 
 function readCsv(source) {

@@ -47,6 +47,8 @@ export interface RenderOptions {
   theme?: 'light' | 'dark' | 'ocean'
   allowDemos?: boolean
   allowFormRequests?: boolean
+  allowDatasetRequests?: boolean
+  datasetFetch?: typeof fetch
   assetBase?: string | URL
   taskStorageKey?: string
   dropCap?: boolean
@@ -126,6 +128,9 @@ export interface PluginContext {
       renderer: string
       env: RenderEnvironment
       allowFormRequests: boolean
+      allowDatasetRequests: boolean
+      datasetFetch?: typeof fetch
+      signal: AbortSignal
       assetBase?: string | URL
     }) => void,
   ): void

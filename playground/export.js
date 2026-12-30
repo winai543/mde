@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify'
 import { getDiagramSnapshot } from '../engine/components/mermaid.js'
 import { exportFeatures } from './export-features.js'
+import { apiDatasetFence } from '../ui/dashboard-data.js'
 
 const bundledMedia = {
   'lake.svg': 'image/svg+xml',
@@ -25,8 +26,19 @@ export async function createHtmlExport(
     root,
   },
 ) {
-  const snapshot = root?.matches('article.mde-document') && ['html', 'tailwind'].includes(renderer)
-    ? DOMPurify.sanitize(root.outerHTML, {
+  const native = root?.matches('article.mde-document') && ['html', 'tailwind'].includes(renderer)
+    ? root.cloneNode(true)
+    : null
+  for (const dataset of native?.querySelectorAll('.mde-ui-dataset[data-info]') ?? []) {
+    if (!apiDatasetFence.test(dataset.dataset.info.trim())) continue
+    const dashboard = dataset.closest('.mde-ui-dashboard')
+    if (!dashboard) continue
+    const placeholder = native.ownerDocument.createElement('p')
+    placeholder.textContent = 'Enable JavaScript to load this API dashboard.'
+    dashboard.replaceWith(placeholder)
+  }
+  const snapshot = native
+    ? DOMPurify.sanitize(native.outerHTML, {
         RETURN_DOM_FRAGMENT: true,
         FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'template'],
       }).firstElementChild
@@ -174,6 +186,7 @@ export async function createHtmlExport(
             taskStorageKey,
             allowDemos,
             allowFormRequests: true,
+            allowDatasetRequests: true,
             assetBase: appBase.href,
           },
         )})

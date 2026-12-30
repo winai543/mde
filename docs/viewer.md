@@ -54,6 +54,7 @@ viewer.markdown = '# Updated document'
 | `task-storage-key` | Enables checklist persistence under the given document key |
 | `ui` | Enables the [MDE UI](ui.md) plugin suite when present |
 | `allow-form-requests` | Used with `ui` to allow documents to call APIs and redirect after form submission |
+| `allow-dataset-requests` | Used with `ui` to enable [API datasets in dashboards](dashboard.md#loading-a-dataset-from-an-api) |
 
 The Tailwind renderer ships its compiled CSS. A Vite app can use `<mde-viewer renderer="tailwind">` with its existing CSS pipeline.
 
