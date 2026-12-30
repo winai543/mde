@@ -1,10 +1,18 @@
 # Quick start
 
-Try Markdown in the Playground, then integrate MDE into your site with the [Web Component guide](viewer.md) or [Engine API](engine.md).
+## Install from npm
+
+With Node.js 22.14 or later, install [`@winai/mde` from npmjs](https://www.npmjs.com/package/@winai/mde) in your app.
+
+```sh
+npm install @winai/mde
+```
+
+Follow the [Web Component guide](viewer.md) to embed Markdown or the [Engine API guide](engine.md) to render it from JavaScript.
 
 ## Run the Playground locally
 
-Requires Node.js 22.14+ and npm in the project directory:
+With Node.js 22.14 or later, run these commands in your source checkout.
 
 ```sh
 npm ci
@@ -30,14 +38,14 @@ Run the tests and review the changes.
 ::: tab {title="npm"}
 
 ```sh
-npm install
+npm install @winai/mde
 ```
 
 :::
 ::: tab {title="pnpm"}
 
 ```sh
-pnpm install
+pnpm add @winai/mde
 ```
 
 :::

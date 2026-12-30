@@ -22,11 +22,11 @@ engine.render('# Prepare docs\n\n- [ ] Review guide', post)
 
 All events below are `CustomEvent` instances with `bubbles: true` and `composed: true`, so you can listen on a wrapper element even when controls live inside Shadow DOM. Use `event.currentTarget` to reference the registered element and `event.composedPath()` when you need the inner source across shadow boundaries.
 
-If your app unmounts views or changes routes, attach listeners with an `AbortController` and call `controller.abort()` on cleanup. TypeScript infers `event.detail` when you import `mde`, `mde/viewer`, or `mde/ui`.
+If your app unmounts views or changes routes, attach listeners with an `AbortController` and call `controller.abort()` on cleanup. TypeScript infers `event.detail` when you import `@winai/mde`, `@winai/mde/viewer`, or `@winai/mde/ui`.
 
 ## Document loading and rendering
 
-The two events in this section are dispatched by `<mde-viewer>`. Place `<mde-viewer id="viewer" ui></mde-viewer>` on the page and import `mde/viewer`. If you call `engine.render()` directly, it returns the root and writes diagnostics to `env` synchronously.
+The two events in this section are dispatched by `<mde-viewer>`. Place `<mde-viewer id="viewer" ui></mde-viewer>` on the page and import `@winai/mde/viewer`. If you call `engine.render()` directly, it returns the root and writes diagnostics to `env` synchronously.
 
 ### mde-render
 

@@ -8,6 +8,16 @@ Convert Markdown into interactive documents in the browser. MDE parses Markdown 
 
 Browse the [online MDE Documentation](https://winai543.github.io/mde/docs/) (or [local Markdown docs](docs/index.md)) for the getting-started guide, Markdown syntax, and API reference.
 
+## Install from npm
+
+With Node.js 22.14 or later, install [`@winai/mde` from npmjs](https://www.npmjs.com/package/@winai/mde) in your app.
+
+```sh
+npm install @winai/mde
+```
+
+The package includes the engine, the `<mde-viewer>` Web Component, the MDE UI plugins, and the HTML, Tailwind CSS, and MJML renderers. Start with the [engine example](#using-the-engine-in-another-project) or [Web Component example](#using-as-a-web-component).
+
 ## Why MDE
 
 MDE lets you maintain one Markdown source and choose how to publish it. A product update can use interactive tabs on the web, ship as a styled HTML file, and supply the content for an email. You can switch renderers in the Playground to see how each format handles the same headings, links, and content blocks. [See how MDE’s renderers work](docs/engine.md#why-mde-offers-multiple-renderers).
@@ -101,7 +111,7 @@ MDE carries the same source into the web preview and email output, while adaptin
 
 ## Quick start
 
-Try MDE directly in the online [Playground](https://winai543.github.io/mde/), or run it locally with Node.js 22.14+ and npm in the project directory:
+Try MDE directly in the online [Playground](https://winai543.github.io/mde/). To run the Playground from a source checkout, use Node.js 22.14+ and run these commands in the repository directory.
 
 ```sh
 npm ci
@@ -120,12 +130,12 @@ Run the tests and review the changes.
 :::: tabs {label="Installation commands"}
 ::: tab {title="npm"}
 ```sh
-npm install
+npm install @winai/mde
 ```
 :::
 ::: tab {title="pnpm"}
 ```sh
-pnpm install
+pnpm add @winai/mde
 ```
 :::
 ::::
@@ -148,13 +158,7 @@ Run `npm run build` to build the site into `dist/`, and `npm test` to run the Pl
 
 ## Using the engine in another project
 
-Install MDE 1.0.0 from npm:
-
-```sh
-npm install @winai/mde
-```
-
-Add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to `index.html`, then put the following in `src/main.js`:
+After [installing the package](#install-from-npm), add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to your Vite app's `index.html`, then put the following in `src/main.js`.
 
 ```js
 import { createEngine } from '@winai/mde'
@@ -250,9 +254,9 @@ const engine = createEngine().use(mdeUI)
 engine.render(':badge[Ready] Press :kbd[Enter] to ==get started==', document.querySelector('#post'))
 ```
 
-Core MDE continues to work identically without the plugin suite installed. Select **MDE UI** in the Playground to try the [example](examples/mde-ui.md) and export HTML with the plugins bundled.
+Select **MDE UI** in the Playground to try the [example](examples/mde-ui.md) and export HTML with the plugins bundled.
 
-The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](ui/README.md).
+The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `@winai/mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](ui/README.md).
 
 For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.0.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 

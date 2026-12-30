@@ -1,8 +1,8 @@
 # Using MDE with React, Vue, and Svelte
 
-MDE renders Markdown into a DOM element that your framework gives it. Keep that element dedicated to MDE: the framework should own the wrapper, and MDE should own the wrapper's rendered contents. The engine imports its component styles when you import `mde`.
+MDE renders Markdown into a DOM element that your framework gives it. Keep that element dedicated to MDE: the framework should own the wrapper, and MDE should own the wrapper's rendered contents. The engine imports its component styles when you import `@winai/mde`.
 
-Install MDE 1.0.0 in your app with `npm install @winai/mde`.
+Run `npm install @winai/mde` in your app. [Package on npmjs](https://www.npmjs.com/package/@winai/mde)
 
 The examples below render Markdown from a component prop or reactive value. Each uses the core engine. To enable the MDE UI directives, create the engine with `createEngine().use(mdeUI)` and import `mdeUI` from `@winai/mde/ui`.
 

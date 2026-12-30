@@ -41,6 +41,6 @@ npm pack --dry-run
 npm pack ./ui --dry-run
 ```
 
-The root package contains the engine and `mde/ui` entry point. The separate UI package declares MDE as a peer dependency. Both packages can be packed and installed locally for testing.
+The root package contains the engine and `@winai/mde/ui` entry point. The separate UI package declares MDE as a peer dependency. Both packages can be packed and installed locally for testing.
 
 Follow the [code of conduct](CODE_OF_CONDUCT.md) and use the [security reporting process](SECURITY.md) for vulnerabilities.

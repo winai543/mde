@@ -1,16 +1,20 @@
 # MDE UI
 
-The official UI plugin suite for MDE 1.x, built for browser use alongside an existing MDE installation.
+The official UI plugin suite is included in [`@winai/mde` on npmjs](https://www.npmjs.com/package/@winai/mde).
+
+```sh
+npm install @winai/mde
+```
 
 ```js
 import { createEngine } from '@winai/mde'
-import { mdeUI } from 'mde-ui'
+import { mdeUI } from '@winai/mde/ui'
 
 const engine = createEngine().use(mdeUI)
 engine.render(':badge[Ready] Press :kbd[Enter] to ==get started==', document.querySelector('#post'), { theme: 'ocean' })
 ```
 
-If you are using the bundled MDE release, import from `mde/ui` instead of `mde-ui`. Pick one import path per engine—no extra CSS imports are required.
+If you installed the separate `mde-ui` archive built with `npm pack ./ui`, import `mdeUI` from `mde-ui`. Use one import path per engine. Styles are included.
 
 ## Plugin list
 

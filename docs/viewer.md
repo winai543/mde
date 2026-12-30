@@ -4,7 +4,7 @@ Use `<mde-viewer>` to render Markdown from inline HTML or external files, lettin
 
 ## Registering and rendering documents
 
-In a Vite app with `@winai/mde` installed, add `import '@winai/mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
+In your Vite app, run `npm install @winai/mde`. Add `import '@winai/mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
 
 ```html
 <mde-viewer theme="ocean">

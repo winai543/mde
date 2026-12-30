@@ -52,7 +52,7 @@ Open the staff portal and assign a cashier to the counter terminal.
 - [ ] Confirm who closes the shift.
 ```
 
-Import `mde/viewer` in the portal and serve the file at `/guides/first-shift.md`.
+Import `@winai/mde/viewer` in the portal and serve the file at `/guides/first-shift.md`.
 
 ```html
 <mde-viewer src="/guides/first-shift.md" task-storage-key="first-shift-v1"></mde-viewer>

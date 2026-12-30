@@ -4,7 +4,7 @@ Use `createEngine()` when you need full control over rendering, events, or plugi
 
 ## Installing and rendering
 
-Install MDE 1.0.0 in a Vite app with `npm install @winai/mde`.
+Run `npm install @winai/mde` in your Vite app to install the engine. [Package on npmjs](https://www.npmjs.com/package/@winai/mde)
 
 Add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to `index.html`, then put the following in `src/main.js`:
 

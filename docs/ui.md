@@ -8,7 +8,7 @@ The **MDE UI** checkbox in the **Preview** header is enabled by default, so `car
 
 ## Enabling the plugin suite
 
-Enable the official UI plugin suite with `.use(mdeUI)` on an existing engine, or create a new engine as shown below:
+Run `npm install @winai/mde` in your app to get the bundled plugin suite. Enable it with `.use(mdeUI)`.
 
 ```js
 import { createEngine } from '@winai/mde'
@@ -21,7 +21,7 @@ engine.render(
 )
 ```
 
-The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
+The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `@winai/mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
 
 For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.0.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 
@@ -35,7 +35,7 @@ Use `presentation` and `slide` to author slide decks in Markdown with layouts, t
 
 ## Charts
 
-Use a `chart` code fence to render 13 chart types. See the [copy-paste snippets](../ui/README.md#chart), [basic chart examples](../examples/mde-ui.md#charts), and [dashboard charts](../examples/dashboard.md). Enable only charts with `.use(chartPlugin)` from `mde/ui`.
+Use a `chart` code fence to render 13 chart types. See the [copy-paste snippets](../ui/README.md#chart), [basic chart examples](../examples/mde-ui.md#charts), and [dashboard charts](../examples/dashboard.md). Enable only charts with `.use(chartPlugin)` from `@winai/mde/ui`.
 
 ## Ready-to-use examples
 

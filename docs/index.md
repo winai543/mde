@@ -4,6 +4,8 @@ Write in Markdown and publish an interactive guide, a dashboard, a standalone HT
 
 ## Choose your path
 
+- [Install MDE from npm](quick-start.md#install-from-npm)\
+  Add the engine, Web Component, and UI plugins to your app.
 - [Write your first document](quick-start.md)\
   Try tabs, a checklist, and the Preview renderer picker.
 - [Build a live dashboard](dashboard.md#loading-a-dataset-from-an-api)\

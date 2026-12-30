@@ -7,12 +7,12 @@ Edit this text, switch tabs, or check off a task in the preview.
 :::: tabs {label="Installation commands"}
 ::: tab {title="npm"}
 ```sh
-npm install
+npm install @winai/mde
 ```
 :::
 ::: tab {title="pnpm"}
 ```sh
-pnpm install
+pnpm add @winai/mde
 ```
 :::
 ::::
