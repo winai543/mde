@@ -4,12 +4,12 @@ Use `createEngine()` when you need full control over rendering, events, or plugi
 
 ## Installing and rendering
 
-In a Vite app, install from this directory with `npm install /path/to/MDE`, or run `npm pack` and install the generated `.tgz` file. This example uses the local package name (not yet published to npm).
+Install MDE 1.0.0 in a Vite app with `npm install @winai/mde`.
 
 Add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to `index.html`, then put the following in `src/main.js`:
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine()
 
@@ -54,9 +54,9 @@ For example, write a product update once and preview it as a web page with tabs.
 Install the HTML renderer once per engine and select it for each target that needs native markup.
 
 ```js
-import { createEngine } from 'mde'
-import { htmlRenderer } from 'mde/renderers/html'
-import { mdeUI } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { htmlRenderer } from '@winai/mde/renderers/html'
+import { mdeUI } from '@winai/mde/ui'
 
 const engine = createEngine().use(htmlRenderer).use(mdeUI)
 const env = {}
@@ -79,8 +79,8 @@ Choose **Tailwind CSS** in the Playground to preview native HTML with Tailwind u
 In a browser project with a bundler that handles CSS imports, install the renderer plugin and select it when rendering. MDE includes the compiled stylesheet.
 
 ```js
-import { createEngine } from 'mde'
-import { tailwindRenderer } from 'mde/renderers/tailwind'
+import { createEngine } from '@winai/mde'
+import { tailwindRenderer } from '@winai/mde/renderers/tailwind'
 
 createEngine()
   .use(tailwindRenderer)
@@ -114,8 +114,8 @@ Run this ES module in Node.js without a browser or MDE UI.
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises'
-import { createEngine } from 'mde'
-import { mjmlRenderer } from 'mde/renderers/mjml'
+import { createEngine } from '@winai/mde'
+import { mjmlRenderer } from '@winai/mde/renderers/mjml'
 
 const engine = createEngine().use(mjmlRenderer)
 const source = await readFile('newsletter.md', 'utf8')

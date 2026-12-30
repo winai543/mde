@@ -7,8 +7,8 @@ Use `addEventListener()` to react to document interactions such as toggling chec
 Place `<article id="post"></article>` on the page and attach listeners to `post`, the element wrapping the document. Listeners stay attached across re-renders.
 
 ```js
-import { createEngine } from 'mde'
-import { mdeUI } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { mdeUI } from '@winai/mde/ui'
 
 const post = document.querySelector('#post')
 const engine = createEngine().use(mdeUI)
@@ -33,7 +33,7 @@ The two events in this section are dispatched by `<mde-viewer>`. Place `<mde-vie
 Fired after the viewer mounts a rendered document into the DOM. Use `detail.root` to inspect the document and `detail.env.diagnostics` to read directive validation results. Syntax highlighting, math, and Mermaid diagrams may finish loading after this event.
 
 ```js
-import 'mde/viewer'
+import '@winai/mde/viewer'
 
 const viewer = document.querySelector('#viewer')
 viewer.addEventListener('mde-render', ({ detail: { root, env } }) => {
@@ -48,7 +48,7 @@ viewer.markdown = '# Team handbook'
 Fired when the viewer fails to fetch or render a document. Use `detail.error` to display an error state or log diagnostic info.
 
 ```js
-import 'mde/viewer'
+import '@winai/mde/viewer'
 
 const viewer = document.querySelector('#viewer')
 viewer.addEventListener('mde-error', ({ detail: { error } }) => {

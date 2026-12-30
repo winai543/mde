@@ -11,7 +11,7 @@ source on the left to see your changes in *real time*.
 Syntax highlighting, line numbers, and one-click copy.
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine()
 

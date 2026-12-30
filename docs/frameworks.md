@@ -2,17 +2,17 @@
 
 MDE renders Markdown into a DOM element that your framework gives it. Keep that element dedicated to MDE: the framework should own the wrapper, and MDE should own the wrapper's rendered contents. The engine imports its component styles when you import `mde`.
 
-Install MDE in your app with `npm install mde` when using the published package. While working from this repository, use `npm install /path/to/MDE` instead.
+Install MDE 1.0.0 in your app with `npm install @winai/mde`.
 
-The examples below render Markdown from a component prop or reactive value. Each uses the core engine. To enable the MDE UI directives, create the engine with `createEngine().use(mdeUI)` and import `mdeUI` from `mde/ui`.
+The examples below render Markdown from a component prop or reactive value. Each uses the core engine. To enable the MDE UI directives, create the engine with `createEngine().use(mdeUI)` and import `mdeUI` from `@winai/mde/ui`.
 
-For native HTML in any of the examples, import `{ htmlRenderer }` from `mde/renderers/html`, install it with `createEngine().use(htmlRenderer)` and pass `{ renderer: 'html' }` as the third argument to `engine.render()`. Include the renderer name in your effect or watcher dependencies when it can change. See [Choosing a DOM renderer](engine.md#choosing-a-dom-renderer) for supported components.
+For native HTML in any of the examples, import `{ htmlRenderer }` from `@winai/mde/renderers/html`, install it with `createEngine().use(htmlRenderer)` and pass `{ renderer: 'html' }` as the third argument to `engine.render()`. Include the renderer name in your effect or watcher dependencies when it can change. See [Choosing a DOM renderer](engine.md#choosing-a-dom-renderer) for supported components.
 
 ## React
 
 ```jsx
 import { useEffect, useRef } from 'react'
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine()
 
@@ -37,7 +37,7 @@ When `source` changes, React's effect renders the new document into the same tar
 ```vue
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const props = defineProps({ source: { type: String, required: true } })
 const target = ref(null)
@@ -66,7 +66,7 @@ This example uses Svelte 5 runes:
 
 ```svelte
 <script>
-  import { createEngine } from 'mde'
+  import { createEngine } from '@winai/mde'
 
   let { source } = $props()
   let target
@@ -88,7 +88,7 @@ This example uses Svelte 5 runes:
 ```svelte
 <script>
   import { onMount } from 'svelte'
-  import { createEngine } from 'mde'
+  import { createEngine } from '@winai/mde'
 
   export let source
   let target

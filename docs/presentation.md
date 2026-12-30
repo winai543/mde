@@ -72,8 +72,8 @@ Use **Print / PDF** and choose **Save as PDF** to save slides matching the deck'
 Use `<mde-viewer ui>` to embed a deck on a web page, or enable only the plugins you need:
 
 ```js
-import { createEngine } from 'mde'
-import { presentationPlugin, chartPlugin } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { presentationPlugin, chartPlugin } from '@winai/mde/ui'
 
 const engine = createEngine().use(presentationPlugin).use(chartPlugin)
 

@@ -11,8 +11,8 @@ The **MDE UI** checkbox in the **Preview** header is enabled by default, so `car
 Enable the official UI plugin suite with `.use(mdeUI)` on an existing engine, or create a new engine as shown below:
 
 ```js
-import { createEngine } from 'mde'
-import { mdeUI } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { mdeUI } from '@winai/mde/ui'
 
 const engine = createEngine().use(mdeUI)
 engine.render(

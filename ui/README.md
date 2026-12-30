@@ -3,7 +3,7 @@
 The official UI plugin suite for MDE 1.x, built for browser use alongside an existing MDE installation.
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import { mdeUI } from 'mde-ui'
 
 const engine = createEngine().use(mdeUI)
@@ -470,8 +470,8 @@ Share the document link with your team.
 Enable `paragraph: true` to add a side accent bar to every paragraph. Use this JavaScript example in an app with MDE installed (import from `mde-ui` if using the standalone UI package):
 
 ```js
-import { createEngine } from 'mde'
-import { mdeUI } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { mdeUI } from '@winai/mde/ui'
 
 const engine = createEngine().use(mdeUI, { paragraph: true })
 const target = document.body.appendChild(document.createElement('article'))
@@ -496,7 +496,7 @@ Press :kbd[Ctrl] + :kbd[S]
 Every plugin is enabled by default except `paragraph`. Pass boolean options to disable specific plugins or enable paragraph side-bars, or register individual plugins directly:
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import { mdeUI, badgePlugin, flowPlugin } from 'mde-ui'
 
 const configured = createEngine().use(mdeUI, { outline: false, paragraph: true })
@@ -580,7 +580,7 @@ See the [full example](../examples/forms-and-dialogs.md) and [handling form even
 All three directives accept `message`, `title`, and `ok-label`. `confirm` and `prompt` also accept `cancel-label`, and `prompt` additionally accepts `input-label`, `default-value`, `placeholder`, `required`, `required-error`, and `lang`. Listen to `mde-dialog-close` to read results from in-document triggers.
 
 ```js
-import { mdeAlert, mdeConfirm, mdePrompt } from 'mde/ui'
+import { mdeAlert, mdeConfirm, mdePrompt } from '@winai/mde/ui'
 
 const name = await mdePrompt('Enter a display name', {
   title: 'Name your project',

@@ -1,4 +1,4 @@
-import type { MdePlugin } from 'mde'
+import type { MdePlugin } from '@winai/mde'
 export type {
   MdeUIEventMap,
   MdeDashboardChange,

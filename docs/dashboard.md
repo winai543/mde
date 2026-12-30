@@ -184,8 +184,8 @@ See [chart data formats and copy-paste snippets](../ui/README.md#chart) for ever
 The Playground enables MDE UI by default. Use **Export .html** to share dashboards with interactive charts and tables. Inline datasets work offline. API datasets need a reachable endpoint for fresh data. Use `<mde-viewer ui>` to embed a dashboard in a web page, or register only the plugins you need in JavaScript:
 
 ```js
-import { createEngine } from 'mde'
-import { chartPlugin, dashboardPlugin } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { chartPlugin, dashboardPlugin } from '@winai/mde/ui'
 
 const engine = createEngine().use(dashboardPlugin).use(chartPlugin)
 engine.render(markdown, document.querySelector('#dashboard'))

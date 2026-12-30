@@ -5,7 +5,7 @@
 Each engine created with `createEngine()` maintains its own parser, plugins, and component overrides. Register plugins with `engine.use()` before rendering.
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine().use(
   {
@@ -39,9 +39,9 @@ In this example, your app defines `acme-heading` via `customElements.define()` a
 Each engine has a renderer registry. `registerRenderer` supplies a synchronous handler for every component. `registerComponentRenderer` supplies a more specific handler for one renderer and component type. You can install the two plugins in either order. Feature plugins can supply `{ fallback: true }` as the fourth argument to `registerComponentRenderer`. An explicit application handler takes precedence over a feature fallback, then the renderer handles any remaining types. Duplicate renderer names, duplicate handler pairs at the same priority and unknown renderer selections throw errors.
 
 ```js
-import { createEngine } from 'mde'
-import { htmlRenderer } from 'mde/renderers/html'
-import { badgePlugin } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { htmlRenderer } from '@winai/mde/renderers/html'
+import { badgePlugin } from '@winai/mde/ui'
 
 const custom = {
   name: 'site-renderers',
@@ -108,7 +108,7 @@ MDE plugins use `name` and `setup` as their entry point, while Markdown rules us
 
 ```js
 // Install markdown-it-container in your app before using this example
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import container from 'markdown-it-container'
 
 const notice = {
@@ -139,7 +139,7 @@ Markdown -> Plugin -> Preview
 ````
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import { FlowElement } from './flow-element.js'
 
 const flowPlugin = {
@@ -227,7 +227,7 @@ toc: true
 ```
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine().use({
   name: 'acme-document-metadata',

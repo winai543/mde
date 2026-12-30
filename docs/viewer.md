@@ -4,7 +4,7 @@ Use `<mde-viewer>` to render Markdown from inline HTML or external files, lettin
 
 ## Registering and rendering documents
 
-In a Vite app with `mde` installed, add `import 'mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
+In a Vite app with `@winai/mde` installed, add `import '@winai/mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
 
 ```html
 <mde-viewer theme="ocean">
@@ -30,7 +30,7 @@ MDE UI media blocks such as `video`, `audio`, and `track` also resolve relative 
 Set Markdown from JavaScript via the `markdown` property. It takes precedence over `src` and inline Markdown. Set it to `null` to fall back to HTML attributes or the inline script.
 
 ```js
-import 'mde/viewer'
+import '@winai/mde/viewer'
 
 const viewer = document.querySelector('mde-viewer')
 viewer.addEventListener('mde-render', ({ detail }) => {

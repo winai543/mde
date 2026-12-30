@@ -1,5 +1,5 @@
 {
-  "name": "mde",
+  "name": "@winai/mde",
   "version": "1.0.0",
   "main": "engine/index.js",
   "scripts": {
@@ -17,6 +17,20 @@
   ],
   "license": "MIT",
   "description": "Interactive Markdown Web Components for the browser",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/winai543/mde.git"
+  },
+  "homepage": "https://winai543.github.io/mde/",
+  "bugs": {
+    "url": "https://github.com/winai543/mde/issues"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "dependencies": {
     "@types/markdown-it": "^14.2.0",

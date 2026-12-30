@@ -45,8 +45,8 @@ Save the source as `fieldnote.md`, then compile it to an editable `.mjml` templa
 
 ```js
 import { readFile, writeFile } from 'node:fs/promises'
-import { createEngine } from 'mde'
-import { mjmlRenderer } from 'mde/renderers/mjml'
+import { createEngine } from '@winai/mde'
+import { mjmlRenderer } from '@winai/mde/renderers/mjml'
 
 const engine = createEngine().use(mjmlRenderer)
 const markdown = await readFile('fieldnote.md', 'utf8')
@@ -148,12 +148,16 @@ Run `npm run build` to build the site into `dist/`, and `npm test` to run the Pl
 
 ## Using the engine in another project
 
-In a Vite app, install from this directory with `npm install /path/to/MDE`, or run `npm pack` and install the generated `.tgz` file. This example uses the local package name (not yet published to npm).
+Install MDE 1.0.0 from npm:
+
+```sh
+npm install @winai/mde
+```
 
 Add `<article id="post"></article><script type="module" src="/src/main.js"></script>` to `index.html`, then put the following in `src/main.js`:
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine()
 
@@ -196,7 +200,7 @@ Events always bubble up to parent elements. `line` is 1-based and `index` is 0-b
 
 ## Using as a Web Component
 
-In a Vite app with `mde` installed, add `import 'mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
+In a Vite app with `@winai/mde` installed, add `import '@winai/mde/viewer'` to your main JavaScript file to register `<mde-viewer>` with the browser.
 
 ```html
 <mde-viewer theme="ocean">
@@ -218,7 +222,7 @@ Place files where your server serves them as Markdown (for example, `public/docs
 You can set Markdown from JavaScript using the `markdown` property, which takes precedence over `src` and inline Markdown. Set it to `null` to fall back to the HTML attributes or inline script.
 
 ```js
-import 'mde/viewer'
+import '@winai/mde/viewer'
 
 const viewer = document.querySelector('mde-viewer')
 viewer.addEventListener('mde-render', ({ detail }) => {
@@ -239,8 +243,8 @@ Use `theme="light"`, `theme="dark"`, or `theme="ocean"` to pick a theme, `anchor
 Enable the official UI plugin suite with `.use(mdeUI)` on an existing engine, or create a new engine as shown below:
 
 ```js
-import { createEngine } from 'mde'
-import { mdeUI } from 'mde/ui'
+import { createEngine } from '@winai/mde'
+import { mdeUI } from '@winai/mde/ui'
 
 const engine = createEngine().use(mdeUI)
 engine.render(':badge[Ready] Press :kbd[Enter] to ==get started==', document.querySelector('#post'))
@@ -282,7 +286,7 @@ When option syntax is malformed, MDE preserves the text in the document. When a 
 Each engine created with `createEngine()` maintains its own parser, plugins, and component overrides. Register plugins with `engine.use()` before rendering.
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine().use({
   name: 'acme-heading',
@@ -314,7 +318,7 @@ MDE plugins use `name` and `setup` as their entry point, while Markdown rules us
 
 ```js
 // Install markdown-it-container in your app before using this example
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import container from 'markdown-it-container'
 
 const notice = {
@@ -345,7 +349,7 @@ Markdown -> Plugin -> Preview
 ~~~~
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 import { FlowElement } from './flow-element.js'
 
 const flowPlugin = {
@@ -428,7 +432,7 @@ toc: true
 ~~~~
 
 ```js
-import { createEngine } from 'mde'
+import { createEngine } from '@winai/mde'
 
 const engine = createEngine().use({
   name: 'acme-document-metadata',

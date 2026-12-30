@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
-import { createEngine } from 'mde'
-import { mjmlRenderer } from 'mde/renderers/mjml'
+import { createEngine } from '@winai/mde'
+import { mjmlRenderer } from '@winai/mde/renderers/mjml'
 
 const mail = createEngine().use(mjmlRenderer)
 const emailSource = [
