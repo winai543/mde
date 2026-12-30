@@ -1,0 +1,164 @@
+article.mde-document {
+  & .mde-heading {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  & .mde-heading > :is(a, button) {
+    opacity: 0;
+  }
+  & .mde-heading:is(:hover, :focus-within) > :is(a, button) {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    & .mde-heading > :is(a, button) {
+      opacity: 1;
+    }
+  }
+  & .mde-footnote {
+    position: relative;
+  }
+  & .mde-footnote:is(:hover, :focus-within)::after {
+    content: attr(data-note);
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    width: min(190px, 40vw);
+    padding: 10px;
+    border-radius: 7px;
+    background: #222435;
+    color: white;
+    z-index: 1;
+  }
+  & :is(.mde-heading, .mde-inline-code) > button {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    font: inherit;
+    background: none;
+    border: 0;
+    border-radius: 5px;
+    padding: 5px;
+    cursor: pointer;
+  }
+  & :is(.mde-heading, .mde-inline-code) > button:hover {
+    background: #9699b633;
+    color: var(--accent);
+  }
+  & :is(.mde-heading, .mde-inline-code, .mde-callout) svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  & .mde-inline-code > button {
+    padding: 0;
+  }
+  & .mde-ui-data-table {
+    overflow-x: auto;
+  }
+  & .mde-ui-data-table table {
+    width: 100%;
+  }
+  & [hidden] {
+    display: none !important;
+  }
+  & img {
+    max-width: 100%;
+    height: auto;
+  }
+  & .mde-notice {
+    margin-block: 1em;
+    padding: 0.75em 1em;
+    border-inline-start: 3px solid var(--accent);
+    border-radius: 0.5em;
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+  }
+  & .mde-notice[data-variant='warning'] {
+    border-inline-start-color: #bb7618;
+    background: color-mix(in srgb, #bb7618 12%, transparent);
+  }
+  & :is(.mde-card, .mde-disclosure) {
+    margin-block: 1em;
+    padding: 1em 1.2em;
+    border: 1px solid var(--border);
+    background: var(--mde-panel, Canvas);
+    border-radius: 0.8em;
+  }
+  & .mde-tabs {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  & .mde-tabs > .mde-tab {
+    padding: 14px;
+  }
+  & ol.mde-steps {
+    display: grid;
+    gap: 14px;
+    margin-block: 1.15em;
+    padding: 0;
+    list-style: none;
+  }
+  & .mde-step {
+    margin: 0;
+  }
+  & .mde-demo .source > .mde-code-block {
+    margin: 0;
+    border-radius: 0;
+  }
+  & .mde-demo .source > .mde-code-block pre {
+    max-block-size: min(29rem, 65vh);
+  }
+  & .mde-heading > h1,
+  & .mde-heading > h2 {
+    scroll-margin-top: 20px;
+  }
+  & .mde-heading > :is(a, button) {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  & .mde-badge {
+    display: inline-block;
+    border-radius: 0.4em;
+    padding-inline: 0.45em;
+    font-size: 0.85em;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  & .mde-badge[data-variant='muted'] {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+  & .mde-kbd {
+    padding: 0.12em 0.45em;
+    border: 1px solid var(--border);
+    border-bottom-width: 3px;
+    border-radius: 0.35em;
+    background: var(--mde-panel, Canvas);
+    font:
+      600 0.85em ui-monospace,
+      monospace;
+  }
+  & .mde-highlight {
+    background: #ffec99;
+    color: #372914;
+    border-radius: 0.25em;
+    padding-inline: 0.2em;
+  }
+  & :is(button, summary) {
+    cursor: pointer;
+  }
+  & pre:not(.mde-code-block pre) {
+    padding: 1em;
+    overflow: auto;
+  }
+  & .mde-math[display] {
+    overflow: auto;
+  }
+  & .mde-mermaid {
+    overflow: auto;
+  }
+  & .mde-mermaid svg {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto;
+  }
+}

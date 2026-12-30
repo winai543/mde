@@ -12,19 +12,20 @@ import {
 import { createButton, defineComponent } from './shared.js'
 import { emitMdeEvent } from '../events.js'
 
+let nextDemo = 0
 const sandboxPolicy =
   "default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 
 defineComponent(
   'demo',
   (host, shadowRoot) => {
-    const codeBlocks = host.querySelectorAll(':scope > mde-code-block')
+    const codeBlocks = host.querySelectorAll(':scope > mde-code-block, :scope > .mde-code-block')
     const codeBlock = codeBlocks[0]
     const code = codeBlock?.querySelector('code')
     const language = codeBlock?.getAttribute('lang')?.toLowerCase()
     const title = host.dataset.title || 'Interactive code demo'
     const canRun = host
-      .closest('mde-document')
+      .closest('mde-document, article.mde-document')
       ?.hasAttribute('data-allow-demos')
 
     const template = document.createElement('template')
@@ -59,6 +60,11 @@ defineComponent(
     const views = find('.views')
     const preview = find('.preview')
     const sourcePanel = find('.source')
+    if (!shadowRoot.host) {
+      const id = ++nextDemo
+      preview.id += '-' + id
+      sourcePanel.id += '-' + id
+    }
 
     if (
       !canRun ||

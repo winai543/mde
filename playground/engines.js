@@ -10,7 +10,10 @@ import {
   documentOutlinePlugin,
 } from '../examples/directives-plugin.js'
 
+export { htmlRenderer } from '../engine/html-renderer.js'
+export { tailwindRenderer } from '../engine/tailwind-renderer.js'
 export { createEngine, mdeAlert, mdeConfirm, mdePrompt }
+export { loadDiagramSnapshots } from '../engine/components/mermaid.js'
 
 export function createExampleEngine({ ui = false } = {}) {
   const engine = createEngine()

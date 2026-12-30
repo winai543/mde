@@ -74,17 +74,33 @@
         <section id="output">
           <header>
             <b>Preview</b>
+            <div class="renderer-picker select-picker">
+              <select id="renderer" aria-label="Preview renderer" title="Preview renderer" autocomplete="off">
+                <option value="web-component">Web Components</option>
+                <option value="html">HTML</option>
+                <option value="tailwind">Tailwind CSS</option>
+                <option value="mjml">MJML</option>
+              </select>
+            </div>
             <label class="preview-plugin">
               <input id="enable-ui" type="checkbox" autocomplete="off" checked />
               MDE UI
             </label>
+            <button id="view-generated-code" type="button" aria-label="View generated code" disabled><span>Code</span></button>
+            <button id="downloadMjml" hidden aria-label="Export MJML" disabled>.mjml</button>
             <button id="expand" aria-label="Expand preview"></button>
           </header>
           <details id="diagnostics" hidden>
             <summary>Directive issues</summary>
             <ul></ul>
           </details>
-          <div id="preview"></div>
+          <div class="preview-area">
+            <div id="preview"></div>
+            <div id="email-loading" class="email-loading" role="status" hidden>
+              <span class="email-loading-icon" aria-hidden="true"></span>
+              <span class="email-loading-label"></span>
+            </div>
+          </div>
           <details id="js-console" hidden>
             <summary>
               <span class="js-console-title">Event console</span>
@@ -155,6 +171,22 @@
           Read full documentation <span aria-hidden="true">↗</span>
         </a>
       </div>
+    </dialog>
+    <dialog id="generated-code-dialog" aria-labelledby="generated-code-title">
+      <header>
+        <b id="generated-code-title">Generated code</b>
+        <form method="dialog">
+          <button id="close-generated-code" aria-label="Close generated code"></button>
+        </form>
+      </header>
+      <div class="generated-code-tools">
+        <div class="select-picker generated-code-picker" hidden>
+          <select id="generated-code-format" aria-label="Code format" autofocus></select>
+        </div>
+        <span id="generated-code-status" role="status"></span>
+        <button id="copy-generated-code" type="button">Copy code</button>
+      </div>
+      <div id="generated-code-source"></div>
     </dialog>
     <div role="status"></div>
     <script type="module" src="/main.js"></script>

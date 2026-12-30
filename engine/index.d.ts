@@ -22,6 +22,10 @@ export interface DirectiveDiagnostic {
     | 'invalid-parent'
     | 'invalid-children'
     | 'invalid-demo'
+    | 'unsupported-component'
+    | 'email-url'
+    | 'email-metadata'
+    | 'email-wide-table'
   message: string
 }
 
@@ -38,6 +42,7 @@ export interface DirectiveOptions {
 }
 
 export interface RenderOptions {
+  renderer?: string
   anchorPrefix?: string
   theme?: 'light' | 'dark' | 'ocean'
   allowDemos?: boolean
@@ -58,7 +63,51 @@ export type ComponentOverride =
       context: { env: RenderEnvironment },
     ) => HTMLElement | undefined | void)
 
+export interface ComponentRenderContext {
+  type: string
+  attributes: Readonly<Record<string, string>>
+  content: DocumentFragment
+  document: Document
+  env: RenderEnvironment & { diagnostics: DirectiveDiagnostic[] }
+  line: number
+  fence: boolean
+  signal: AbortSignal
+  beforeMount(callback: (root: HTMLElement) => void): void
+}
+
+export type ComponentRenderer = (
+  context: ComponentRenderContext,
+) => Element | DocumentFragment
+
+export interface OutputOptions {
+  renderer: string
+  env?: RenderEnvironment
+  [key: string]: unknown
+}
+
+export interface OutputContext {
+  options: Record<string, unknown>
+  env: RenderEnvironment & { diagnostics: DirectiveDiagnostic[] }
+  markdown: MarkdownIt
+  parse(): ReturnType<MarkdownIt['parse']>
+}
+
 export interface PluginContext {
+  registerOutputRenderer(renderer: {
+    name: string
+    render(context: OutputContext): object | Promise<object>
+  }): void
+  registerRenderer(renderer: {
+    name: string
+    render: ComponentRenderer
+    componentFallback?: string
+  }): void
+  registerComponentRenderer(
+    renderer: string,
+    type: string,
+    handler: ComponentRenderer,
+    options?: { fallback?: boolean },
+  ): void
   markdown: MarkdownIt
   registerFence(language: string, tagName: string): void
   registerBlockDirective(
@@ -74,6 +123,7 @@ export interface PluginContext {
   afterRender(
     callback: (context: {
       root: HTMLElement
+      renderer: string
       env: RenderEnvironment
       allowFormRequests: boolean
       assetBase?: string | URL
@@ -91,6 +141,11 @@ export interface MdePlugin<Options = void> {
 export interface MdeEngine {
   use(plugin: MdePlugin): this
   use<Options>(plugin: MdePlugin<Options>, options: Options): this
+  renderTo(
+    source: string,
+    options: OutputOptions,
+  ): Promise<Record<string, unknown> & { diagnostics: DirectiveDiagnostic[] }>
+  unmount(target: Element): void
   validate(source: string): DirectiveDiagnostic[]
   render(source: string, target: Element, options?: RenderOptions): HTMLElement
 }

@@ -1,3 +1,4 @@
+import { registerHtml, scopeStyles } from './html.js'
 import { normalizeChart, parseChartInput } from './chart-data.js'
 import { bindChart } from './chart-binding.js'
 import { categoryLabel } from './dashboard-data.js'
@@ -111,7 +112,36 @@ const template = `
   </figure>
 `
 
+const charts = new WeakMap()
+export function chartController(host) {
+  return charts.get(host)
+}
+
 class MdeChart extends HTMLElement {
+  #controller
+
+  connectedCallback() {
+    this.#controller ??= new Chart(this, this.attachShadow({ mode: 'open' }))
+    this.#controller.connect()
+  }
+  disconnectedCallback() {
+    this.#controller.disconnect()
+  }
+  get hasDataset() {
+    return this.#controller?.hasDataset
+  }
+  updateDataset(...args) {
+    this.#controller.updateDataset(...args)
+  }
+}
+
+class Chart {
+  constructor(host, root) {
+    this.host = host
+    this.root = root
+    charts.set(host, this)
+  }
+
   #observer
   #input
   #source
@@ -120,24 +150,22 @@ class MdeChart extends HTMLElement {
     return !!this.#input && Object.hasOwn(this.#input, 'dataset')
   }
 
-  connectedCallback() {
-    if (!this.shadowRoot) {
-      this.attachShadow({ mode: 'open' })
-      this.#source = this.textContent
+  connect() {
+    if (this.#source === undefined) {
+      this.#source = this.host.textContent
       try {
         this.#input = parseChartInput(this.#source)
         if (!this.hasDataset) this.#render(normalizeChart(this.#input))
-        else if (!this.closest('mde-ui-dashboard'))
+        else if (!this.host.closest('mde-ui-dashboard, .mde-ui-dashboard'))
           this.#error('Place a chart that uses a dataset inside its dashboard.')
       } catch (error) {
         this.#error(error.message)
       }
     }
-    if (this.#observer)
-      this.#observer.observe(this.shadowRoot.querySelector('.plot'))
+    if (this.#observer) this.#observer.observe(this.root.querySelector('.plot'))
   }
 
-  disconnectedCallback() {
+  disconnect() {
     this.#observer?.disconnect()
   }
 
@@ -147,12 +175,12 @@ class MdeChart extends HTMLElement {
       const result = bindChart(this.#input, lookup(name))
       if (!result) {
         this.#reset()
-        const root = this.shadowRoot
+        const root = this.root
         const title = root.querySelector('figcaption')
         title.textContent =
           typeof this.#input.title === 'string' ? this.#input.title : ''
         title.hidden = !title.textContent
-        const message = this.ownerDocument.createElement('p')
+        const message = this.host.ownerDocument.createElement('p')
         message.className = 'error'
         message.textContent = 'No matching data to chart.'
         root.querySelector('.plot').replaceWith(message)
@@ -169,7 +197,7 @@ class MdeChart extends HTMLElement {
           ? (index) => {
               const value = result.keys[index]
               changeDrill({ source: this, name, field, value })
-              emitUiEvent(this, 'mde-chart-select', {
+              emitUiEvent(this.host, 'mde-chart-select', {
                 dataset: name,
                 field,
                 value,
@@ -190,32 +218,43 @@ class MdeChart extends HTMLElement {
   #reset() {
     this.#observer?.disconnect()
     this.#observer = undefined
-    this.shadowRoot.innerHTML = template
+    if (this.root.host) this.root.innerHTML = template
+    else {
+      const templateNode = this.host.ownerDocument.createElement('div')
+      templateNode.innerHTML = template
+      scopeStyles(templateNode, 'chart')
+      this.root.replaceChildren(...templateNode.childNodes)
+    }
   }
 
   #error(error) {
     this.#reset()
-    const root = this.shadowRoot
-    const message = this.ownerDocument.createElement('p')
+    const root = this.root
+    const message = this.host.ownerDocument.createElement('p')
     message.className = 'error'
     message.textContent = error
     const details = root.querySelector('details')
     details.querySelector('summary').textContent = 'Chart source'
-    const code = this.ownerDocument.createElement('pre')
+    const code = this.host.ownerDocument.createElement('pre')
     code.className = 'source'
     code.textContent = this.#source
     details.querySelector('.table-wrap').replaceWith(code)
     root.querySelector('figure').replaceChildren(message, details)
   }
 
+  #activeMark() {
+    const active = this.root.getRootNode().activeElement
+    return this.root.contains(active) ? active : null
+  }
+
   #render(chart, { onSelect, selection, keys } = {}) {
-    const previous = this.shadowRoot.activeElement
+    const previous = this.#activeMark()
     const focusedCategory = previous?.getAttribute('data-mde-category')
-    const details = this.shadowRoot.querySelector('details')
+    const details = this.root.querySelector('details')
     const open = details?.open ?? false
     this.#reset()
 
-    const root = this.shadowRoot
+    const root = this.root
     const figure = root.querySelector('figure')
     const { title, type, radial, labels, series } = chart
     const caption = root.querySelector('figcaption')
@@ -281,10 +320,10 @@ class MdeChart extends HTMLElement {
       this.#observer = new ResizeObserver(([entry]) =>
         draw(
           entry.contentRect.width,
-          root.activeElement?.getAttribute('data-mde-category'),
+          this.#activeMark()?.getAttribute('data-mde-category'),
         ),
       )
-      if (this.isConnected) this.#observer.observe(plot)
+      if (this.host.isConnected) this.#observer.observe(plot)
     }
   }
 }
@@ -608,7 +647,13 @@ function drawPoint(svg, x, y, paint, label, category) {
 
 export const chartPlugin = {
   name: tag,
-  setup({ registerFence }) {
+  setup(context) {
+    const { registerFence } = context
+    registerHtml(context, 'chart', (host, root) => {
+      const chart = new Chart(host, root)
+      chart.connect()
+      return () => chart.disconnect()
+    })
     if (!customElements.get(tag)) customElements.define(tag, MdeChart)
     registerFence('chart', tag)
   },

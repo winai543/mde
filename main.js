@@ -3,11 +3,14 @@ import {
   createEngine,
   createExampleEngine,
   createUIEngine,
+  htmlRenderer,
+  tailwindRenderer,
   mdeAlert,
   mdeConfirm,
   mdePrompt,
 } from './playground/engines.js'
 import {
+  emailExampleNames,
   exampleGroups,
   initialExample,
   javascriptExamples,
@@ -30,6 +33,7 @@ import {
   Waves,
   Download,
   Layers,
+  Mail,
   ChevronDown,
   CodeXml,
   Columns2,
@@ -47,8 +51,27 @@ import {
 const baseUrl = new URL(import.meta.env.BASE_URL, location.href)
 const select = (selector) => document.querySelector(selector)
 const previewPane = select('#preview')
+const renderer = select('#renderer')
+function addSelectIcons(control, iconClass = '') {
+  const icon = document.createElement('span')
+  icon.className = 'select-picker-icon'
+  if (iconClass) icon.classList.add(iconClass)
+  icon.setAttribute('aria-hidden', 'true')
+  const chevron = createElement(ChevronDown)
+  chevron.classList.add('select-picker-chevron')
+  chevron.setAttribute('aria-hidden', 'true')
+  control.before(icon)
+  control.after(chevron)
+  return glyph => icon.replaceChildren(createElement(glyph))
+}
+
+const setRendererIcon = addSelectIcons(renderer, 'renderer-icon')
+function updateRendererIcon() {
+  setRendererIcon({ html: CodeXml, tailwind: Waves, mjml: Mail, 'web-component': Layers }[renderer.value])
+}
+updateRendererIcon()
 const uiCheckbox = select('#enable-ui')
-const docsDialog = select('dialog')
+const docsDialog = select('dialog[aria-labelledby="docs-title"]')
 const mascot = select('#mascot')
 const tabMarkdown = select('#tab-markdown')
 const tabJavascript = select('#tab-javascript')
@@ -65,38 +88,52 @@ for (const [selector, glyph] of Object.entries({
   '#docs': BookOpen,
   '#download': Download,
   '#downloadHtml': Download,
+  '#downloadMjml': Download,
+  '#view-generated-code': CodeXml,
+  '#copy-generated-code': Copy,
+  '#close-generated-code': X,
   '#example-trigger': Layers,
   '#sync': RefreshCcw,
   '#tab-markdown': FileText,
   '#tab-javascript': FileCode2,
   '#output b': Eye,
+  '.email-loading-icon': Mail,
   '#copy': Copy,
   '#reset': RotateCcw,
   '#expand': Maximize,
   '#close': X,
 }))
   prependIcon(selector, glyph)
-select('#example-trigger').append(createElement(ChevronDown))
+const exampleChevron = createElement(ChevronDown)
+exampleChevron.classList.add('example-chevron')
+exampleChevron.setAttribute('aria-hidden', 'true')
+select('#example-trigger').append(exampleChevron)
 document
   .querySelectorAll('button[aria-label]')
   .forEach((button) => (button.title = button.ariaLabel))
 
 let statusTimeout
 function announceStatus(text) {
-  const status = select('[role=status]')
+  const status = select('body > [role=status]')
   status.textContent = text
   clearTimeout(statusTimeout)
   statusTimeout = setTimeout(() => (status.textContent = ''), 2000)
 }
 
-const defaultEngine = createEngine()
-const exampleEngine = createExampleEngine()
-const uiEngine = createUIEngine()
-const exampleUIEngine = createExampleEngine({ ui: true })
+const addRenderers = engine => engine.use(htmlRenderer).use(tailwindRenderer)
+const defaultEngine = addRenderers(createEngine())
+const exampleEngine = addRenderers(createExampleEngine())
+const uiEngine = addRenderers(createUIEngine())
+const exampleUIEngine = addRenderers(createExampleEngine({ ui: true }))
 const drafts = new Map()
 const jsDrafts = new Map()
 const uiSettings = new Map()
-let selectedExample = initialExample
+const requestedExample = new URLSearchParams(location.search).get('example')
+let selectedExample = Object.hasOwn(markdownExamples, requestedExample)
+  ? requestedExample
+  : initialExample
+let rendererBeforeEmailExample = renderer.value
+if (emailExampleNames.includes(selectedExample)) renderer.value = 'mjml'
 let activeTab = 'markdown'
 const usesExamplePlugins = () =>
   selectedExample === 'Plugins' || selectedExample === 'Plugin directives'
@@ -186,7 +223,7 @@ function runUserScript(code, { clear = false } = {}) {
   jsError.textContent = ''
   updateJsIndicator(code)
 
-  const trimmed = code.trim()
+  const trimmed = renderer.value === 'mjml' ? '' : code.trim()
   if (!trimmed) {
     if (clear) {
       clearConsole()
@@ -347,9 +384,180 @@ function switchSourceTab(tab) {
 tabMarkdown.onclick = () => switchSourceTab('markdown')
 tabJavascript.onclick = () => switchSourceTab('javascript')
 
-function updatePreview(editorDocument, { resetConsole = false } = {}) {
+let previewEngine
+let emailVersion = 0
+let emailTimer
+let emailLoadingTimer
+let emailResult
+const emailLoading = select('#email-loading')
+const emailLoadingLabel = select('.email-loading-label')
+const downloadMjml = select('#downloadMjml')
+const downloadHtml = select('#downloadHtml')
+const viewGeneratedCode = select('#view-generated-code')
+const generatedCodeDialog = select('#generated-code-dialog')
+const generatedCodeFormat = select('#generated-code-format')
+const generatedCodePicker = select('.generated-code-picker')
+const setGeneratedCodeIcon = addSelectIcons(generatedCodeFormat)
+const generatedCodeSource = select('#generated-code-source')
+const generatedCodeStatus = select('#generated-code-status')
+const copyGeneratedCode = select('#copy-generated-code')
+let codeOptions
+let codeVersion = 0
+let codeView
+
+async function updateGeneratedCodeSource() {
+  const version = ++codeVersion
+  const option = codeOptions[generatedCodeFormat.value]
+  setGeneratedCodeIcon(generatedCodeFormat.value === 'mjml' ? FileCode2 : CodeXml)
+  copyGeneratedCode.disabled = true
+  generatedCodeSource.setAttribute('aria-busy', 'true')
+  generatedCodeStatus.textContent = 'Preparing code…'
+  let code = option.code
+  try {
+    const { createCodeView, formatMarkup, markupWithLayoutHints } = await import('./playground/generated-code.js')
+    if (option.root) {
+      try {
+        code = await formatMarkup(markupWithLayoutHints(option.root))
+      } catch {
+        // The original markup is still available if formatting fails.
+      }
+    }
+    if (version !== codeVersion || !generatedCodeDialog.open) return
+    codeView ??= createCodeView(generatedCodeSource)
+    codeView.dispatch({
+      changes: { from: 0, to: codeView.state.doc.length, insert: code },
+      selection: { anchor: 0 },
+      scrollIntoView: true,
+    })
+    codeView.scrollDOM.scrollTop = codeView.scrollDOM.scrollLeft = 0
+    generatedCodeStatus.textContent = ''
+    copyGeneratedCode.disabled = false
+  } catch {
+    if (version === codeVersion) generatedCodeStatus.textContent = 'Unable to open code.'
+  } finally {
+    if (version === codeVersion) generatedCodeSource.removeAttribute('aria-busy')
+  }
+}
+
+viewGeneratedCode.onclick = () => {
+  if (renderer.value === 'mjml') {
+    if (!emailResult) return
+    codeOptions = {
+      mjml: { label: 'MJML', code: emailResult.mjml },
+      html: { label: 'Compiled HTML', code: emailResult.html },
+    }
+  } else {
+    if (!renderedRoot) return
+    codeOptions = {
+      markup: {
+        label: {
+          html: 'HTML markup',
+          tailwind: 'Tailwind CSS markup',
+          'web-component': 'Web Components markup',
+        }[renderer.value],
+        code: renderedRoot.outerHTML,
+        root: renderedRoot,
+      },
+    }
+  }
+  generatedCodeFormat.replaceChildren(
+    ...Object.entries(codeOptions).map(([value, { label }]) => new Option(label, value)),
+  )
+  generatedCodePicker.hidden = renderer.value !== 'mjml'
+  select('#generated-code-title').textContent = generatedCodePicker.hidden
+    ? codeOptions.markup.label
+    : 'Generated code'
+  generatedCodeDialog.showModal()
+  updateGeneratedCodeSource()
+}
+generatedCodeFormat.onchange = updateGeneratedCodeSource
+generatedCodeDialog.addEventListener('close', () => {
+  if (generatedCodeDialog.open) return
+  codeVersion++
+  codeView?.destroy()
+  codeView = undefined
+})
+copyGeneratedCode.onclick = async () => {
+  const version = codeVersion
+  let message = 'Copied'
+  try {
+    await navigator.clipboard.writeText(codeView.state.doc.toString())
+  } catch {
+    message = 'Clipboard unavailable'
+    if (generatedCodeDialog.open && codeVersion === version) {
+      codeView.dispatch({ selection: { anchor: 0, head: codeView.state.doc.length } })
+      codeView.focus()
+    }
+  }
+  if (generatedCodeDialog.open && codeVersion === version)
+    generatedCodeStatus.textContent = message
+}
+
+function hideEmailLoading() {
+  clearTimeout(emailLoadingTimer)
+  emailLoading.hidden = true
+}
+
+function previewEmail(text, version) {
+  previewEngine?.unmount(previewPane)
+  previewEngine = null
+  renderedRoot = null
+  emailResult = null
+  viewGeneratedCode.disabled = downloadMjml.disabled = downloadHtml.disabled = true
+  previewPane.setAttribute('aria-busy', 'true')
+  const refreshing = previewPane.firstElementChild?.localName === 'iframe'
+  const showLoading = () => {
+    emailLoading.classList.toggle('is-refreshing', refreshing)
+    emailLoading.hidden = false
+    emailLoadingLabel.textContent = refreshing ? 'Updating preview…' : 'Preparing email…'
+  }
+  if (refreshing) {
+    // Brief edits usually finish without needing a second loading indicator.
+    if (emailLoading.hidden) emailLoadingTimer = setTimeout(showLoading, 300)
+  } else {
+    previewPane.replaceChildren()
+    showLoading()
+  }
+  emailTimer = setTimeout(async () => {
+    try {
+      const { compileEmail } = await import('./playground/email.js')
+      if (version !== emailVersion) return
+      const result = await compileEmail(text, theme)
+      if (version !== emailVersion) return
+      const frame = document.createElement('iframe')
+      frame.title = 'Email preview'
+      frame.setAttribute('sandbox', '')
+      frame.referrerPolicy = 'no-referrer'
+      frame.srcdoc = result.html
+      previewPane.replaceChildren(frame)
+      updateDiagnostics(result.diagnostics)
+      emailResult = result
+      viewGeneratedCode.disabled = downloadMjml.disabled = downloadHtml.disabled = false
+    } catch (error) {
+      if (version !== emailVersion) return
+      previewPane.textContent = 'Unable to compile email. ' + error.message
+      updateDiagnostics([])
+    } finally {
+      if (version === emailVersion) {
+        hideEmailLoading()
+        previewPane.removeAttribute('aria-busy')
+      }
+    }
+  }, 180)
+}
+
+function updatePreview(editorDocument) {
   const text = editorDocument.toString()
   drafts.set(selectedExample, text)
+  clearTimeout(emailTimer)
+  clearTimeout(emailLoadingTimer)
+  emailVersion++
+  if (renderer.value === 'mjml') {
+    previewEmail(text, emailVersion)
+    if (activeTab === 'markdown') updateStats(editorDocument)
+    return
+  }
+  hideEmailLoading()
   const offset = previewPane.scrollTop
   const engine = uiCheckbox.checked
     ? usesExamplePlugins()
@@ -360,11 +568,13 @@ function updatePreview(editorDocument, { resetConsole = false } = {}) {
       : defaultEngine
   const env = {}
   renderedRoot = engine.render(text, previewPane, {
+    renderer: renderer.value,
     theme,
     env,
     allowDemos: true,
     allowFormRequests: true,
   })
+  previewEngine = engine
   updateDocumentLinks(renderedRoot, '', baseUrl, {
     newTab: true,
     resolveAssets: false,
@@ -398,7 +608,7 @@ function syncMarkdownPreview(previousDoc, changes, doc) {
       `li.task[data-line="${line.number}"]`,
     )
     const checkbox = item?.querySelector(
-      ':scope > mde-task-item > input, :scope > mde-paragraph > p > mde-task-item > input',
+      ':scope > mde-task-item > input, :scope > mde-paragraph > p > mde-task-item > input, :scope > input[type=checkbox], :scope > p > input[type=checkbox]',
     )
     if (!checkbox) {
       onlyTasks = false
@@ -453,6 +663,7 @@ const editor = new EditorView({
   parent: select('#editor'),
   state: markdownState,
 })
+syncRendererControls()
 updatePreview(editor.state.doc)
 runUserScript(currentJavaScriptText(), { clear: true })
 
@@ -519,7 +730,15 @@ setupExamplePicker(
   exampleGroups,
   selectedExample,
   (name) => {
+    const wasEmailExample = emailExampleNames.includes(selectedExample)
+    if (emailExampleNames.includes(name)) {
+      if (!wasEmailExample) rendererBeforeEmailExample = renderer.value
+      renderer.value = 'mjml'
+    } else if (wasEmailExample && renderer.value === 'mjml') {
+      renderer.value = rendererBeforeEmailExample
+    }
     selectedExample = name
+    syncRendererControls()
     updateUISetting()
     loadExample(
       drafts.get(selectedExample) ?? markdownExamples[selectedExample],
@@ -529,6 +748,23 @@ setupExamplePicker(
     )
   },
 )
+
+function syncRendererControls() {
+  const email = renderer.value === 'mjml'
+  document.body.classList.toggle('email-mode', email)
+  downloadMjml.hidden = !email
+  viewGeneratedCode.disabled = email
+  downloadHtml.disabled = false
+  previewPane.removeAttribute('aria-busy')
+  if (email && activeTab === 'javascript') switchSourceTab('markdown')
+  updateRendererIcon()
+}
+
+renderer.onchange = () => {
+  syncRendererControls()
+  updatePreview(markdownState.doc)
+  runUserScript(currentJavaScriptText(), { clear: true })
+}
 
 uiCheckbox.onchange = () => {
   uiSettings.set(selectedExample, uiCheckbox.checked)
@@ -566,18 +802,38 @@ select('#download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
 
-select('#downloadHtml').onclick = async (event) => {
+function saveEmail(format) {
+  if (!emailResult) return
+  const blob = new Blob([emailResult[format]], {
+    type: format === 'html' ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8',
+  })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = 'mde-email.' + format
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
+function createCurrentHtmlExport() {
+  return createHtmlExport(currentMarkdownText(), {
+    title: selectedExample,
+    renderer: renderer.value,
+    theme,
+    plugins: usesExamplePlugins(),
+    ui: uiCheckbox.checked,
+    allowDemos: true,
+    script: currentJavaScriptText(),
+    root: renderedRoot,
+  })
+}
+
+downloadMjml.onclick = () => saveEmail('mjml')
+downloadHtml.onclick = async (event) => {
+  if (renderer.value === 'mjml') return saveEmail('html')
   const button = event.currentTarget
   button.disabled = true
   try {
-    const blob = await createHtmlExport(currentMarkdownText(), {
-      title: selectedExample,
-      theme,
-      plugins: usesExamplePlugins(),
-      ui: uiCheckbox.checked,
-      allowDemos: true,
-      script: currentJavaScriptText(),
-    })
+    const blob = await createCurrentHtmlExport()
     const objectUrl = URL.createObjectURL(blob)
     const downloadLink = document.createElement('a')
     downloadLink.download = 'mde-document.html'
@@ -591,14 +847,15 @@ select('#downloadHtml').onclick = async (event) => {
         (error instanceof Error ? error.message : String(error)),
     )
   } finally {
-    button.disabled = false
+    if (renderer.value !== 'mjml') button.disabled = false
   }
 }
 
 select('#theme').onclick = () => {
   theme = themes[(themes.indexOf(theme) + 1) % themes.length]
   applyTheme()
-  previewPane.firstElementChild.dataset.theme = theme
+  if (renderer.value === 'mjml') updatePreview(markdownState.doc)
+  else previewPane.firstElementChild.dataset.theme = theme
 }
 select('#docs').onclick = () => {
   docsDialog.showModal()

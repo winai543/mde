@@ -1,5 +1,7 @@
+import { uiTag, localId } from './html.js'
 import { directive, emitUiEvent } from './component.js'
 import { controlStyles } from './form-controls.css.js'
+import { selectFieldStyles } from './select-field.css.js'
 import { errorStyles, formMessages } from './form-validation.js'
 import { connectFormSubmission } from './form-submission.js'
 
@@ -99,6 +101,7 @@ const fieldSelector = fieldTags.join(',')
 
 const formStyles = `
   ${controlStyles}
+  ${selectFieldStyles}
   ${errorStyles}
   :host {
     display: block;
@@ -143,7 +146,13 @@ class MdeForm extends HTMLElement {
 
   connectedCallback() {
     if (this.shadowRoot) return
-    const root = this.attachShadow({ mode: 'open' })
+    this.#abortSubmission = MdeForm.initialize(
+      this,
+      this.attachShadow({ mode: 'open' }),
+    )
+  }
+
+  static initialize(host, root) {
     root.innerHTML = `<style>${formStyles}</style>
       <form novalidate>
         <h2 class="title" id="title" hidden></h2>
@@ -153,38 +162,39 @@ class MdeForm extends HTMLElement {
         <div class="actions"><button type="button" class="cancel-request" hidden></button></div>
         <p class="status" role="status" aria-atomic="true"></p>
       </form>`
-    const doc = this.ownerDocument
+    const doc = host.ownerDocument
     const form = root.querySelector('form')
     const title = root.querySelector('.title')
-    const formId = this.dataset.id ?? ''
-    title.textContent = this.dataset.title ?? ''
+    title.id = localId(root, 'title')
+    const formId = host.dataset.id ?? ''
+    title.textContent = host.dataset.title ?? ''
     title.hidden = !title.textContent
     if (!title.hidden) form.setAttribute('aria-labelledby', title.id)
     else if (formId) form.setAttribute('aria-label', formId)
     form.addEventListener('click', (event) => {
       if (!event.target.matches('input[type=button]')) return
       const { name, value } = event.target
-      emitUiEvent(this, 'mde-form-button', { formId, name, value })
+      emitUiEvent(host, 'mde-form-button', { formId, name, value })
     })
 
     const lang =
-      this.dataset.lang ||
-      this.closest('[lang]')?.lang ||
+      host.dataset.lang ||
+      host.closest('[lang]')?.lang ||
       doc.documentElement.lang
     if (lang) form.lang = lang
     const messages =
       lang?.toLowerCase().split('-')[0] === 'th'
         ? formMessages.th
         : formMessages.en
-    const state = { fields: [], hasSubmitter: false }
-    this.#abortSubmission = connectFormSubmission(
-      this,
+    const state = { fields: [], hasSubmitter: false, root }
+    const abort = connectFormSubmission(
+      host,
       form,
       state.fields,
       messages,
-      enabledForms.has(this),
+      enabledForms.has(host),
     )
-    renderFields(this, root.querySelector('.fields'), state)
+    renderFields(host, root.querySelector('.fields'), state)
     const note = root.querySelector('.required-note')
     if (
       state.fields.some(
@@ -195,14 +205,15 @@ class MdeForm extends HTMLElement {
       note.textContent = messages.required
     }
     const actions = root.querySelector('.actions')
-    if (!state.hasSubmitter && this.dataset.submit !== 'false')
+    if (!state.hasSubmitter && host.dataset.submit !== 'false')
       actions.prepend(
-        actionButton(doc, 'submit', this.dataset.submit || 'Submit'),
+        actionButton(doc, 'submit', host.dataset.submit || 'Submit'),
       )
-    if (this.dataset.reset && this.dataset.reset !== 'false')
+    if (host.dataset.reset && host.dataset.reset !== 'false')
       actions
         .querySelector('.cancel-request')
-        .before(actionButton(doc, 'reset', this.dataset.reset))
+        .before(actionButton(doc, 'reset', host.dataset.reset))
+    return abort
   }
 }
 
@@ -216,8 +227,8 @@ function actionButton(doc, type, title) {
 
 function renderFields(source, target, state) {
   for (const field of source.children) {
-    if (!field.matches(fieldSelector)) continue
-    if (field.localName === fieldsetTag) {
+    if (!fieldTags.includes(uiTag(field))) continue
+    if (uiTag(field) === fieldsetTag) {
       const fieldset = field.ownerDocument.createElement('fieldset')
       const legend = field.ownerDocument.createElement('legend')
       const group = field.ownerDocument.createElement('div')
@@ -245,7 +256,7 @@ function applyOptions(element, source, schema, excluded = []) {
 
 function renderControl(field, state) {
   const doc = field.ownerDocument
-  const kind = field.localName.slice('mde-ui-'.length)
+  const kind = uiTag(field).slice('mde-ui-'.length)
   const control = doc.createElement(kind)
   const settings = {
     input: inputOptions,
@@ -314,10 +325,15 @@ function renderControl(field, state) {
     if (kind === 'input' && ['checkbox', 'radio'].includes(control.type)) {
       caption.className = 'choice'
       caption.append(control, text)
+    } else if (kind === 'select' && !control.multiple && control.size <= 1) {
+      const selectField = doc.createElement('span')
+      selectField.className = 'select-field'
+      selectField.append(control)
+      caption.append(text, selectField)
     } else caption.append(text, control)
     wrapper.append(caption)
   }
-  const id = state.fields.length + 1
+  const id = localId(state.root, String(state.fields.length + 1))
   let description
   if (field.dataset.help) {
     const hint = doc.createElement('small')
@@ -347,15 +363,12 @@ function renderControl(field, state) {
 function fillOptions(target, source) {
   for (const child of source.children) {
     const doc = source.ownerDocument
-    if (child.localName === optionTag) {
+    if (uiTag(child) === optionTag) {
       const option = doc.createElement('option')
       option.textContent = child.dataset.label ?? child.textContent.trim()
       applyOptions(option, child, optionOptions, ['label'])
       target.append(option)
-    } else if (
-      child.localName === optgroupTag &&
-      target.localName === 'select'
-    ) {
+    } else if (uiTag(child) === optgroupTag && target.localName === 'select') {
       const group = doc.createElement('optgroup')
       applyOptions(group, child, groupOptions)
       fillOptions(group, child)
@@ -413,7 +426,7 @@ export const formPlugin = {
     for (const plugin of formDirectives) plugin.setup(context)
     context.afterRender(({ root, allowFormRequests }) => {
       if (allowFormRequests)
-        for (const form of root.querySelectorAll('mde-ui-form'))
+        for (const form of root.querySelectorAll('mde-ui-form, .mde-ui-form'))
           enabledForms.add(form)
     })
     context.markdown.core.ruler.push(

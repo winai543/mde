@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "main": "engine/index.js",
   "scripts": {
-    "test": "node scripts/build-export-assets.js && node test.mjs",
-    "dev": "node scripts/build-export-assets.js && vite",
-    "build": "node scripts/build-export-assets.js && vite build"
+    "test": "node scripts/build-tailwind.js --check && node scripts/build-export-assets.js && node test.mjs",
+    "build:tailwind": "node scripts/build-tailwind.js",
+    "prepack": "npm run build:tailwind",
+    "dev": "npm run build:tailwind && node scripts/build-export-assets.js && vite",
+    "build": "npm run build:tailwind && node scripts/build-export-assets.js && vite build"
   },
   "keywords": [
     "markdown",
@@ -27,12 +29,24 @@
     "markdown-it-footnote": "^4.2.0",
     "markdown-it-texmath": "^1.0.0",
     "mermaid": "^11.17.2",
+    "mjml": "^5.4.1",
+    "mjml-browser": "^5.4.1",
     "yaml": "^2.9.1"
   },
   "exports": {
     ".": {
       "types": "./engine/index.d.ts",
+      "browser": "./engine/index.js",
+      "node": "./engine/core.js",
       "default": "./engine/index.js"
+    },
+    "./renderers/html": {
+      "types": "./engine/html-renderer.d.ts",
+      "default": "./engine/html-renderer.js"
+    },
+    "./renderers/tailwind": {
+      "types": "./engine/tailwind-renderer.d.ts",
+      "default": "./engine/tailwind-renderer.js"
     },
     "./ui": {
       "types": "./ui/index.d.ts",
@@ -41,18 +55,25 @@
     "./viewer": {
       "types": "./engine/viewer.d.ts",
       "default": "./engine/viewer.js"
+    },
+    "./renderers/mjml": {
+      "types": "./engine/mjml-renderer.d.ts",
+      "default": "./engine/mjml-renderer.js"
     }
   },
   "devDependencies": {
     "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/language": "^6.13.1",
     "@codemirror/view": "^6.44.5",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@lezer/highlight": "^1.2.5",
+    "@tailwindcss/vite": "^4.3.5",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
     "vite": "^6.4.6"
   },
   "overrides": {
@@ -68,5 +89,11 @@
     "public/media",
     "public/lake.svg"
   ],
-  "types": "./engine/index.d.ts"
+  "types": "./engine/index.d.ts",
+  "imports": {
+    "#email-compiler": {
+      "browser": "mjml-browser",
+      "default": "mjml"
+    }
+  }
 }

@@ -15,7 +15,9 @@ export const documentOutlinePlugin = {
         root.setAttribute('aria-label', metadata.title)
       if (metadata?.toc !== true) return
 
-      const headings = root.querySelectorAll('mde-heading[id] > :is(h2,h3)')
+      const headings = root.querySelectorAll(
+        'mde-heading[id] > :is(h2,h3), :is(h2,h3)[id]',
+      )
       if (!headings.length) return
       const doc = root.ownerDocument
       const nav = doc.createElement('div')
@@ -28,12 +30,15 @@ export const documentOutlinePlugin = {
         const item = doc.createElement('li')
         const link = doc.createElement('a')
         link.textContent = heading.textContent
-        link.href = '#' + encodeURIComponent(heading.parentElement.id)
+        link.href =
+          '#' + encodeURIComponent(heading.id || heading.parentElement.id)
         item.append(link)
         list.append(item)
       }
       nav.append(label, list)
-      const firstHeading = root.querySelector(':scope > mde-heading[level="1"]')
+      const firstHeading = root.querySelector(
+        ':scope > mde-heading[level="1"], :scope > .mde-heading:has(> h1), :scope > h1',
+      )
       if (firstHeading) firstHeading.after(nav)
       else root.prepend(nav)
     })

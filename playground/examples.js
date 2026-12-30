@@ -11,8 +11,11 @@ import componentTour from '../tour.md?raw'
 import directivesDemo from '../examples/directives.md?raw'
 import quickStart from '../examples/quick-start.md?raw'
 import productGuide from '../examples/product-guide.md?raw'
+import productUpdateEmail from '../examples/email-product-update.md?raw'
+import workshopEmail from '../examples/email-workshop-invitation.md?raw'
 
 export const initialExample = 'Component tour'
+export const emailExampleNames = ['Product update email', 'Workshop invitation email']
 
 export const exampleGroups = [
   ['Getting started', ['Quick start', 'Component tour', 'Blank document']],
@@ -32,6 +35,7 @@ export const exampleGroups = [
     ['Dashboard', 'Sales dashboard', 'Project dashboard', 'Survey dashboard'],
   ],
   ['Document examples', ['Product guide', 'Presentation', 'Demo calculator']],
+  ['Email templates', emailExampleNames],
   ['Extending MDE', ['Plugins', 'Plugin directives']],
 ]
 
@@ -48,6 +52,8 @@ export const markdownExamples = {
   'Survey dashboard': surveyDashboard,
   Presentation: presentation,
   'Product guide': productGuide,
+  'Product update email': productUpdateEmail,
+  'Workshop invitation email': workshopEmail,
   'Demo calculator':
     '# Estimate a project\n\n' +
     componentTour.slice(
@@ -121,7 +127,7 @@ export const javascriptExamples = {
   'JavaScript events': `// Available in Playground:
 //   on(eventName, handler)  -> preview.addEventListener with auto-cleanup
 //   log(tag, ...args)       -> prints to the Event console below
-//   root, preview, signal   -> <mde-document>, container, AbortSignal
+//   root, preview, signal   -> rendered document, container, AbortSignal
 //   mdeAlert, mdeConfirm, mdePrompt -> built-in MDE UI dialogs
 
 let activeEnv = 'Development'
@@ -129,7 +135,7 @@ let activeEnv = 'Development'
 // 1. Track checklist progress & celebrate when all tasks are checked
 on('mde-task-change', ({ detail }) => {
   log('mde-task-change', \`\${detail.checked ? '✓' : '○'} \${detail.title} (line \${detail.line})\`)
-  const boxes = [...preview.querySelectorAll('mde-task-item input[type="checkbox"]')]
+  const boxes = [...preview.querySelectorAll('li.task input[type="checkbox"]')]
   const done = boxes.filter((box) => box.checked).length
   if (boxes.length > 0 && done === boxes.length) {
     mdeAlert(\`All \${done} release checks passed! Ready to deploy to \${activeEnv}.\`, {

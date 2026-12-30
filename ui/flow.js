@@ -1,13 +1,17 @@
+import { registerHtml } from './html.js'
 export class MdeFlow extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return
-    const steps = this.textContent
+    MdeFlow.initialize(this, this.attachShadow({ mode: 'open' }))
+  }
+
+  static initialize(host, shadowRoot) {
+    const steps = host.textContent
       .split(/->|→/u)
       .map((step) => step.trim())
       .filter(Boolean)
     if (!steps.length) return
 
-    const shadowRoot = this.attachShadow({ mode: 'open' })
     shadowRoot.innerHTML = `
       <style>
         :host {
@@ -123,14 +127,14 @@ export class MdeFlow extends HTMLElement {
     const stepList = shadowRoot.querySelector('ol')
     stepList.toggleAttribute('data-vertical', steps.length > 4)
     steps.forEach((step, index) => {
-      const stepItem = this.ownerDocument.createElement('li')
-      const node = this.ownerDocument.createElement('span')
+      const stepItem = host.ownerDocument.createElement('li')
+      const node = host.ownerDocument.createElement('span')
       node.className = 'node'
       node.textContent = step
       stepItem.append(node)
 
       if (index < steps.length - 1) {
-        const connector = this.ownerDocument.createElement('span')
+        const connector = host.ownerDocument.createElement('span')
         connector.className = 'connector'
         connector.setAttribute('aria-hidden', 'true')
         stepItem.append(connector)
@@ -143,7 +147,9 @@ export class MdeFlow extends HTMLElement {
 
 export const flowPlugin = {
   name: 'mde-ui-flow',
-  setup({ registerFence }) {
+  setup(context) {
+    const { registerFence } = context
+    registerHtml(context, 'flow', MdeFlow.initialize)
     if (!customElements.get('mde-ui-flow'))
       customElements.define('mde-ui-flow', MdeFlow)
     registerFence('flow', 'mde-ui-flow')

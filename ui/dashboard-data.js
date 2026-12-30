@@ -10,9 +10,11 @@ export const readCell = (row, field) =>
   Object.hasOwn(row, field) ? row[field] : null
 
 export function readDataset(element) {
-  const [, name, format = 'json', ...extra] = (element.dataset.info ?? '')
-    .trim()
-    .split(/\s+/)
+  return parseDataset(element.dataset.info ?? '', element.textContent)
+}
+
+export function parseDataset(info, content) {
+  const [, name, format = 'json', ...extra] = info.trim().split(/\s+/)
   if (
     !/^[a-z][a-z0-9_-]*$/i.test(name ?? '') ||
     extra.length ||
@@ -22,7 +24,7 @@ export function readDataset(element) {
       'Use a dataset fence with a name and optional json or csv format.',
     )
   let rows
-  const source = element.textContent.replace(/^\uFEFF/, '')
+  const source = content.replace(/^\uFEFF/, '')
   if (format === 'csv') {
     rows = readCsv(source)
   } else {

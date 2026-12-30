@@ -27,19 +27,37 @@ export const docsGroups = [
     label: 'Examples',
     pages: [
       ['examples/product-guide.md', 'Product guide'],
-      ['examples/mde-ui.md', 'MDE UI demo'],
+      ['examples/mde-ui.md', 'MDE UI demo', 'MDE UI'],
       ['examples/forms-and-dialogs.md', 'Forms & Dialogs'],
       ['examples/media-ui.md', 'Media UI'],
       ['examples/js-events.md', 'JavaScript events'],
-      ['examples/dashboard.md', 'Dashboard layout'],
-      ['examples/sales-dashboard.md', 'Sales Dashboard'],
-      ['examples/project-dashboard.md', 'Project Dashboard'],
-      ['examples/survey-dashboard.md', 'Survey Dashboard'],
-      ['examples/presentation.md', 'Presentation demo'],
-      ['examples/directives.md', 'Directive examples'],
+      ['examples/dashboard.md', 'Dashboard layout', 'Dashboard'],
+      ['examples/sales-dashboard.md', 'Sales Dashboard', 'Sales dashboard'],
+      ['examples/project-dashboard.md', 'Project Dashboard', 'Project dashboard'],
+      ['examples/survey-dashboard.md', 'Survey Dashboard', 'Survey dashboard'],
+      ['examples/presentation.md', 'Presentation demo', 'Presentation'],
+      ['examples/directives.md', 'Directive examples', 'Plugin directives'],
     ],
   },
 ]
+
+const playgroundExamples = new Map([
+  ...docsGroups
+    .flatMap(({ pages }) => pages)
+    .filter(([path]) => path.startsWith('examples/'))
+    .map(([path, title, example = title]) => [path, example]),
+  ['examples/quick-start.md', 'Quick start'],
+  ['tour.md', 'Component tour'],
+])
+
+export function examplePlaygroundUrl(path, baseUrl) {
+  const example = playgroundExamples.get(path)
+  if (!example) return
+
+  const url = new URL(baseUrl)
+  url.searchParams.set('example', example)
+  return url
+}
 
 export const documentPaths = [
   ...docsGroups.flatMap(({ pages }) => pages.map(([path]) => path)),

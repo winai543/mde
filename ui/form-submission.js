@@ -11,7 +11,7 @@ export function connectFormSubmission(
   requestsAllowed,
 ) {
   const settings = host.dataset
-  const root = host.shadowRoot
+  const root = host.shadowRoot ?? form.parentElement
   const status = root.querySelector('.status')
   const controls = root.querySelector('.fields')
   const cancel = root.querySelector('.cancel-request')
@@ -190,9 +190,9 @@ export function connectFormSubmission(
           // Abort is reported separately from a transport error.
         } finally {
           clearTimeout(timeoutId)
-          const restoreFocus =
-            root.activeElement === cancel ||
-            (!root.activeElement &&
+          const activeControl = root.host ? root.activeElement : host.ownerDocument.activeElement
+          const restoreFocus = activeControl === cancel ||
+            ((!activeControl || activeControl === host.ownerDocument.body) &&
               host.ownerDocument.activeElement === host.ownerDocument.body)
           controls.inert = false
           controls.removeAttribute('aria-busy')

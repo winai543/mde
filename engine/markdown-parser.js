@@ -33,13 +33,13 @@ function renderListItem(tokens, tokenIndex, options, _env, renderer) {
   return renderer.renderToken(tokens, tokenIndex, options)
 }
 
-function renderCodeBlock({ content, info, type }, fenceTags, escapeHtml) {
+function renderCodeBlock({ content, info, type, map }, fenceTags, escapeHtml) {
   const fenceInfo = info.trim()
   const language = fenceInfo.split(/[\s{]/)[0].toLowerCase()
   const tagName = type === 'fence' ? fenceTags.get(language) : undefined
   const escapedSource = escapeHtml(content)
   if (tagName)
-    return `<${tagName} data-info="${escapeHtml(fenceInfo)}">${escapedSource}</${tagName}>`
+    return `<${tagName} data-mde-fence-line="${(map?.[0] ?? 0) + 1}" data-info="${escapeHtml(fenceInfo)}">${escapedSource}</${tagName}>`
 
   const markedLines = fenceInfo.match(/\{([\d, -]+)\}/)?.[1] ?? ''
   return `<mde-code-block lang="${escapeHtml(language)}" lines="${markedLines}"><pre><code>${escapedSource}</code></pre></mde-code-block>`

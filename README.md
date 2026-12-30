@@ -8,6 +8,10 @@ Convert Markdown into interactive documents in the browser. MDE parses Markdown 
 
 Browse the [online MDE Documentation](https://winai543.github.io/mde/docs/) (or [local Markdown docs](docs/index.md)) for the getting-started guide, Markdown syntax, and API reference.
 
+## Why MDE
+
+MDE lets you maintain one Markdown source and choose how to publish it. A product update can use interactive tabs on the web, ship as a styled HTML file, and supply the content for an email. You can switch renderers in the Playground to see how each format handles the same headings, links, and content blocks. [See how MDE’s renderers work](docs/engine.md#why-mde-offers-multiple-renderers).
+
 ## Quick start
 
 Try MDE directly in the online [Playground](https://winai543.github.io/mde/), or run it locally with Node.js 22.14+ and npm in the project directory:

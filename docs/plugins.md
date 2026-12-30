@@ -34,6 +34,74 @@ In this example, your app defines `acme-heading` via `customElements.define()` a
 | `overrideComponent(tag, replacement)` | Modify or replace Custom Elements inside `mde-document` after MDE builds the tree and before mounting; runs bottom-up, and the last registered override for a tag wins |
 | `engine.render(source, target, { env })` | Pass per-render data to parser rules, renderers, and override callbacks; defaults to a fresh object each render |
 
+### DOM renderers
+
+Each engine has a renderer registry. `registerRenderer` supplies a synchronous handler for every component. `registerComponentRenderer` supplies a more specific handler for one renderer and component type. You can install the two plugins in either order. Feature plugins can supply `{ fallback: true }` as the fourth argument to `registerComponentRenderer`. An explicit application handler takes precedence over a feature fallback, then the renderer handles any remaining types. Duplicate renderer names, duplicate handler pairs at the same priority and unknown renderer selections throw errors.
+
+```js
+import { createEngine } from 'mde'
+import { htmlRenderer } from 'mde/renderers/html'
+import { badgePlugin } from 'mde/ui'
+
+const custom = {
+  name: 'site-renderers',
+  setup({ registerRenderer, registerComponentRenderer }) {
+    registerRenderer({
+      name: 'minimal',
+      render({ type, content, document }) {
+        if (type !== 'document') return content
+        const section = document.createElement('section')
+        section.append(content)
+        return section
+      },
+    })
+
+    registerComponentRenderer('html', 'ui:badge', ({ content, document }) => {
+      const mark = document.createElement('mark')
+      mark.append(content)
+      return mark
+    })
+  },
+}
+
+const engine = createEngine().use(custom).use(htmlRenderer).use(badgePlugin)
+engine.render(':badge[Draft]', target, { renderer: 'html' })
+engine.render('# Title', preview, { renderer: 'minimal' })
+```
+
+Handlers receive a single context object. The engine processes descendants first, so `content` is a `DocumentFragment` containing sanitized Markdown and already rendered children. Append it once or return it directly. Return an `Element` or `DocumentFragment` for each component and an `HTMLElement` for `document`. Use `document` from the context to create nodes. Renderer code is trusted. Use `textContent` for user text and validate URLs you introduce.
+
+- `type` maps `mde-heading` to `heading`, `mde-ui-badge` to `ui:badge` and keeps other plugin tags such as `acme-note` intact.
+- `attributes` holds string values including `id`, `level` and directive options such as `data-title`.
+- `fence` identifies a registered fenced source. `line` gives the one-based source line for directives and registered fences, defaulting to 1 elsewhere.
+- `env` is the caller's render environment. `signal` aborts on a failed render, on `engine.unmount(target)`, or after another successful render into the same target. Use it for cancellable work.
+- `beforeMount(callback)` schedules DOM work that requires the full tree. Callbacks receive the rendered root after plugin hooks run, from parent to child, before the target is replaced.
+- `afterRender` receives the selected `renderer` name and the resulting root before mounting. Existing `overrideComponent` callbacks apply to `web-component` only.
+
+### Output renderers
+
+Use `registerOutputRenderer` for a document export such as [MJML](engine.md#creating-an-email). The engine keeps these plugins separate from DOM renderers. Each call to `await engine.renderTo(source, { renderer: 'headings' })` returns the plugin's fields plus sorted diagnostics.
+
+```js
+engine.use({
+  name: 'heading-export',
+  setup({ registerOutputRenderer }) {
+    registerOutputRenderer({
+      name: 'headings',
+      render({ parse }) {
+        const tokens = parse()
+        const headings = tokens.flatMap((token, i) =>
+          token.type === 'heading_open' ? [tokens[i + 1].content] : [],
+        )
+        return { headings }
+      },
+    })
+  },
+})
+```
+
+The handler also receives `options`, `markdown` and `env`. It may return a promise. Append warnings to `env.diagnostics` with a source line, directive, code and message.
+
 ### Adding syntax and using existing plugins
 
 MDE plugins use `name` and `setup` as their entry point, while Markdown rules use the `markdown-it` v14 API under the hood. This example passes a `markdown-it` plugin directly to the parser ([markdown-it v14 guide](https://github.com/markdown-it/markdown-it/tree/14.1.0#plugins-load)):

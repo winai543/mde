@@ -5,6 +5,78 @@ import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
+import { createEngine } from 'mde'
+import { mjmlRenderer } from 'mde/renderers/mjml'
+
+const mail = createEngine().use(mjmlRenderer)
+const emailSource = [
+  '---', 'title: News', 'preview: Weekly summary', '---',
+  '# Updates', '', '![Photo](news.jpg)', '', '::: callout {type=tip}',
+  'A **strong** message', ':::', '', '::: card {title="Details"}',
+  '', '```dataset private', 'sensitive-row', '```', ':::', '',
+  '::: button {href="javascript:alert(1)" title="Unsafe"}', ':::',
+  '', '```chart', '{}', '```',
+].join('\n')
+const email = await mail.renderTo(emailSource, {
+  renderer: 'mjml', assetBase: 'https://example.org/images/', images: { 23: 'chart.png' },
+})
+assert.match(email.mjml, /<mj-title>News<\/mj-title>/)
+assert.match(email.html, /https:\/\/example.org\/images\/news.jpg/)
+assert.match(email.html, /chart.png/)
+assert.doesNotMatch(email.html, /javascript:|sensitive-row|<script/i)
+assert.deepEqual(email.diagnostics.map(entry => entry.code), ['unsupported-component', 'email-url'])
+const newsletter = await mail.renderTo(
+  [
+    '---', 'assetBase: https://example.org/news/', '---',
+    '::: button {href="article?a=1&b=2"}', 'Read more', ':::',
+    '', '::: speaker-notes', 'private notes', ':::',
+    '', '```dataset{1}', 'private data', '```',
+  ].join('\n'),
+  { renderer: 'mjml' },
+)
+assert.ok(newsletter.html.includes('https://example.org/news/article?a=1&amp;b=2'))
+assert.doesNotMatch(newsletter.html, /private notes|private data/)
+
+const staticEmailExamples = [
+  ['project-dashboard', ['Total tasks', 'Estimated workdays', '<th scope="col"', '<td style=']],
+  ['survey-dashboard', [`Gauge: <strong>${(4.33).toLocaleString()}</strong> (0–5) · Target: ${(4.5).toLocaleString()}`]],
+  ['forms-and-dialogs', ['Try entering an email', 'Preferred reply channel', 'The document is ready for review.']],
+  ['presentation', ['Guides should lead to outcomes']],
+  ['media-ui', ['This clip plays two short pulses', 'Shows the lake on narrow screens', 'mde-ui.webp']],
+  ['email-product-update', ['A clearer view of your work', 'Explore what’s new', 'Unsubscribe']],
+  ['email-workshop-invitation', ['Build a better project brief', 'Reserve my seat', 'What should I bring?', 'Unsubscribe']],
+]
+for (const [example, expected] of staticEmailExamples) {
+  const source = await readFile(new URL(`./examples/${example}.md`, import.meta.url), 'utf8')
+  const { html } = await mail.renderTo(source, {
+    renderer: 'mjml',
+    webUrl: 'https://example.org/report',
+    assetBase: 'https://example.org/',
+  })
+  for (const fragment of expected)
+    assert.ok(html.includes(fragment), `${example} email should contain ${fragment}`)
+  assert.doesNotMatch(html, /<form\b|<input\b(?! class="mj-accordion-checkbox")|<script\b/i)
+}
+const flowEmail = await mail.renderTo('```flow\nDraft -> Review → Publish\n```', {
+  renderer: 'mjml',
+})
+assert.match(flowEmail.html, /<li>Draft<\/li>\s*<li>Review<\/li>\s*<li>Publish<\/li>/)
+const emailTabsSource = [
+  ':::::: tabs {label="Setup"}',
+  '::::: tab {title="npm"}', 'Install with npm.', '',
+  ':::: tabs {label="Options"}',
+  '::: tab {title="Offline"}', 'Use your cache.', ':::', '::::',
+  ':::::',
+  '::::: tab {title="pnpm"}', 'Install with pnpm.', ':::::',
+  '::::::',
+].join('\n')
+const emailTabs = await mail.renderTo(emailTabsSource, { renderer: 'mjml' })
+assert.equal(emailTabs.mjml.match(/<mj-accordion-element>/g)?.length, 2)
+assert.match(emailTabs.mjml, /<h3[^>]*>Offline<\/h3>/)
+assert.match(emailTabs.html, /Install with npm\.[\s\S]+Use your cache\.[\s\S]+Install with pnpm\./)
+assert.equal((await mail.renderTo('Hello', { renderer: 'mjml', compile: false })).html, undefined)
+await assert.rejects(createEngine().renderTo('', { renderer: 'mjml' }), /Unknown output renderer/)
+
 const server = await createServer({ server: { host: '127.0.0.1', port: 5190 } })
 await server.listen()
 let browser
@@ -23,7 +95,7 @@ try {
   await viewerPage.route('**/viewer-test.html', (route) =>
     route.fulfill({
       contentType: 'text/html',
-      body: `<mde-viewer theme="ocean" anchor-prefix="inline-">
+      body: `<!doctype html><mde-viewer theme="ocean" anchor-prefix="inline-">
 <script type="text/markdown">
 # Inline guide
 
@@ -54,6 +126,15 @@ try {
   await viewer.evaluate((element) => element.setAttribute('ui', ''))
   await viewer.locator('mde-ui-badge').waitFor()
   assert.equal(uiImports.length, 1)
+  await viewer.evaluate((element) => element.setAttribute('renderer', 'html'))
+  await viewer.locator('article.mde-document .mde-badge').waitFor()
+  assert.equal(await viewer.locator('mde-document').count(), 0)
+  await viewer.evaluate((element) => element.setAttribute('renderer', 'tailwind'))
+  const tailwindViewer = viewer.locator('article[data-mde-renderer="tailwind"]')
+  await tailwindViewer.locator('.mde-badge').waitFor()
+  assert.equal(await tailwindViewer.locator('h1').evaluate(heading => getComputedStyle(heading).fontWeight), '800')
+  await viewer.evaluate((element) => element.removeAttribute('renderer'))
+  await viewer.locator('mde-ui-badge').waitFor()
   await viewer.evaluate((element) => element.removeAttribute('ui'))
   await viewer.getByText(':badge[Beta]').waitFor()
 
@@ -98,6 +179,189 @@ try {
     await viewer.getByRole('status').textContent(),
     'Unable to render Markdown.',
   )
+  const rendererResults = await viewerPage.evaluate(async () => {
+    const { createEngine } = await import('/engine/index.js')
+    const { htmlRenderer } = await import('/engine/html-renderer.js')
+    const { mdeUI } = await import('/ui/index.js')
+    const target = document.createElement('div')
+    document.body.append(target)
+    let disposed = false
+    let checked = false
+    target.addEventListener('mde-task-change', (event) => checked = event.detail.checked)
+    const engine = createEngine().use(mdeUI).use({
+      name: 'example-renderers',
+      setup({ registerRenderer, registerComponentRenderer, registerFence }) {
+        registerFence('sample', 'example-fence')
+        registerComponentRenderer('html', 'ui:badge', ({ content, document, signal }) => {
+          signal.addEventListener('abort', () => disposed = true)
+          const label = document.createElement('em')
+          label.append(content)
+          return label
+        })
+        registerRenderer({
+          name: 'minimal',
+          render({ type, content, document }) {
+            if (type !== 'document') return content
+            const section = document.createElement('section')
+            section.append(content)
+            return section
+          },
+        })
+      },
+    }).use(htmlRenderer)
+    const env = {}
+    const root = engine.render([
+      '---', 'toc: true', '---', '## Guide', '', '## Guide', '',
+      '::: card {title="Hello"}', ':badge[**New**] [link](#guide)', ':::', '',
+      '- [ ] task', '', '```sample', '<img src=x>', '```', '',
+      '::: disclosure {title="More"}', 'Contents', ':::', '',
+      '```js', 'const n = 1', '```', '', '$x$',
+    ].join('\n'), target, { renderer: 'html', anchorPrefix: 'post-', env })
+    root.querySelector('input').click()
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('HTML math failed to render ' + root.innerHTML.slice(-450))), 10000)
+      const observer = new MutationObserver(() => {
+        if (!root.querySelector('.katex')) return
+        clearTimeout(timer)
+        observer.disconnect()
+        resolve()
+      })
+      observer.observe(root, { childList: true, subtree: true })
+    })
+    const result = {
+      root: root.localName,
+      ids: Array.from(root.querySelectorAll('h2'), heading => heading.id),
+      toc: root.querySelector('[role=navigation] a')?.getAttribute('href'),
+      label: root.querySelector('section em strong')?.textContent,
+      summary: root.querySelector('summary')?.textContent,
+      checked,
+      source: root.querySelector('pre code')?.textContent,
+      diagnostic: env.diagnostics.map(({ code, line }) => [code, line]),
+      copy: !!root.querySelector('button[aria-label="Copy"]'),
+      custom: [root, ...root.querySelectorAll('*')].some(node => node.localName.includes('-') || node.shadowRoot),
+    }
+    try {
+      createEngine().render('', target, { renderer: 'html' })
+    } catch (error) {
+      result.isolated = /Unknown renderer/.test(error.message) && target.firstChild === root && !disposed
+    }
+    result.minimal = engine.render('# Title', target, { renderer: 'minimal' }).outerHTML
+    result.disposed = disposed
+    result.web = engine.render('# Title', target).localName
+    target.remove()
+    return result
+  })
+  assert.deepEqual(rendererResults, {
+    root: 'article',
+    ids: ['post-guide', 'post-guide-2'],
+    toc: '#post-guide',
+    label: 'New',
+    summary: 'More',
+    checked: true,
+    source: '<img src=x>\n',
+    diagnostic: [['unsupported-component', 14]],
+    copy: true,
+    custom: false,
+    isolated: true,
+    minimal: '<section><h1>Title</h1>\n</section>',
+    disposed: true,
+    web: 'mde-document',
+  })
+  await viewerPage.route('https://httpbin.org/**', route => route.abort())
+  const native = await viewerPage.evaluate(async () => {
+    const { createEngine } = await import('/engine/index.js')
+    const { htmlRenderer } = await import('/engine/html-renderer.js')
+    const { mdeUI } = await import('/ui/index.js')
+    const engine = createEngine().use(htmlRenderer).use(mdeUI)
+    const target = document.createElement('div')
+    document.body.append(target)
+    const env = {}
+    const unsupported = []
+    const custom = []
+    async function render(example) {
+      const source = await (await fetch('/examples/' + example + '.md')).text()
+      const root = engine.render(source, target, { renderer: 'html', env })
+      await new Promise(resolve => requestAnimationFrame(resolve))
+      unsupported.push(...env.diagnostics.filter(d => d.code === 'unsupported-component'))
+      for (const node of root.querySelectorAll('*'))
+        if (node.shadowRoot || node.localName.includes('-') || node.localName === 'slot')
+          custom.push(node.localName)
+      return root
+    }
+    const dashboard = await render('sales-dashboard')
+    const rows = () => dashboard.querySelectorAll('.mde-ui-data-table tbody tr').length
+    const before = rows()
+    const filter = dashboard.querySelector('select')
+    filter.selectedIndex = 1
+    filter.dispatchEvent(new Event('change'))
+    const filtered = rows()
+    const charts = dashboard.querySelectorAll('.plot svg').length
+    const kpi = dashboard.querySelector('.kpi strong').textContent
+    dashboard.querySelector('[data-mde-category]').dispatchEvent(new MouseEvent('click'))
+    const drilled = rows()
+
+    const forms = await render('forms-and-dialogs')
+    const apiForm = forms.querySelector('[data-id=httpbin] form')
+    apiForm.elements.sample.value = 'local test'
+    let disabled = false
+    forms.addEventListener('mde-form-error', event => {
+      disabled = event.detail.reason === 'disabled'
+    })
+    apiForm.requestSubmit()
+    const form = forms.querySelector('form')
+    form.requestSubmit()
+    const invalid = form.querySelector('[aria-invalid=true]')?.name
+    form.elements['full-name'].value = 'Example'
+    form.elements.email.value = 'reader@example.com'
+    form.elements.topic.value = 'question'
+    form.elements.message.value = 'Hello'
+    form.elements.terms.checked = true
+    let submitted = false
+    forms.addEventListener('mde-form-submit', event => {
+      event.preventDefault()
+      submitted = true
+    })
+    form.requestSubmit()
+    forms.querySelector('.mde-ui-confirm button').click()
+    const dialog = forms.querySelector('dialog[open]')
+    dialog.querySelector('.cancel').click()
+
+    const deck = await render('presentation')
+    deck.querySelector('.notes').click()
+    const note = deck.querySelector('.mde-ui-speaker-notes')
+    const notes = note.hasAttribute('data-visible') && getComputedStyle(note).display !== 'none'
+    deck.querySelector('.next').click()
+    const slides = [...deck.querySelectorAll('.mde-ui-slide')]
+    const visible = slides.filter(slide => getComputedStyle(slide).display !== 'none')
+    const media = await render('media-ui')
+    media.querySelector('.gallery .next').click()
+    const gallery = media.querySelector('.gallery .footer .status').textContent
+    const tracks = media.querySelectorAll('video track').length
+    await render('mde-ui')
+    const controls = engine.render([
+      '|Name|', '|---|', '|B|', '|A|', '', '![Lake](/lake.svg)', '',
+      '::: demo', '```html', '<b>hello</b>', '```', ':::',
+    ].join('\n'), target, { renderer: 'html', allowDemos: true })
+    controls.querySelector('.mde-sort').click()
+    const sorted = controls.querySelector('tbody td').textContent
+    controls.querySelector('[aria-label="Zoom image"]').click()
+    const zoom = !!controls.querySelector('dialog[open]')
+    controls.querySelector('dialog').close()
+    controls.querySelector('.mde-demo .start button').click()
+    const sandbox = controls.querySelector('iframe').getAttribute('sandbox')
+    engine.unmount(target)
+    if (target.firstChild) throw new Error('unmount left active content')
+    target.remove()
+    return { unsupported, custom, before, filtered, charts, kpi, drilled, invalid, submitted, disabled,
+      notes, slide: visible.length === 1 && visible[0] === slides[1], gallery, tracks,
+      sorted, zoom, sandbox }
+  })
+  assert.deepEqual(native, {
+    unsupported: [], custom: [], before: 10, filtered: 4, charts: 3, kpi: '$3,590',
+    drilled: 2, invalid: 'full-name', submitted: true, disabled: true, notes: true, slide: true,
+    gallery: 'Image 2 of 2 · Responsive viewport image', tracks: 1,
+    sorted: 'A', zoom: true, sandbox: 'allow-scripts',
+  })
   await viewerPage.close()
 
   const page = await browser.newPage({
@@ -165,7 +429,7 @@ try {
   assert.equal(await activeExample(), 'Component tour')
   assert.deepEqual(
     await exampleList.locator('.example-group-label').allTextContents(),
-    ['Getting started', 'Interactive UI', 'Markdown basics', 'Dashboards', 'Document examples', 'Extending MDE'],
+    ['Getting started', 'Interactive UI', 'Markdown basics', 'Dashboards', 'Document examples', 'Email templates', 'Extending MDE'],
   )
   const exampleNames = await page.evaluate(async () => {
     const { markdownExamples } = await import('/playground/examples.js')
@@ -228,6 +492,25 @@ try {
   assert.equal(await page.locator('#preview mde-steps').count(), 1)
   assert.equal(await page.locator('#preview mde-demo').count(), 1)
   assert.equal(await page.locator('#diagnostics').isHidden(), true)
+  const previewStyles = () => page.locator('#preview').evaluate((preview) =>
+    [
+      ['h1', ['fontSize', 'letterSpacing', 'lineHeight']],
+      ['mde-code-block, .mde-code-block', ['backgroundColor', 'borderRadius', 'marginTop']],
+      ['mde-tabs, .mde-tabs', ['borderRadius', 'borderTopWidth', 'marginTop']],
+    ].map(([selector, properties]) => {
+      const styles = getComputedStyle(preview.querySelector(selector))
+      return properties.map(property => styles[property])
+    }),
+  )
+  const webStyles = await previewStyles()
+  const rendererIcon = page.locator('.renderer-icon svg')
+  const webIcon = await rendererIcon.evaluate(icon => icon.outerHTML)
+  const previewRenderer = page.getByRole('combobox', { name: 'Preview renderer' })
+  await previewRenderer.selectOption('html')
+  assert.deepEqual(await previewStyles(), webStyles)
+  assert.notEqual(await rendererIcon.evaluate(icon => icon.outerHTML), webIcon)
+  await previewRenderer.selectOption('web-component')
+  assert.equal(await rendererIcon.evaluate(icon => icon.outerHTML), webIcon)
   const tabs = page.locator('#preview mde-tabs')
   const tablist = tabs.getByRole('tablist', { name: 'Code examples' })
   const htmlTab = tablist.getByRole('tab', { name: 'HTML' })
@@ -424,7 +707,7 @@ try {
     await exportPage.goto(pathToFileURL(file).href, {
       waitUntil: 'domcontentloaded',
     })
-    await exportPage.locator('#document mde-heading h1').waitFor()
+    await exportPage.locator('#document[data-mde-ready] h1').first().waitFor()
     return exportPage
   }
 
@@ -432,7 +715,7 @@ try {
   const exportedHtml = await readFile(standaloneFile, 'utf8')
   assert.match(exportedHtml, /^<!doctype html>/)
   assert.match(exportedHtml, /Interactive blocks/)
-  assert.match(exportedHtml, /mde-tabs/)
+  assert.ok(Buffer.byteLength(exportedHtml) < 600_000, 'Component tour export should omit unused packages')
   assert.doesNotMatch(exportedHtml, /<script[^>]+src=|<link[^>]+stylesheet/)
   assert.equal(exportedHtml.match(/<\/script>/gi).length, 1)
   const exportPage = await openExport(standaloneFile)
@@ -537,6 +820,138 @@ try {
   await draftExport.locator('mde-ui-disclosure summary').click()
   assert.equal(await draftExport.locator('mde-ui-kbd:visible').count(), 2)
   await draftExport.close()
+
+  const rendererPicker = page.getByRole('combobox', { name: 'Preview renderer' })
+  assert.equal(await rendererPicker.inputValue(), 'web-component')
+  await rendererPicker.selectOption('html')
+  const htmlPreview = page.locator('#preview > article.mde-document')
+  await htmlPreview.locator('summary').click()
+  assert.equal(await htmlPreview.locator('kbd:visible').count(), 2)
+  assert.equal(await page.locator('#preview mde-document').count(), 0)
+  await uiCheckbox.uncheck()
+  await page.getByText('4 directive issues', { exact: true }).waitFor()
+  await uiCheckbox.check()
+  assert.equal(await rendererPicker.inputValue(), 'html')
+  assert.equal((await page.locator('.cm-line').allTextContents()).join('\n'), uiDraft)
+  const htmlExport = await openExport(await downloadHtml())
+  await htmlExport.locator('#document > article.mde-document summary').click()
+  assert.equal(await htmlExport.locator('kbd:visible').count(), 2)
+  await htmlExport.close()
+  const emailLoading = page.locator('#email-loading')
+  await page.route(/\/playground\/email\.js(?:\?|$)/, async (route) => {
+    await emailLoading.waitFor({ state: 'visible' })
+    await route.continue()
+  }, { times: 1 })
+  await rendererPicker.selectOption('mjml')
+  const emailFrame = page.frameLocator('#preview iframe')
+  await emailFrame.getByText('How do I save?', { exact: true }).waitFor()
+  await emailLoading.waitFor({ state: 'hidden' })
+  await page.locator('.cm-content').fill(emailTabsSource)
+  const npmPanel = emailFrame.getByText('Install with npm.', { exact: true })
+  const pnpmPanel = emailFrame.getByText('Install with pnpm.', { exact: true })
+  await npmPanel.waitFor({ state: 'attached' })
+  assert.equal(await npmPanel.isVisible(), false)
+  await emailFrame.getByText('npm', { exact: true }).click()
+  await npmPanel.waitFor()
+  await emailFrame.getByText('Offline', { exact: true }).waitFor()
+  assert.equal(await pnpmPanel.isVisible(), false)
+  await emailFrame.locator('html').evaluate((root) => {
+    root.querySelectorAll('style').forEach((style) => style.remove())
+  })
+  await pnpmPanel.waitFor()
+  assert.equal(await npmPanel.isVisible(), true)
+  await page.locator('.cm-content').fill('# Newsletter\n\n::: button {title="Read now" href="https://example.org/news"}\n:::')
+  await emailFrame.getByRole('link', { name: 'Read now' }).waitFor()
+  const codeDialog = page.getByRole('dialog', { name: 'Generated code' })
+  const codeViewer = page.getByRole('button', { name: 'View generated code' })
+  async function readGeneratedCode(dialog) {
+    await dialog.locator('#copy-generated-code:enabled').waitFor()
+    return dialog.locator('#generated-code-source .cm-editor').evaluate(async element => {
+      const { EditorView } = await import('/node_modules/.vite/deps/@codemirror_view.js')
+      return EditorView.findFromDOM(element).state.doc.toString()
+    })
+  }
+  for (const [button, extension] of [['#downloadMjml', 'mjml'], ['#downloadHtml', 'html']]) {
+    await codeViewer.click()
+    await codeDialog.getByRole('combobox', { name: 'Code format' }).selectOption(extension)
+    const arrow = await codeDialog.locator('.select-picker-chevron').boundingBox()
+    const picker = await codeDialog.getByRole('combobox', { name: 'Code format' }).boundingBox()
+    assert.equal(arrow.width, 16)
+    assert.ok(Math.abs(picker.x + picker.width - arrow.x - arrow.width - 10) < 1)
+    const displayedCode = await readGeneratedCode(codeDialog)
+    assert.ok(await codeDialog.locator('.cm-content span').count() > 0)
+    await page.keyboard.press('Escape')
+    await codeDialog.waitFor({ state: 'hidden' })
+    const downloading = page.waitForEvent('download')
+    await page.locator(button).click()
+    const download = await downloading
+    assert.equal(download.suggestedFilename(), 'mde-email.' + extension)
+    const result = await readFile(await download.path(), 'utf8')
+    assert.equal(displayedCode, result)
+    assert.match(result, /Read now/)
+    assert.match(result, extension === 'mjml' ? /<mj-button/ : /<html/i)
+    assert.doesNotMatch(result, /<script|<mde-/i)
+  }
+  await page.locator('.cm-content').fill(uiDraft)
+  await rendererPicker.selectOption('html')
+  assert.equal(await codeViewer.isVisible(), true)
+  await chooseExample('Product update email')
+  assert.equal(await rendererPicker.inputValue(), 'mjml')
+  await emailFrame.getByRole('link', { name: 'Explore what’s new' }).waitFor()
+  for (const [mode, selector] of [
+    ['web-component', '#preview mde-button'],
+    ['html', '#preview article .mde-button'],
+    ['tailwind', '#preview article[data-mde-renderer="tailwind"] .mde-button'],
+  ]) {
+    await rendererPicker.selectOption(mode)
+    const action = page.locator(selector).getByRole('link', { name: 'Explore what’s new' })
+    await action.waitFor()
+    assert.equal(await action.getAttribute('href'), 'https://example.com/fieldnote/updates/june')
+    await codeViewer.click()
+    const markupDialog = page.getByRole('dialog', {
+      name: { html: 'HTML markup', tailwind: 'Tailwind CSS markup', 'web-component': 'Web Components markup' }[mode],
+    })
+    const markup = await readGeneratedCode(markupDialog)
+    assert.ok(markup.startsWith(mode === 'web-component' ? '<mde-document' : '<article'))
+    assert.match(markup, /Explore what’s new/)
+    if (mode === 'tailwind') assert.match(markup, /tw:font-extrabold!/)
+    assert.match(markup, /\n +<[^>]+>/)
+    assert.equal(await markupDialog.locator('#generated-code-format').isVisible(), false)
+    await page.keyboard.press('Escape')
+  }
+  await chooseExample('Workshop invitation email')
+  await emailFrame.getByRole('link', { name: 'Reserve my seat' }).waitFor()
+  await rendererPicker.selectOption('html')
+  await page.locator('.cm-content').fill('# Buttons\n\n::: button {href="#buttons"}\nBack to heading\n:::\n\n::: button {title="Unsafe destination" href="javascript:alert(1)"}\n:::')
+  const buttons = page.locator('#preview article .mde-button')
+  assert.equal(await buttons.getByRole('link', { name: 'Back to heading' }).getAttribute('href'), '#buttons')
+  assert.equal(await buttons.getByRole('link', { name: 'Unsafe destination' }).count(), 0)
+  await buttons.getByText('Unsafe destination').waitFor()
+  await chooseExample('Sales dashboard')
+  assert.equal(await rendererPicker.inputValue(), 'html')
+  await rendererPicker.selectOption('tailwind')
+  const tailwindPreview = page.locator('#preview article[data-mde-renderer="tailwind"]')
+  await tailwindPreview.getByRole('combobox', { name: 'Month' }).selectOption({ label: '2026-06' })
+  assert.equal(await tailwindPreview.locator('.mde-ui-data-table tbody tr').count(), 4)
+  const tailwindFile = await downloadHtml()
+  const tailwindSource = await readFile(tailwindFile, 'utf8')
+  assert.match(tailwindSource, /<main id="document">\n<article/)
+  const staticExport = await browser.newPage({ javaScriptEnabled: false })
+  await staticExport.goto(pathToFileURL(tailwindFile).href)
+  const staticHeading = staticExport.locator('#document article[data-mde-renderer="tailwind"] h1')
+  await staticHeading.waitFor()
+  assert.equal(await staticHeading.evaluate(heading => getComputedStyle(heading).fontWeight), '800')
+  await staticExport.close()
+  const tailwindExport = await openExport(tailwindFile)
+  const tailwindHeading = tailwindExport.locator('article[data-mde-renderer="tailwind"] h1')
+  assert.equal(await tailwindHeading.evaluate(heading => getComputedStyle(heading).fontWeight), '800')
+  await tailwindExport.close()
+  await rendererPicker.selectOption('html')
+  await htmlPreview.getByRole('combobox', { name: 'Month' }).selectOption({ label: '2026-06' })
+  assert.equal(await htmlPreview.locator('.mde-ui-data-table tbody tr').count(), 4)
+  await rendererPicker.selectOption('web-component')
+  await page.locator('#preview mde-ui-dashboard').waitFor()
+  assert.equal(await htmlPreview.count(), 0)
   await chooseExample('Forms & Dialogs')
   const form = page.getByRole('form', { name: 'Contact form' })
   await form.waitFor()
@@ -1527,7 +1942,11 @@ try {
 
   await chooseExample('Math & diagrams')
   await page.locator('mde-math .katex').first().waitFor()
-  const mathExport = await openExport(await downloadHtml())
+  await page.locator('mde-mermaid svg').first().waitFor()
+  const mathFile = await downloadHtml()
+  const mathHtml = await readFile(mathFile, 'utf8')
+  assert.ok(Buffer.byteLength(mathHtml) < 1_000_000, 'Rendered diagram should travel without Mermaid')
+  const mathExport = await openExport(mathFile)
   await mathExport.locator('mde-math .katex').first().waitFor()
   for (const view of [page, mathExport]) {
     const svg = view.locator('mde-mermaid svg').first()
@@ -1688,6 +2107,10 @@ try {
   await chooseExample('Demo calculator')
   await page.click('[data-mode=preview].mode')
   await assertPlaygroundFillsViewport()
+  assert(await page.locator('#output > header').evaluate(header => header.scrollWidth <= header.clientWidth))
+  await rendererPicker.selectOption('html')
+  await htmlPreview.getByRole('button', { name: 'Run demo', exact: true }).waitFor()
+  await rendererPicker.selectOption('web-component')
   assert.equal(await page.locator('#diagnostics').isHidden(), true)
   await demo.getByRole('button', { name: 'Run demo', exact: true }).click()
   await demo.getByRole('button', { name: 'Phone', exact: true }).click()

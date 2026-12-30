@@ -23,7 +23,9 @@ Choose `light`, `dark`, or `ocean` via `render(..., { theme })` or the theme tog
 
 Pick a theme and click **Export .html** in the Playground. Double-click `mde-document.html` to open it in a browser, share it with others, or upload it as a single file to any static host.
 
-The exported HTML embeds CSS, JavaScript, math fonts, and the bundled images for the **Media & details** example. Themes, sample plugins, tabs, tables, math, diagrams, and demos all work when opened directly from disk. External image URLs still load from their origin, while other relative image paths resolve relative to the HTML file's location. Checklist state starts from the exported Markdown and persists when the browser allows `localStorage`.
+In **HTML** and **Tailwind CSS** modes, the export includes formatted document markup and inline styles. Open the file to read the rendered page, or view its source to copy the markup. The bundled JavaScript enables interactive features such as tabs and filters. The export includes math fonts and syntax highlighting when the document uses them. If the preview has finished drawing the Mermaid diagrams, the export embeds their SVG and keeps the zoom controls. It includes Mermaid itself when a diagram is still rendering, or when custom JavaScript can create diagrams after the page opens.
+
+Open the file directly from disk with a current browser that supports module import maps and gzip decompression. The export includes referenced media from the Playground examples. External image URLs still load from their origin, while other relative image paths resolve relative to the HTML file's location. Checklist state persists when the browser allows `localStorage`.
 
 ## Publishing Playground and Docs on GitHub Pages
 

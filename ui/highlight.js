@@ -51,10 +51,14 @@ export const highlightPlugin = createHighlightPlugin(
 
 export const paragraphPlugin = {
   name: 'mde-ui-paragraph',
-  setup({ overrideComponent }) {
-    overrideComponent('mde-paragraph', (paragraph) => {
+  setup({ overrideComponent, afterRender }) {
+    function accent(paragraph) {
       paragraph.style.borderInlineStart = '3px solid var(--mde-accent, #7047e9)'
       paragraph.style.paddingInlineStart = '0.75em'
+    }
+    overrideComponent('mde-paragraph', accent)
+    afterRender(({ root }) => {
+      if (root.localName === 'article') root.querySelectorAll('p').forEach(accent)
     })
   },
 }

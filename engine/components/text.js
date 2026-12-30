@@ -5,8 +5,7 @@ import { renderStatusStyles, startRender } from './render-status.js'
 
 for (const name of ['document', 'paragraph', 'list', 'task-list'])
   defineComponent(name)
-defineComponent('details', (host) => {
-  const details = host.querySelector('details')
+export function initializeDetails(host, details) {
   if (!details) return
   let open = details.open
   details.addEventListener('toggle', () => {
@@ -17,32 +16,37 @@ defineComponent('details', (host) => {
       title: details.querySelector('summary')?.textContent.trim() ?? '',
     })
   })
-})
+}
+defineComponent('details', (host) =>
+  initializeDetails(host, host.querySelector('details')),
+)
 for (const name of ['link', 'task-item'])
   defineComponent(name, undefined, ':host{display:inline}')
+export async function initializeMath(host, shadowRoot) {
+  const source = host.textContent
+  const displayMode = host.hasAttribute('display')
+  const pending = startRender(host, shadowRoot, 'equation', {
+    inline: !displayMode,
+  })
+  try {
+    const { default: katex } = await import('../katex-renderer.js')
+    const rendered = host.ownerDocument.createElement('span')
+    katex.render(source, rendered, {
+      displayMode,
+      trust: false,
+      throwOnError: true,
+      maxSize: 20,
+    })
+    host.replaceChildren(...rendered.childNodes)
+    pending.complete()
+  } catch {
+    pending.fail('Equation unavailable')
+  }
+}
+
 defineComponent(
   'math',
-  async (host, shadowRoot) => {
-    const source = host.textContent
-    const displayMode = host.hasAttribute('display')
-    const pending = startRender(host, shadowRoot, 'equation', {
-      inline: !displayMode,
-    })
-    try {
-      const { default: katex } = await import('../katex-renderer.js')
-      const rendered = host.ownerDocument.createElement('span')
-      katex.render(source, rendered, {
-        displayMode,
-        trust: false,
-        throwOnError: true,
-        maxSize: 20,
-      })
-      host.replaceChildren(...rendered.childNodes)
-      pending.complete()
-    } catch {
-      pending.fail('Equation unavailable')
-    }
-  },
+  initializeMath,
   `:host{display:inline}:host([display]){display:block}${renderStatusStyles}`,
 )
 defineComponent(

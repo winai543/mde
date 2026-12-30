@@ -48,11 +48,14 @@ viewer.markdown = '# Updated document'
 | --- | --- |
 | `src` | URL of a Markdown file |
 | `markdown` | JavaScript property accepting a string or `null` |
+| `renderer` | Defaults to `web-component`. Use `renderer="html"` for native HTML or `renderer="tailwind"` to add [Tailwind CSS utilities](engine.md#rendering-with-tailwind-css). |
 | `theme` | `light`, `dark`, or `ocean` |
 | `anchor-prefix` | Prefix for heading IDs and internal links |
 | `task-storage-key` | Enables checklist persistence under the given document key |
 | `ui` | Enables the [MDE UI](ui.md) plugin suite when present |
 | `allow-form-requests` | Used with `ui` to allow documents to call APIs and redirect after form submission |
+
+The Tailwind renderer ships its compiled CSS. A Vite app can use `<mde-viewer renderer="tailwind">` with its existing CSS pipeline.
 
 Markdown source precedence is `markdown` → `src` → `<script type="text/markdown">` inside the viewer.
 

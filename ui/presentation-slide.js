@@ -1,3 +1,4 @@
+import { uiTag } from './html.js'
 import { component, directive, fillText } from './component.js'
 
 export const slideTag = 'mde-ui-slide'
@@ -156,7 +157,7 @@ const Slide = component(
     fillText(root, { h2: title, '.subtitle': subtitle })
     root.querySelector('header').hidden = !title && !subtitle
     for (const notes of host.children)
-      if (notes.localName === notesTag) notes.slot = 'speaker-notes'
+      if (uiTag(notes) === notesTag) notes.slot = 'speaker-notes'
   },
 )
 

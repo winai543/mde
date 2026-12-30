@@ -1,3 +1,7 @@
+import DOMPurify from 'dompurify'
+import { getDiagramSnapshot } from '../engine/components/mermaid.js'
+import { exportFeatures } from './export-features.js'
+
 const bundledMedia = {
   'lake.svg': 'image/svg+xml',
   'media/pulse.ogg': 'audio/ogg',
@@ -10,12 +14,47 @@ const bundledMedia = {
 
 export async function createHtmlExport(
   source,
-  { title, theme, plugins, ui, allowDemos, script = '' },
+  {
+    title,
+    theme,
+    renderer = 'web-component',
+    plugins,
+    ui,
+    allowDemos,
+    script = '',
+    root,
+  },
 ) {
+  const snapshot = root?.matches('article.mde-document') && ['html', 'tailwind'].includes(renderer)
+    ? DOMPurify.sanitize(root.outerHTML, {
+        RETURN_DOM_FRAGMENT: true,
+        FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'template'],
+      }).firstElementChild
+    : null
   const appBase = new URL(import.meta.env.BASE_URL, location.href)
-  const [runtime, styles, assets] = await Promise.all([
-    fetchExportFile(new URL('export-assets/mde.js', appBase)),
-    fetchExportFile(new URL('export-assets/mde.css', appBase)),
+  const snapshots =
+    !script.trim() && root
+      ? Array.from(
+          root.querySelectorAll(exportFeatures.mermaid.selector),
+          getDiagramSnapshot,
+        )
+      : []
+  const diagrams = snapshots.every(Boolean) ? snapshots : []
+  // Custom JavaScript can add components after the document first renders.
+  const features = Object.entries(exportFeatures)
+    .filter(
+      ([, { selector }]) =>
+        !root || script.trim() || root.querySelector(selector),
+    )
+    .filter(([name]) => name !== 'mermaid' || !diagrams.length)
+    .map(([name]) => name)
+  const [packages, assets] = await Promise.all([
+    Promise.all(
+      ['mde', ...features].map(async (name) => [
+        name,
+        await fetchExportFile(new URL(`export-assets/${name}.pack`, appBase)),
+      ]),
+    ),
     Promise.all(
       Object.entries(bundledMedia)
         .filter(([path]) => source.includes(path))
@@ -25,6 +64,28 @@ export async function createHtmlExport(
         ]),
     ),
   ])
+  let markup = ''
+  let embeddedStyles = ''
+  if (snapshot) {
+    const media = new Map(assets)
+    for (const element of snapshot.querySelectorAll('[src], [poster]')) {
+      for (const attribute of ['src', 'poster']) {
+        const value = element.getAttribute(attribute)
+        const asset = media.get(value?.replace(/^\.?\//, ''))
+        if (asset) element.setAttribute(attribute, asset)
+      }
+    }
+    const source = snapshot.outerHTML
+    const { formatMarkup } = await import('./generated-code.js')
+    markup = await formatMarkup(source).catch(() => source)
+    const styles = await Promise.all(packages.map(async ([, packed]) => {
+      const bytes = Uint8Array.from(atob(packed), char => char.charCodeAt(0))
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+      return (await new Response(stream).json()).styles
+    }))
+    embeddedStyles = styles.join('\n').replace(/<(?=\/style)/gi, '\\3c ')
+  }
+
   const pageColors = {
     light: 'background: #fff; color-scheme: light;',
     dark: 'background: #181923; color-scheme: dark;',
@@ -44,20 +105,39 @@ export async function createHtmlExport(
     <meta name="referrer" content="no-referrer">
     <title>${escapeHtml(title)}</title>
     <style>
-      ${styles}
       html { ${pageColors[theme] ?? pageColors.light} }
       body { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
       @media (max-width: 600px) { body { padding: 20px 14px; } }
     </style>
+    ${embeddedStyles ? '<style>\n' + embeddedStyles + '\n</style>' : ''}
   </head>
   <body>
-    <main id="document"></main>
+    <main id="document">${markup ? '\n' + markup + '\n    ' : ''}</main>
     <script type="module">
-      const runtime = new Blob([${scriptString(runtime)}], { type: 'text/javascript' })
-      const runtimeUrl = URL.createObjectURL(runtime)
+      const packages = ${scriptString(Object.fromEntries(packages))}
+      const imports = {}
+      let runtimeUrl
       try {
-        const { ${factory}, mdeAlert, mdeConfirm, mdePrompt } = await import(runtimeUrl)
-        const engine = ${factory}(${plugins ? scriptString({ ui }) : ''})
+        await Promise.all(Object.entries(packages).map(async ([name, packed]) => {
+          const bytes = Uint8Array.from(atob(packed), char => char.charCodeAt(0))
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+          const { script, styles } = await new Response(stream).json()
+          if (styles && !${Boolean(snapshot)}) {
+            const style = document.createElement('style')
+            style.textContent = styles
+            document.head.append(style)
+          }
+          const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))
+          if (name === 'mde') runtimeUrl = url
+          else imports['mde-export/' + name] = url
+        }))
+        const map = document.createElement('script')
+        map.type = 'importmap'
+        map.textContent = JSON.stringify({ imports })
+        document.head.append(map)
+        const { ${factory}, htmlRenderer, tailwindRenderer, mdeAlert, mdeConfirm, mdePrompt, loadDiagramSnapshots } = await import(runtimeUrl)
+        loadDiagramSnapshots(${scriptString(diagrams)})
+        const engine = ${factory}(${plugins ? scriptString({ ui }) : ''}).use(htmlRenderer).use(tailwindRenderer)
         const assets = ${scriptString(Object.fromEntries(assets))}
         if (Object.keys(assets).length) {
           engine.use({
@@ -75,7 +155,7 @@ export async function createHtmlExport(
                     image.closest('mde-image')?.setAttribute('src', src)
                   }
                 }
-                for (const media of root.querySelectorAll('mde-ui-audio,mde-ui-video,mde-ui-picture,mde-ui-file,mde-ui-track,mde-ui-source')) {
+                for (const media of root.querySelectorAll('mde-ui-audio,mde-ui-video,mde-ui-picture,mde-ui-file,mde-ui-track,mde-ui-source,[data-mde-ui]')) {
                   for (const attribute of ['src', 'poster']) {
                     const value = media.dataset[attribute]
                     const src = value && embedded(value)
@@ -90,6 +170,7 @@ export async function createHtmlExport(
         const root = engine.render(${scriptString(source)}, preview, ${scriptString(
           {
             theme,
+            renderer,
             taskStorageKey,
             allowDemos,
             allowFormRequests: true,
@@ -114,8 +195,14 @@ export async function createHtmlExport(
             userScript,
           )(preview, root, on, log, controller.signal, mdeAlert, mdeConfirm, mdePrompt)
         }
+        preview.dataset.mdeReady = ''
+      } catch (error) {
+        const preview = document.querySelector('#document')
+        if (!preview.firstElementChild)
+          preview.textContent = 'Unable to open this exported document.'
+        throw error
       } finally {
-        URL.revokeObjectURL(runtimeUrl)
+        if (runtimeUrl) URL.revokeObjectURL(runtimeUrl)
       }
     </script>
   </body>

@@ -1,3 +1,4 @@
+import { localId } from './html.js'
 import { component, directive, fillText } from './component.js'
 import { aggregates } from './dashboard-data.js'
 import {
@@ -107,8 +108,17 @@ const Dashboard = component(
     const { title, description } = host.dataset
     fillText(root, { h2: title, p: description })
     root.querySelector('header').hidden = !title && !description
-    if (title)
-      root.querySelector('section').setAttribute('aria-labelledby', 'title')
+    if (title) {
+      const heading = root.querySelector('[id=title]')
+      heading.id = localId(root, 'title')
+      root.querySelector('section').setAttribute('aria-labelledby', heading.id)
+    }
+    if (!root.host) {
+      for (const filter of host.querySelectorAll(
+        ':scope > .mde-ui-dashboard-filter',
+      ))
+        filter.slot = 'filters'
+    }
     connectDashboard(host, root)
   },
 )
@@ -133,8 +143,11 @@ const Panel = component(
   `,
   (root, { dataset: { title, description } }) => {
     fillText(root, { h3: title, p: description })
-    if (title)
-      root.querySelector('section').setAttribute('aria-labelledby', 'title')
+    if (title) {
+      const heading = root.querySelector('[id=title]')
+      heading.id = localId(root, 'title')
+      root.querySelector('section').setAttribute('aria-labelledby', heading.id)
+    }
   },
 )
 

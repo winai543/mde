@@ -1,3 +1,6 @@
+// Output plugins can recognize additional syntax for one parse only.
+export const outputDirectives = Symbol('outputDirectives')
+
 const openingPattern = /^(:{3,})[ \t]*([a-z][a-z0-9-]*)(?=[ \t{]|$)[ \t]*(.*)$/i
 const inlineNamePattern = /^:([a-z][a-z0-9-]*)\[/i
 const inlinePattern = /^:([a-z][a-z0-9-]*)\[((?:\\[^\n]|[^\\\[\]\n])*)\]/i
@@ -21,6 +24,10 @@ export const builtInBlockDirectives = new Map([
   ['steps', { tag: 'mde-steps', attributes: { label: {} } }],
   ['step', { tag: 'mde-step', attributes: { title: { required: true } } }],
   ['demo', { tag: 'mde-demo', attributes: { title: {} } }],
+  [
+    'button',
+    { tag: 'mde-button', attributes: { title: {}, href: { required: true } } },
+  ],
 ])
 
 function report(env, name, code, line, message) {
@@ -146,6 +153,7 @@ export function installDirectives(
   const renderOpening = ({ tag, meta }) =>
     '<' +
     tag +
+    ` data-mde-source-line="${meta.line}"` +
     Array.from(
       meta.attributes,
       ([key, value]) => ` data-${key}="${escapeHtml(value)}"`,
@@ -169,7 +177,11 @@ export function installDirectives(
         if (tokens[index - 1]?.type === 'paragraph_open') {
           for (const [offset, text] of lines.entries()) {
             const name = text.trim().match(openingPattern)?.[2]
-            if (name && !blockDirectives.has(name))
+            if (
+              name &&
+              !blockDirectives.has(name) &&
+              !state.env[outputDirectives]?.block.has(name)
+            )
               report(
                 state.env,
                 name,
@@ -199,7 +211,9 @@ export function installDirectives(
       const match = readLine(state, startLine).trimEnd().match(openingPattern)
       if (!match) return false
       const [, marker, name, source] = match
-      const definition = blockDirectives.get(name)
+      const definition =
+        blockDirectives.get(name) ??
+        state.env[outputDirectives]?.block.get(name)
       const line = startLine + 1
       if (!definition) return false
       if (silent) return true
@@ -224,7 +238,7 @@ export function installDirectives(
       const open = state.push('mde_directive_open', definition.tag, 1)
       open.block = true
       open.map = [startLine, closing.line]
-      open.meta = { name, attributes }
+      open.meta = { name, attributes, line }
       const oldParent = state.parentType
       const oldLineMax = state.lineMax
       state.parentType = 'container'
@@ -260,7 +274,9 @@ export function installDirectives(
       const input = state.src.slice(state.pos, state.posMax)
       const name = input.match(inlineNamePattern)?.[1]
       if (!name) return false
-      const definition = inlineDirectives.get(name)
+      const definition =
+        inlineDirectives.get(name) ??
+        state.env[outputDirectives]?.inline.get(name)
       const context = inlineLines.get(state.env)
       const line = context ? sourceLine(context, state.pos) : 1
       if (!definition) {
@@ -307,7 +323,7 @@ export function installDirectives(
       if (!attributes) return false
       length += source.length
       const token = state.push('mde_inline_directive', definition.tag, 0)
-      token.meta = { attributes }
+      token.meta = { name, attributes, line }
       token.children = []
       state.md.inline.parse(content, state.md, state.env, token.children)
       state.pos += length

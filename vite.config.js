@@ -23,6 +23,7 @@ function serveMarkdownReader(server) {
 }
 
 export default defineConfig({
+  optimizeDeps: { include: ['mjml-browser'] },
   plugins: [
     {
       name: 'mde-document-reader',

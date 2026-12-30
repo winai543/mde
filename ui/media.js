@@ -1,10 +1,12 @@
+import { uiTag, localId } from './html.js'
 import { component, directive, emitUiEvent } from './component.js'
 import { controlStyles } from './form-controls.css.js'
 import { galleryPlugin } from './media-gallery.js'
 
 const mediaBases = new WeakMap()
-const mediaTags =
-  'mde-ui-audio,mde-ui-video,mde-ui-picture,mde-ui-embed,mde-ui-file'
+const mediaTags = ['audio', 'video', 'picture', 'embed', 'file']
+  .map((name) => 'mde-ui-' + name + ', .mde-ui-' + name)
+  .join(', ')
 const booleanOption = { values: ['true', 'false'] }
 const sourceOption = { required: true }
 const dataMedia = {
@@ -176,17 +178,17 @@ function createMediaRoot(root, host, title) {
   const caption = root.querySelector('figcaption')
   caption.textContent = host.dataset.caption || ''
   caption.hidden = !caption.textContent
-  if (host.localName === 'mde-ui-file')
+  if (uiTag(host) === 'mde-ui-file')
     root.querySelector('figure').after(root.querySelector('.actions'))
   const slot = root.querySelector('slot')
   const updateBody = () => {
-    slot.parentElement.hidden = !slot
-      .assignedNodes()
-      .some((node) =>
-        node.nodeType === Node.ELEMENT_NODE
-          ? !node.matches('mde-ui-source, mde-ui-track, [hidden]')
-          : node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
-      )
+    slot.parentElement.hidden = !(
+      root.host ? slot.assignedNodes() : Array.from(host.childNodes)
+    ).some((node) =>
+      node.nodeType === Node.ELEMENT_NODE
+        ? !node.matches('mde-ui-source, mde-ui-track, [hidden]')
+        : node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+    )
   }
   slot.addEventListener('slotchange', updateBody)
   updateBody()
@@ -238,14 +240,14 @@ function mediaUrl(host, value, kind) {
   return null
 }
 
-function addLink(host, href, label, download) {
-  const link = host.ownerDocument.createElement('a')
+function addLink(root, href, label, download) {
+  const link = root.ownerDocument.createElement('a')
   link.href = href
   link.textContent = label
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
   if (download !== undefined) link.download = download
-  host.shadowRoot.querySelector('.actions').append(link)
+  root.querySelector('.actions').append(link)
   return link
 }
 
@@ -261,20 +263,26 @@ function playback(kind) {
 
     connectedCallback() {
       if (this.shadowRoot) return
-      const root = this.attachShadow({ mode: 'open' })
-      const doc = this.ownerDocument
-      const messages = messagesFor(this)
-      const settings = this.dataset
-      createMediaRoot(root, this, settings.title)
+      this.#player = this.constructor.initialize(
+        this,
+        this.attachShadow({ mode: 'open' }),
+      )
+    }
+
+    static initialize(host, root, signal) {
+      const doc = host.ownerDocument
+      const messages = messagesFor(host)
+      const settings = host.dataset
+      createMediaRoot(root, host, settings.title)
       const status = root.querySelector('.status')
-      const sources = Array.from(this.children)
-        .filter((child) => child.localName === 'mde-ui-source')
+      const sources = Array.from(host.children)
+        .filter((child) => uiTag(child) === 'mde-ui-source')
         .map((child) => ({
-          src: mediaUrl(this, child.dataset.src, kind),
+          src: mediaUrl(host, child.dataset.src, kind),
           type: child.dataset.type,
         }))
       sources.push({
-        src: mediaUrl(this, settings.src, kind),
+        src: mediaUrl(host, settings.src, kind),
         type: settings.type,
       })
       const playable = sources.filter(({ src }) => src)
@@ -283,7 +291,7 @@ function playback(kind) {
         return
       }
 
-      const player = (this.#player = doc.createElement(kind))
+      const player = doc.createElement(kind)
       player.controls = true
       player.preload = settings.preload || 'metadata'
       player.autoplay = settings.autoplay === 'true'
@@ -299,7 +307,7 @@ function playback(kind) {
         player.crossOrigin = settings.crossorigin
       if (kind === 'video') {
         player.playsInline = true
-        const poster = mediaUrl(this, settings.poster, 'picture')
+        const poster = mediaUrl(host, settings.poster, 'picture')
         if (poster) player.poster = poster
       }
       player.append(doc.createTextNode(messages.unsupported))
@@ -310,7 +318,7 @@ function playback(kind) {
         if (failed) return
         failed = true
         status.textContent = messages.failed
-        report(this, kind, 'error', activeSrc(), player)
+        report(host, kind, 'error', activeSrc(), player)
       }
       const failedSources = new Set()
       for (const { src, type } of playable) {
@@ -323,9 +331,9 @@ function playback(kind) {
         })
         player.append(source)
       }
-      for (const descriptor of this.children) {
-        if (descriptor.localName !== 'mde-ui-track') continue
-        const trackSrc = mediaUrl(this, descriptor.dataset.src, 'track')
+      for (const descriptor of host.children) {
+        if (uiTag(descriptor) !== 'mde-ui-track') continue
+        const trackSrc = mediaUrl(host, descriptor.dataset.src, 'track')
         if (!trackSrc) continue
         const track = doc.createElement('track')
         track.kind = descriptor.dataset.kind || 'captions'
@@ -340,22 +348,24 @@ function playback(kind) {
       const fallback = playable[0].src
       const directLink = fallback.startsWith('data:')
         ? undefined
-        : addLink(this, fallback, messages.open)
+        : addLink(root, fallback, messages.open)
       player.addEventListener('loadedmetadata', () => {
         failed = false
         failedSources.clear()
         status.textContent = ''
         if (directLink && !activeSrc().startsWith('data:'))
           directLink.href = activeSrc()
-        report(this, kind, 'ready', activeSrc(), player)
+        report(host, kind, 'ready', activeSrc(), player)
       })
       player.addEventListener('error', fail)
       for (const action of ['play', 'pause', 'ended']) {
         player.addEventListener(action, () => {
-          if (this.isConnected) report(this, kind, action, activeSrc(), player)
+          if (host.isConnected) report(host, kind, action, activeSrc(), player)
         })
       }
       root.querySelector('.content').append(player)
+      signal?.addEventListener('abort', () => player.pause(), { once: true })
+      return player
     }
 
     disconnectedCallback() {
@@ -377,7 +387,7 @@ const Picture = component('', (root, host) => {
 
   const picture = doc.createElement('picture')
   for (const descriptor of host.children) {
-    if (descriptor.localName !== 'mde-ui-source') continue
+    if (uiTag(descriptor) !== 'mde-ui-source') continue
     const candidate = mediaUrl(host, descriptor.dataset.src, 'picture')
     if (!candidate) continue
     const source = doc.createElement('source')
@@ -453,36 +463,41 @@ class Embed extends HTMLElement {
       if (this.dataset.open === 'true') this.#open?.()
       return
     }
-    const root = this.attachShadow({ mode: 'open' })
-    const doc = this.ownerDocument
-    const settings = this.dataset
-    const messages = messagesFor(this)
-    createMediaRoot(root, this, settings.title)
-    const href = mediaUrl(this, settings.src, 'embed')
-    const src = href && embedSource(this, href)
+    const controls = Embed.initialize(this, this.attachShadow({ mode: 'open' }))
+    this.#open = controls?.open
+    this.#close = controls?.close
+  }
+
+  static initialize(host, root, signal) {
+    const doc = host.ownerDocument
+    const settings = host.dataset
+    const messages = messagesFor(host)
+    createMediaRoot(root, host, settings.title)
+    const href = mediaUrl(host, settings.src, 'embed')
+    const src = href && embedSource(host, href)
     if (!src) {
       root.querySelector('.status').textContent = messages.missing
       return
     }
-    addLink(this, href, messages.view)
+    addLink(root, href, messages.view)
     const content = root.querySelector('.content')
     const toggle = doc.createElement('button')
     toggle.type = 'button'
     toggle.className = 'embed-toggle'
     toggle.textContent = settings.loadLabel || messages.load
     toggle.setAttribute('aria-expanded', 'false')
-    content.id = 'frame'
+    content.id = localId(root, 'frame')
     toggle.setAttribute('aria-controls', content.id)
     root.querySelector('.actions').prepend(toggle)
 
     let frame
-    this.#close = () => {
+    const close = () => {
       frame?.remove()
       frame = undefined
       toggle.textContent = settings.loadLabel || messages.load
       toggle.setAttribute('aria-expanded', 'false')
     }
-    this.#open = () => {
+    const open = () => {
       if (frame) return
       frame = doc.createElement('iframe')
       frame.title = settings.title || 'Embedded media'
@@ -510,15 +525,17 @@ class Embed extends HTMLElement {
       content.append(frame)
       toggle.textContent = settings.closeLabel || messages.unload
       toggle.setAttribute('aria-expanded', 'true')
-      report(this, 'embed', 'load', src)
+      report(host, 'embed', 'load', src)
     }
     toggle.addEventListener('click', () => {
       if (frame) {
-        this.#close()
-        report(this, 'embed', 'unload', src)
-      } else this.#open()
+        close()
+        report(host, 'embed', 'unload', src)
+      } else open()
     })
-    if (settings.open === 'true') this.#open()
+    if (settings.open === 'true') open()
+    signal?.addEventListener('abort', close, { once: true })
+    return { open, close }
   }
 
   disconnectedCallback() {
@@ -535,10 +552,10 @@ const File = component('', (root, host) => {
     return
   }
   if (!href.startsWith('data:'))
-    addLink(host, href, host.dataset.openLabel || messages.open)
+    addLink(root, href, host.dataset.openLabel || messages.open)
   if (host.dataset.download !== undefined && host.dataset.download !== 'false')
     addLink(
-      host,
+      root,
       href,
       host.dataset.downloadLabel || messages.download,
       host.dataset.download === 'true' ? '' : host.dataset.download,

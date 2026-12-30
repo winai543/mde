@@ -10,6 +10,7 @@ export class MdeViewer extends HTMLElement {
     'src',
     'ui',
     'theme',
+    'renderer',
     'anchor-prefix',
     'task-storage-key',
     'allow-form-requests',
@@ -21,8 +22,8 @@ export class MdeViewer extends HTMLElement {
   #scheduled = false
   #version = 0
   #request
-  #coreEngine
-  #uiEngine
+  #engines = new Map()
+  #activeEngine
   #defaultPrefix = 'mde-viewer-' + ++viewerCount + '-'
 
   /** A string overrides both src and inline Markdown. Null restores HTML configuration. */
@@ -51,6 +52,7 @@ export class MdeViewer extends HTMLElement {
 
   disconnectedCallback() {
     this.#sourceObserver.disconnect()
+    this.#activeEngine?.unmount(this.#output)
     this.#version++
     this.#cancelRequest()
   }
@@ -81,12 +83,12 @@ export class MdeViewer extends HTMLElement {
       ])
       if (this.#version !== version) return
 
-      const target = this.ownerDocument.createElement('div')
       const theme = this.getAttribute('theme')
       const env = {}
       const anchorPrefix =
         this.getAttribute('anchor-prefix') ?? this.#defaultPrefix
-      const root = engine.render(markdown, target, {
+      const root = engine.render(markdown, this.#output, {
+        renderer: this.getAttribute('renderer') ?? 'web-component',
         theme: themes.includes(theme) ? theme : undefined,
         anchorPrefix,
         taskStorageKey: this.getAttribute('task-storage-key') ?? '',
@@ -94,8 +96,7 @@ export class MdeViewer extends HTMLElement {
         assetBase: url,
         env,
       })
-      if (url) resolveAssetUrls(root, url)
-      this.#output.replaceChildren(root)
+      this.#activeEngine = engine
       this.setAttribute('aria-busy', 'false')
       emitMdeEvent(this, 'mde-render', { root, env })
     } catch (error) {
@@ -104,6 +105,7 @@ export class MdeViewer extends HTMLElement {
       const status = this.ownerDocument.createElement('p')
       status.setAttribute('role', 'status')
       status.textContent = 'Unable to render Markdown.'
+      this.#activeEngine?.unmount(this.#output)
       this.#output.replaceChildren(status)
       this.setAttribute('aria-busy', 'false')
       emitMdeEvent(this, 'mde-error', { error })
@@ -111,9 +113,24 @@ export class MdeViewer extends HTMLElement {
   }
 
   async #getEngine() {
-    if (!this.hasAttribute('ui')) return (this.#coreEngine ??= createEngine())
-    const { mdeUI } = await import('../ui/index.js')
-    return (this.#uiEngine ??= createEngine().use(mdeUI))
+    const ui = this.hasAttribute('ui')
+    const renderer = this.getAttribute('renderer') ?? 'web-component'
+    const key = String(ui) + '/' + renderer
+    if (this.#engines.has(key)) return this.#engines.get(key)
+    const engine = createEngine().use({
+      name: 'viewer-assets',
+      setup({ afterRender }) {
+        afterRender(({ root, assetBase }) => {
+          if (assetBase) resolveAssetUrls(root, assetBase)
+        })
+      },
+    })
+    if (renderer === 'html') engine.use((await import('./html-renderer.js')).htmlRenderer)
+    if (renderer === 'tailwind')
+      engine.use((await import('./tailwind-renderer.js')).tailwindRenderer)
+    if (ui) engine.use((await import('../ui/index.js')).mdeUI)
+    this.#engines.set(key, engine)
+    return engine
   }
 
   async #loadSource() {

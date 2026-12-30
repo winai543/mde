@@ -1,3 +1,4 @@
+import { localId, registerHtml, uiTag } from './html.js'
 import { registerSlides, slideTag, notesTag } from './presentation-slide.js'
 import { deckTemplate } from './presentation-template.js'
 import { openPresenter, printDeck } from './presentation-tools.js'
@@ -25,6 +26,30 @@ function titleFor(slide, index) {
 }
 
 class MdePresentation extends HTMLElement {
+  #deck
+
+  connectedCallback() {
+    this.#deck ??= new Presentation(this, this.attachShadow({ mode: 'open' }))
+    this.#deck.connect()
+  }
+
+  disconnectedCallback() {
+    this.#deck.disconnect()
+  }
+}
+
+function slideNotes(slide) {
+  if (!slide) return []
+  const view = slide.querySelector(':scope > .mde-view') ?? slide
+  return Array.from(view.children).filter((child) => uiTag(child) === notesTag)
+}
+
+class Presentation {
+  constructor(host, root) {
+    this.host = host
+    this.root = root
+  }
+
   #events
   #slides = []
   #index = 0
@@ -36,10 +61,13 @@ class MdePresentation extends HTMLElement {
   #inert = []
   #parts
 
-  connectedCallback() {
-    if (!this.shadowRoot) {
-      const root = this.attachShadow({ mode: 'open' })
+  connect() {
+    if (!this.#parts) {
+      const root = this.root
       root.innerHTML = deckTemplate
+      const hint = root.querySelector('.hint')
+      hint.id = localId(root, 'shortcuts')
+      root.querySelector('.stage').setAttribute('aria-describedby', hint.id)
       const find = (selector) => root.querySelector(selector)
       this.#parts = {
         title: find('.title'),
@@ -63,26 +91,27 @@ class MdePresentation extends HTMLElement {
       }
     }
 
-    const doc = this.ownerDocument
+    const doc = this.host.ownerDocument
     this.#events = new AbortController()
     const { signal } = this.#events
     const parts = this.#parts
-    parts.title.textContent = this.dataset.title || 'Presentation'
+    parts.title.textContent = this.host.dataset.title || 'Presentation'
     parts.slot.addEventListener('slotchange', () => this.#loadSlides(), {
       signal,
     })
-    this.shadowRoot.addEventListener(
-      'keydown',
-      (event) => this.#keyboard(event),
-      { signal },
-    )
+    this.root.addEventListener('keydown', (event) => this.#keyboard(event), {
+      signal,
+    })
     doc.addEventListener(
       'fullscreenchange',
       () => {
-        if (this.matches(':fullscreen')) {
+        if (this.host.matches(':fullscreen')) {
           this.#presenting = true
           this.#update()
-        } else if (this.#presenting && !this.hasAttribute('data-expanded')) {
+        } else if (
+          this.#presenting &&
+          !this.host.hasAttribute('data-expanded')
+        ) {
           this.#finishPresenting()
         }
       },
@@ -108,11 +137,11 @@ class MdePresentation extends HTMLElement {
     parts.print.onclick = async () => {
       if (this.#presenting) await this.#exitPresentation()
       try {
-        emitUiEvent(this, 'mde-presentation-action', {
+        emitUiEvent(this.host, 'mde-presentation-action', {
           action: 'print-request',
           index: this.#index,
         })
-        if (this.isConnected) printDeck(this)
+        if (this.host.isConnected) printDeck(this.host)
       } catch {
         this.#report('The browser could not open the print dialog.')
       }
@@ -120,21 +149,22 @@ class MdePresentation extends HTMLElement {
     this.#loadSlides()
   }
 
-  disconnectedCallback() {
+  disconnect() {
     this.#events?.abort()
     this.#presenter?.close()
     this.#presenter = undefined
     this.#presenting = false
     this.#mode = undefined
-    this.removeAttribute('data-expanded')
-    this.removeAttribute('data-controls-hidden')
+    this.host.removeAttribute('data-expanded')
+    this.host.removeAttribute('data-controls-hidden')
     this.#releaseBackground()
   }
 
   #loadSlides() {
-    const slides = this.#parts.slot
-      .assignedElements()
-      .filter((slide) => slide.localName === slideTag)
+    const children = this.root.host
+      ? this.#parts.slot.assignedElements()
+      : Array.from(this.host.children)
+    const slides = children.filter((slide) => uiTag(slide) === slideTag)
     if (
       this.#slides.length &&
       slides.length === this.#slides.length &&
@@ -150,13 +180,13 @@ class MdePresentation extends HTMLElement {
     const overview = this.#parts.overview
     overview.replaceChildren()
     slides.forEach((slide, index) => {
-      const item = this.ownerDocument.createElement('button')
+      const item = this.host.ownerDocument.createElement('button')
       item.type = 'button'
-      const number = this.ownerDocument.createElement('small')
+      const number = this.host.ownerDocument.createElement('small')
       number.textContent = `Slide ${index + 1}`
       item.append(
         number,
-        this.ownerDocument.createTextNode(titleFor(slide, index)),
+        this.host.ownerDocument.createTextNode(titleFor(slide, index)),
       )
       item.onclick = () => {
         this.#toggleOverview(false)
@@ -174,7 +204,7 @@ class MdePresentation extends HTMLElement {
   }
 
   #openHash() {
-    const hash = this.ownerDocument.defaultView.location.hash.slice(1)
+    const hash = this.host.ownerDocument.defaultView.location.hash.slice(1)
     if (!hash) return false
     let id
     try {
@@ -203,19 +233,16 @@ class MdePresentation extends HTMLElement {
       const active = i === index
       slide.toggleAttribute('data-inactive', !active)
       slide.inert = !active || this.#overview
-      for (const note of slide.children)
-        if (note.localName === notesTag)
-          note.toggleAttribute(
-            'data-visible',
-            active && this.#notes && !this.#presenting,
-          )
+      for (const note of slideNotes(slide))
+        note.toggleAttribute(
+          'data-visible',
+          active && this.#notes && !this.#presenting,
+        )
       if (active)
         parts.overview.children[i].setAttribute('aria-current', 'true')
       else parts.overview.children[i].removeAttribute('aria-current')
     })
-    const hasNotes = Array.from(activeSlide?.children ?? []).some(
-      (child) => child.localName === notesTag,
-    )
+    const hasNotes = slideNotes(activeSlide).length > 0
     parts.notes.disabled = !hasNotes || this.#presenting
     parts.notes.setAttribute(
       'aria-pressed',
@@ -227,7 +254,7 @@ class MdePresentation extends HTMLElement {
     parts.present.disabled = !total
     parts.print.disabled = !total
     parts.hideControls.hidden = !this.#presenting
-    parts.showControls.hidden = !this.hasAttribute('data-controls-hidden')
+    parts.showControls.hidden = !this.host.hasAttribute('data-controls-hidden')
     parts.previous.disabled = !total || index === 0
     parts.next.disabled = index + 1 >= total
     parts.present.textContent = this.#presenting
@@ -247,7 +274,7 @@ class MdePresentation extends HTMLElement {
       overview: this.#overview,
       notesVisible:
         this.#notes && hasNotes && !this.#presenting && !this.#overview,
-      controlsHidden: this.hasAttribute('data-controls-hidden'),
+      controlsHidden: this.host.hasAttribute('data-controls-hidden'),
     }
     const previous = this.#mode
     this.#mode = mode
@@ -255,7 +282,7 @@ class MdePresentation extends HTMLElement {
       previous &&
       Object.keys(mode).some((key) => mode[key] !== previous[key])
     )
-      emitUiEvent(this, 'mde-presentation-mode', { ...mode })
+      emitUiEvent(this.host, 'mde-presentation-mode', { ...mode })
   }
 
   #go(index, source) {
@@ -265,7 +292,7 @@ class MdePresentation extends HTMLElement {
     this.#parts.stage.scrollTop = 0
     this.#update()
     if (this.#index !== previousIndex)
-      emitUiEvent(this, 'mde-slide-change', {
+      emitUiEvent(this.host, 'mde-slide-change', {
         index: this.#index,
         previousIndex,
         total: this.#slides.length,
@@ -301,14 +328,14 @@ class MdePresentation extends HTMLElement {
     if (key === 'h') {
       if (!this.#presenting || event.repeat) return
       event.preventDefault()
-      this.#setControlsHidden(!this.hasAttribute('data-controls-hidden'))
+      this.#setControlsHidden(!this.host.hasAttribute('data-controls-hidden'))
       return
     }
     if (key === 'Escape') {
       if (this.#overview) {
         event.preventDefault()
         this.#toggleOverview(false)
-      } else if (this.#presenting && this.hasAttribute('data-expanded')) {
+      } else if (this.#presenting && this.host.hasAttribute('data-expanded')) {
         event.preventDefault()
         void this.#exitPresentation()
       }
@@ -338,16 +365,16 @@ class MdePresentation extends HTMLElement {
   async #startPresentation() {
     this.#overview = false
     this.#parts.status.hidden = true
-    if (this.requestFullscreen) {
+    if (this.host.requestFullscreen) {
       try {
-        await this.requestFullscreen()
+        await this.host.requestFullscreen()
       } catch {
         // Embedded pages and some mobile browsers require the expanded view.
       }
     }
-    if (!this.isConnected) return
-    if (!this.matches(':fullscreen')) {
-      this.setAttribute('data-expanded', '')
+    if (!this.host.isConnected) return
+    if (!this.host.matches(':fullscreen')) {
+      this.host.setAttribute('data-expanded', '')
       this.#isolateBackground()
     }
     this.#presenting = true
@@ -356,9 +383,9 @@ class MdePresentation extends HTMLElement {
   }
 
   async #exitPresentation() {
-    if (this.matches(':fullscreen')) {
+    if (this.host.matches(':fullscreen')) {
       try {
-        await this.ownerDocument.exitFullscreen()
+        await this.host.ownerDocument.exitFullscreen()
       } catch {
         this.#report('Use Escape to exit fullscreen.')
         return
@@ -369,21 +396,21 @@ class MdePresentation extends HTMLElement {
 
   #finishPresenting() {
     this.#presenting = false
-    this.removeAttribute('data-expanded')
-    this.removeAttribute('data-controls-hidden')
+    this.host.removeAttribute('data-expanded')
+    this.host.removeAttribute('data-controls-hidden')
     this.#releaseBackground()
     this.#update()
     this.#parts.present.focus({ preventScroll: true })
   }
 
   #setControlsHidden(hidden) {
-    this.toggleAttribute('data-controls-hidden', hidden)
+    this.host.toggleAttribute('data-controls-hidden', hidden)
     this.#update()
     this.#parts.stage.focus({ preventScroll: true })
   }
 
   #isolateBackground() {
-    for (let branch = this; branch;) {
+    for (let branch = this.host; branch;) {
       const parent = branch.parentNode
       if (!parent || parent.nodeType === 9) break
       for (const sibling of parent.children) {
@@ -404,7 +431,7 @@ class MdePresentation extends HTMLElement {
   #openPresenter() {
     this.#parts.status.hidden = true
     if (!this.#presenter || this.#presenter.closed) {
-      this.#presenter = openPresenter(this.ownerDocument, {
+      this.#presenter = openPresenter(this.host.ownerDocument, {
         go: (direction) => this.#go(this.#index + direction, 'presenter'),
         read: () => this.#presenterState(),
       })
@@ -417,7 +444,7 @@ class MdePresentation extends HTMLElement {
     }
     this.#presenter.update()
     this.#presenter.focus()
-    emitUiEvent(this, 'mde-presentation-action', {
+    emitUiEvent(this.host, 'mde-presentation-action', {
       action: 'presenter-open',
       index: this.#index,
     })
@@ -426,8 +453,7 @@ class MdePresentation extends HTMLElement {
   #presenterState() {
     const { index, total } = { index: this.#index, total: this.#slides.length }
     const slide = this.#slides[index]
-    const notes = Array.from(slide?.children ?? [])
-      .filter((child) => child.localName === notesTag)
+    const notes = slideNotes(slide)
       .flatMap((note) =>
         Array.from(note.children, (block) => block.textContent.trim()),
       )
@@ -459,6 +485,11 @@ export const presentationPlugin = {
         theme: { values: ['indigo', 'ocean', 'forest', 'mono'] },
         ratio: { values: ['16:9', '4:3'] },
       },
+    })
+    registerHtml(context, 'presentation', (host, root) => {
+      const deck = new Presentation(host, root)
+      deck.connect()
+      return () => deck.disconnect()
     })
     registerSlides(context)
   },

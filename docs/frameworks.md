@@ -6,6 +6,8 @@ Install MDE in your app with `npm install mde` when using the published package.
 
 The examples below render Markdown from a component prop or reactive value. Each uses the core engine. To enable the MDE UI directives, create the engine with `createEngine().use(mdeUI)` and import `mdeUI` from `mde/ui`.
 
+For native HTML in any of the examples, import `{ htmlRenderer }` from `mde/renderers/html`, install it with `createEngine().use(htmlRenderer)` and pass `{ renderer: 'html' }` as the third argument to `engine.render()`. Include the renderer name in your effect or watcher dependencies when it can change. See [Choosing a DOM renderer](engine.md#choosing-a-dom-renderer) for supported components.
+
 ## React
 
 ```jsx
@@ -18,8 +20,10 @@ export function Markdown({ source }) {
   const target = useRef(null)
 
   useEffect(() => {
-    if (!target.current) return
-    engine.render(source, target.current)
+    const element = target.current
+    if (!element) return
+    engine.render(source, element)
+    return () => engine.unmount(element)
   }, [source])
 
   return <article ref={target} />
@@ -32,7 +36,7 @@ When `source` changes, React's effect renders the new document into the same tar
 
 ```vue
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { createEngine } from 'mde'
 
 const props = defineProps({ source: { type: String, required: true } })
@@ -40,6 +44,7 @@ const target = ref(null)
 const engine = createEngine()
 
 onMounted(() => engine.render(props.source, target.value))
+onBeforeUnmount(() => engine.unmount(target.value))
 
 watch(
   () => props.source,
@@ -68,7 +73,10 @@ This example uses Svelte 5 runes:
   const engine = createEngine()
 
   $effect(() => {
-    if (target) engine.render(source, target)
+    const element = target
+    if (!element) return
+    engine.render(source, element)
+    return () => engine.unmount(element)
   })
 </script>
 
@@ -89,7 +97,8 @@ This example uses Svelte 5 runes:
 
   onMount(() => {
     mounted = true
-    return () => target?.replaceChildren()
+    const element = target
+    return () => engine.unmount(element)
   })
 
   $: if (mounted && target) engine.render(source, target)

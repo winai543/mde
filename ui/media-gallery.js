@@ -1,3 +1,4 @@
+import { uiTag } from './html.js'
 import { component, directive, emitUiEvent } from './component.js'
 import { controlStyles } from './form-controls.css.js'
 
@@ -93,7 +94,7 @@ const Gallery = component(
 
     const slides = Array.from(host.children).flatMap((element) => {
       if (element.hidden) return []
-      if (element.localName === 'mde-ui-picture') {
+      if (uiTag(element) === 'mde-ui-picture') {
         return [
           {
             element,
@@ -112,10 +113,11 @@ const Gallery = component(
     }
     const description = root.querySelector('.description')
     const updateDescription = () => {
-      description.hidden = !description
-        .querySelector('slot')
-        .assignedElements()
-        .some((element) => !element.hidden)
+      description.hidden = !(
+        root.host
+          ? description.querySelector('slot').assignedElements()
+          : Array.from(host.children).filter((element) => !element.slot)
+      ).some((element) => !element.hidden)
     }
     description.addEventListener('slotchange', updateDescription)
     updateDescription()

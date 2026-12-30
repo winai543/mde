@@ -27,18 +27,20 @@ export const renderStatusStyles = `
 `
 
 export function startRender(host, root, label, { inline = false } = {}) {
-  const slot = root.querySelector('slot')
+  const slot = root === host ? null : root.querySelector('slot')
   const status = host.ownerDocument.createElement('span')
   status.className = inline ? 'render-status inline' : 'render-status'
   status.setAttribute('role', 'status')
   status.dataset.pending = ''
   status.textContent = 'Rendering ' + label + '…'
   host.setAttribute('aria-busy', 'true')
-  slot.replaceWith(status)
+  if (slot) slot.replaceWith(status)
+  else host.replaceChildren(status)
 
   return {
     complete(...content) {
-      status.replaceWith(...(content.length ? content : [slot]))
+      if (content.length) status.replaceWith(...content)
+      else if (slot) status.replaceWith(slot)
       host.setAttribute('aria-busy', 'false')
     },
     fail(message) {

@@ -10,11 +10,31 @@ export function buildDocument(
     dividerVariant = 'solid',
     dividerLabel = '',
     bulletStyle = '',
+    assetBase,
   } = {},
+  baseURI = document.baseURI,
 ) {
   const root = document.createElement('mde-document')
   root.append(content)
 
+  const linkBase = (assetBase && URL.parse(assetBase, baseURI)?.href) || baseURI
+  for (const button of root.querySelectorAll('mde-button')) {
+    const href = button.dataset.href?.trim()
+    const destination = href && URL.parse(href, linkBase)
+    const navigable =
+      destination &&
+      ['http:', 'https:', 'mailto:', 'tel:'].includes(destination.protocol)
+    const label = button.dataset.title?.trim() || button.textContent.trim()
+    const element = document.createElement(navigable ? 'a' : 'span')
+    element.textContent = label || 'Open link'
+    if (navigable)
+      element.setAttribute(
+        'href',
+        assetBase && !href.startsWith('#') ? destination.href : href,
+      )
+    button.replaceChildren(element)
+    button.removeAttribute('data-href')
+  }
   addHeadingAnchors(root, anchorPrefix)
   for (const quote of root.querySelectorAll('blockquote')) wrapQuote(quote)
   enhanceLists(root, { taskStorageKey, bulletStyle })
@@ -41,7 +61,7 @@ export function buildDocument(
     })
   }
 
-  enhanceLinks(root)
+  enhanceLinks(root, baseURI)
   return root
 }
 
@@ -123,10 +143,10 @@ function enhanceLists(root, { taskStorageKey, bulletStyle }) {
     listItem.parentElement.dataset.tasks = ''
     listItem.classList.add('task')
     firstChild.before(checkbox)
-    const taskItem = wrapElement(checkbox, 'mde-task-item')
+    wrapElement(checkbox, 'mde-task-item')
     checkbox.addEventListener('change', () => {
       if (taskStorageKey) saveTaskState(storageKey, checkbox.checked)
-      emitMdeEvent(taskItem, 'mde-task-change', {
+      emitMdeEvent(checkbox.parentElement ?? checkbox, 'mde-task-change', {
         title,
         index,
         line: Number(listItem.dataset.line),
@@ -162,7 +182,7 @@ function saveTaskState(storageKey, checked) {
   }
 }
 
-function enhanceLinks(root) {
+function enhanceLinks(root, baseURI) {
   const footnotesById = new Map(
     Array.from(root.querySelectorAll('li.footnote-item'), (note) => [
       note.id,
@@ -178,11 +198,17 @@ function enhanceLinks(root) {
       wrapElement(link, 'mde-footnote', { note: link.title })
       continue
     }
-    if (/^https?:$/.test(link.protocol) && link.origin !== location.origin) {
+    const url = URL.parse(href, baseURI)
+    if (
+      url &&
+      /^https?:$/.test(url.protocol) &&
+      url.origin !== location.origin
+    ) {
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
     }
-    link.title ||= link.href
-    wrapElement(link, 'mde-link', { href })
+    link.title ||= url?.href ?? href
+    if (link.parentElement?.localName !== 'mde-button')
+      wrapElement(link, 'mde-link', { href })
   }
 }

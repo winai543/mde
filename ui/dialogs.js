@@ -1,3 +1,4 @@
+import { localId, scopeStyles, viewSignals } from './html.js'
 import { directive, emitUiEvent } from './component.js'
 import { controlStyles } from './form-controls.css.js'
 import { errorStyles, formMessages } from './form-validation.js'
@@ -31,7 +32,9 @@ function openDialog(kind, message, options) {
   const mount = options.mount ?? document.body
   const doc = mount.ownerDocument
   const registry = doc.defaultView.customElements
-  if (!registry.get(dialogTag))
+  const signal = viewSignals.get(mount)
+  const native = !!signal
+  if (!native && !registry.get(dialogTag))
     registry.define(
       dialogTag,
       class extends doc.defaultView.HTMLElement {
@@ -42,8 +45,9 @@ function openDialog(kind, message, options) {
     )
 
   return new Promise((resolve) => {
-    const host = doc.createElement(dialogTag)
-    const root = host.attachShadow({ mode: 'open' })
+    const host = doc.createElement(native ? 'span' : dialogTag)
+    const root = native ? host : host.attachShadow({ mode: 'open' })
+    if (native) host.className = 'mde-ui-dialog'
     root.innerHTML = `<style>${dialogStyles}</style>
       <dialog aria-labelledby="title">
         <form novalidate>
@@ -64,7 +68,14 @@ function openDialog(kind, message, options) {
     const inputError = root.querySelector('#input-error')
     const cancel = root.querySelector('.cancel')
     const accept = root.querySelector('.primary')
-    root.querySelector('h2').textContent = options.title || titles[kind]
+    const title = root.querySelector('h2')
+    title.textContent = options.title || titles[kind]
+    if (native) {
+      scopeStyles(root, 'dialog')
+      for (const node of [title, description, inputError])
+        node.id = localId(root, node.id)
+      dialog.setAttribute('aria-labelledby', title.id)
+    }
     description.textContent = message
     description.hidden = !description.textContent
     if (!description.hidden)
@@ -102,6 +113,7 @@ function openDialog(kind, message, options) {
     const dismiss = () => finish(canceled)
     function finish(value) {
       if (!host.dismiss) return
+      signal?.removeEventListener('abort', dismiss)
       host.dismiss = null
       if (dialog.open) dialog.close()
       host.remove()
@@ -109,6 +121,7 @@ function openDialog(kind, message, options) {
     }
 
     host.dismiss = dismiss
+    signal?.addEventListener('abort', dismiss, { once: true })
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault()
       dismiss()
@@ -145,6 +158,7 @@ function openDialog(kind, message, options) {
       dialog.showModal()
       if (kind === 'prompt') input.select()
     } catch (error) {
+      signal?.removeEventListener('abort', dismiss)
       host.dismiss = null
       host.remove()
       throw error
@@ -183,10 +197,13 @@ function trigger(kind, attributes) {
     class extends HTMLElement {
       connectedCallback() {
         if (this.shadowRoot) return
-        const root = this.attachShadow({ mode: 'open' })
+        this.constructor.initialize(this, this.attachShadow({ mode: 'open' }))
+      }
+
+      static initialize(host, root) {
         root.innerHTML = `<style>${controlStyles}</style><button type="button"></button>`
         const button = root.querySelector('button')
-        button.textContent = this.textContent.trim() || titles[kind]
+        button.textContent = host.textContent.trim() || titles[kind]
         let pending = false
         button.addEventListener('click', async () => {
           if (pending) return
@@ -202,7 +219,7 @@ function trigger(kind, attributes) {
             required,
             requiredError,
             lang,
-          } = this.dataset
+          } = host.dataset
           try {
             const result = await openers[kind](message ?? '', {
               mount: root,
@@ -216,8 +233,8 @@ function trigger(kind, attributes) {
               requiredError,
               lang,
             })
-            if (this.isConnected)
-              emitUiEvent(this, 'mde-dialog-close', { kind, result })
+            if (host.isConnected)
+              emitUiEvent(host, 'mde-dialog-close', { kind, result })
           } finally {
             pending = false
           }

@@ -3,90 +3,96 @@ import { emitMdeEvent } from '../events.js'
 
 let nextTabsId = 0
 
-defineComponent(
-  'tabs',
-  (host, shadowRoot) => {
-    const panels = Array.from(host.children).filter(
-      (child) => child.localName === 'mde-tab',
-    )
-    if (!panels.length) return
+defineComponent('button')
 
-    const doc = host.ownerDocument
-    let groupId
-    do {
-      groupId = ++nextTabsId
-    } while (
-      panels.some(
-        (_, index) =>
-          doc.getElementById(`mde-tab-panel-${groupId}-${index + 1}`) ||
-          doc.getElementById(`mde-tab-button-${groupId}-${index + 1}`),
-      )
+export function initializeTabs(host, shadowRoot) {
+  const panels = Array.from(host.children).filter((child) =>
+    child.matches('mde-tab, .mde-tab'),
+  )
+  if (!panels.length) return
+
+  const doc = host.ownerDocument
+  let groupId
+  do {
+    groupId = ++nextTabsId
+  } while (
+    panels.some(
+      (_, index) =>
+        doc.getElementById(`mde-tab-panel-${groupId}-${index + 1}`) ||
+        doc.getElementById(`mde-tab-button-${groupId}-${index + 1}`),
     )
-    const tablist = document.createElement('div')
-    tablist.slot = 'tablist'
-    tablist.setAttribute('role', 'tablist')
-    tablist.setAttribute('aria-label', host.dataset.label || 'Document tabs')
-    const buttons = panels.map((panel, index) => {
-      const panelId = `mde-tab-panel-${groupId}-${index + 1}`
-      const buttonId = `mde-tab-button-${groupId}-${index + 1}`
-      const button = createButton(
-        panel.dataset.title || `Tab ${index + 1}`,
-        null,
-        () => selectTab(index, true),
-        true,
-      )
-      button.id = buttonId
-      button.setAttribute('role', 'tab')
-      button.setAttribute('aria-controls', panelId)
-      panel.id = panelId
-      panel.setAttribute('role', 'tabpanel')
-      panel.setAttribute('aria-labelledby', buttonId)
-      panel.tabIndex = 0
-      tablist.append(button)
-      return button
+  )
+  const tablist = document.createElement('div')
+  tablist.setAttribute('role', 'tablist')
+  tablist.setAttribute('aria-label', host.dataset.label || 'Document tabs')
+  const buttons = panels.map((panel, index) => {
+    const panelId = `mde-tab-panel-${groupId}-${index + 1}`
+    const buttonId = `mde-tab-button-${groupId}-${index + 1}`
+    const button = createButton(
+      panel.dataset.title || `Tab ${index + 1}`,
+      null,
+      () => selectTab(index, true),
+      true,
+    )
+    button.id = buttonId
+    button.setAttribute('role', 'tab')
+    button.setAttribute('aria-controls', panelId)
+    panel.id = panelId
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-labelledby', buttonId)
+    panel.tabIndex = 0
+    tablist.append(button)
+    return button
+  })
+
+  let activeIndex
+  function selectTab(selectedIndex, focus) {
+    const previousIndex = activeIndex
+    activeIndex = selectedIndex
+    buttons.forEach((button, index) => {
+      const selected = index === selectedIndex
+      button.setAttribute('aria-selected', String(selected))
+      button.tabIndex = selected ? 0 : -1
+      panels[index].hidden = !selected
     })
-
-    let activeIndex
-    function selectTab(selectedIndex, focus) {
-      const previousIndex = activeIndex
-      activeIndex = selectedIndex
-      buttons.forEach((button, index) => {
-        const selected = index === selectedIndex
-        button.setAttribute('aria-selected', String(selected))
-        button.tabIndex = selected ? 0 : -1
-        panels[index].hidden = !selected
+    if (focus) buttons[selectedIndex].focus()
+    if (previousIndex !== undefined && previousIndex !== selectedIndex)
+      emitMdeEvent(host, 'mde-tab-change', {
+        index: selectedIndex,
+        previousIndex,
+        title: buttons[selectedIndex].textContent,
+        label: tablist.getAttribute('aria-label'),
       })
-      if (focus) buttons[selectedIndex].focus()
-      if (previousIndex !== undefined && previousIndex !== selectedIndex)
-        emitMdeEvent(host, 'mde-tab-change', {
-          index: selectedIndex,
-          previousIndex,
-          title: buttons[selectedIndex].textContent,
-          label: tablist.getAttribute('aria-label'),
-        })
-    }
+  }
 
-    tablist.addEventListener('keydown', (event) => {
-      const currentIndex = buttons.indexOf(event.target)
-      if (currentIndex < 0) return
-      let nextIndex
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-        const rtl = getComputedStyle(tablist).direction === 'rtl'
-        const direction = (event.key === 'ArrowRight') !== rtl ? 1 : -1
-        nextIndex = (currentIndex + direction + buttons.length) % buttons.length
-      } else if (event.key === 'Home') nextIndex = 0
-      else if (event.key === 'End') nextIndex = buttons.length - 1
-      else return
-      event.preventDefault()
-      selectTab(nextIndex, true)
-    })
+  tablist.addEventListener('keydown', (event) => {
+    const currentIndex = buttons.indexOf(event.target)
+    if (currentIndex < 0) return
+    let nextIndex
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const rtl = getComputedStyle(tablist).direction === 'rtl'
+      const direction = (event.key === 'ArrowRight') !== rtl ? 1 : -1
+      nextIndex = (currentIndex + direction + buttons.length) % buttons.length
+    } else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = buttons.length - 1
+    else return
+    event.preventDefault()
+    selectTab(nextIndex, true)
+  })
 
+  if (shadowRoot) {
+    tablist.slot = 'tablist'
     const slot = document.createElement('slot')
     slot.name = 'tablist'
     shadowRoot.prepend(slot)
-    host.prepend(tablist)
-    selectTab(0, false)
-  },
+  }
+  host.prepend(tablist)
+  selectTab(0, false)
+}
+
+defineComponent(
+  'tabs',
+  initializeTabs,
   `:host{display:block;border:1px solid var(--mde-border,#e5e5ec);border-radius:9px;overflow:hidden}
 ::slotted(mde-tab){padding:14px}::slotted(mde-tab[hidden]){display:none}`,
 )

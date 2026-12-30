@@ -4,6 +4,7 @@ import {
   docsHome,
   documentPaths,
   documentUrl,
+  examplePlaygroundUrl,
   updateDocumentLinks,
 } from './documents.js'
 
@@ -56,6 +57,14 @@ function syncNavigation() {
 desktop.addEventListener('change', syncNavigation)
 syncNavigation()
 renderSidebar()
+
+const playgroundUrl = examplePlaygroundUrl(path, baseUrl)
+if (playgroundUrl) {
+  const link = document.querySelector('.reader-playground')
+  link.href = playgroundUrl.href
+  link.querySelector('.reader-playground-label').textContent =
+    'View code in Playground'
+}
 
 function createDocumentEngine(path) {
   if (

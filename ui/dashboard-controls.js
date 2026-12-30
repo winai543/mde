@@ -1,3 +1,5 @@
+import { chartController } from './chart.js'
+import { registerHtml } from './html.js'
 import {
   categoryLabel,
   cell,
@@ -8,6 +10,7 @@ import {
   summarize,
 } from './dashboard-data.js'
 import { component, directive, emitUiEvent } from './component.js'
+import { selectFieldStyles } from './select-field.css.js'
 
 export const dashboardTag = 'mde-ui-dashboard'
 
@@ -16,28 +19,12 @@ const Filter = component(`
   <style>
     :host { display: block; min-inline-size: 0; }
     label { display: grid; gap: .2em; font-size: .86em; font-weight: 650; }
-    .select-field { position: relative; min-inline-size: 0; }
-    .select-field::after {
-      content: '';
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline-end: .7rem;
-      inline-size: .75rem;
-      block-size: .75rem;
-      transform: translateY(-50%);
-      background: var(--mde-muted, currentColor);
-      clip-path: polygon(10% 23%, 50% 60%, 90% 23%, 100% 34%, 50% 79%, 0 34%);
-      pointer-events: none;
-    }
     select {
-      display: block;
       box-sizing: border-box;
-      appearance: none;
-      inline-size: 100%;
       min-inline-size: 5rem;
       min-block-size: 2.25rem;
       padding-block: .2rem;
-      padding-inline: .65rem 1.85rem;
+      padding-inline-start: .65rem;
       font: inherit;
       color: var(--mde-heading, currentColor);
       border-radius: 7px;
@@ -48,10 +35,7 @@ const Filter = component(`
       outline: 2px solid var(--mde-accent, #6543d4);
       outline-offset: 2px;
     }
-    @media (forced-colors: active) {
-      .select-field::after { content: none; }
-      select { appearance: auto; padding-inline-end: .65rem; }
-    }
+    ${selectFieldStyles}
     p { margin: 0; font-size: .86em; }
   </style>
   <label><span></span><span class="select-field"><select></select></span></label><p hidden></p>
@@ -61,6 +45,7 @@ const DataTable = component('<slot></slot>')
 export function registerDashboardControls(context) {
   if (!customElements.get('mde-ui-dataset'))
     customElements.define('mde-ui-dataset', Dataset)
+  registerHtml(context, 'dataset')
   context.registerFence('dataset', 'mde-ui-dataset')
   directive('dashboard-filter', Filter, {
     dataset: { required: true },
@@ -86,8 +71,9 @@ export function connectDashboard(host, root) {
 
 function mountDashboard(host, root) {
   const owned = (selector) =>
-    Array.from(host.querySelectorAll(selector)).filter(
-      (element) => element.closest(dashboardTag) === host,
+    Array.from(host.querySelectorAll(selector + ', .' + selector)).filter(
+      (element) =>
+        element.closest(dashboardTag + ', .' + dashboardTag) === host,
     )
   const doc = host.ownerDocument
   const datasets = new Map()
@@ -127,7 +113,7 @@ function mountDashboard(host, root) {
   for (const filter of filterElements) {
     if (filter.parentElement === host) filter.slot = 'filters'
     const { dataset: name, field, label = field } = filter.dataset
-    const shadow = filter.shadowRoot
+    const shadow = filter.shadowRoot ?? filter
     if (!shadow) continue
     shadow.querySelector('label > span').textContent = label ?? ''
     const select = shadow.querySelector('select')
@@ -164,7 +150,9 @@ function mountDashboard(host, root) {
   }
   const kpis = owned('mde-ui-kpi[data-dataset]')
   const tables = owned('mde-ui-data-table')
-  const charts = owned('mde-ui-chart').filter((chart) => chart.hasDataset)
+  const charts = owned('mde-ui-chart')
+    .map(chartController)
+    .filter((chart) => chart?.hasDataset)
   controls.hidden = !filterControls.length && !charts.length
 
   const changeDrill = (next) => {
@@ -252,7 +240,7 @@ function mountDashboard(host, root) {
         prefix = '',
         suffix = '',
       } = kpi.dataset
-      const output = kpi.shadowRoot?.querySelector('strong')
+      const output = (kpi.shadowRoot ?? kpi).querySelector('strong')
       if (!output) continue
       output.hidden = false
       try {
@@ -315,7 +303,7 @@ function renderTable(host, dataset) {
     return
   }
   const doc = host.ownerDocument
-  const wrapper = doc.createElement('mde-table')
+  const wrapper = doc.createElement(host.shadowRoot ? 'mde-table' : 'div')
   const table = doc.createElement('table')
   const header = table.createTHead().insertRow()
   for (const column of columns) {
