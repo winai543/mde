@@ -113,3 +113,11 @@ Put the form alongside the reporting instructions. MDE renders the fields and va
 ```
 
 Preview it with **MDE UI** and submit once with an empty location to see validation. In the portal, intercept `mde-form-submit` with `preventDefault()` and send its `FormData` to the authenticated ticket endpoint. Keep the entered values when submission fails so the staff member can retry. [MDE UI guide](ui.md) · [Form events](events.md#forms-and-dialogs)
+
+## Example repositories
+
+See complete example apps built with `@winai/mde`:
+
+- [mde-blogs](https://github.com/winai543/mde-blogs) — Blog publishing with MDE.
+- [mde-email](https://github.com/winai543/mde-email) — Email and newsletter workflow using the MJML renderer.
+- [mde-wiki](https://github.com/winai543/mde-wiki) — Wiki and knowledge base powered by MDE.

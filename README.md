@@ -24,6 +24,14 @@ MDE lets you maintain one Markdown source and choose how to publish it. A produc
 
 See how teams can publish release updates, onboard staff, share operational reports, and collect requests. [MDE in practice](docs/use-cases.md)
 
+## Example projects
+
+Explore full starter repositories built with `@winai/mde`:
+
+- **[mde-blogs](https://github.com/winai543/mde-blogs)** — Blog platform powered by MDE Markdown documents.
+- **[mde-email](https://github.com/winai543/mde-email)** — Email and newsletter workflow using MDE's MJML renderer.
+- **[mde-wiki](https://github.com/winai543/mde-wiki)** — Knowledge base and wiki built with MDE.
+
 ### From Markdown to an email
 
 Write the announcement once. MDE turns its headings and copy into email-safe MJML, and turns tabs into expandable email sections.

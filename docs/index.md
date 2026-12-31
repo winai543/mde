@@ -59,6 +59,14 @@ Each example links to the editable version in the Playground from the reader too
 | [Workshop invitation](../examples/email-workshop-invitation.md) | Preview the compiled invitation, then customize the copy in the Playground. |
 | [OTP email](../examples/email-otp.md) | Preview a sign-in email with a one-time code and its expiry. |
 
+## Example projects
+
+Browse complete repositories showing how to integrate `@winai/mde` into real apps:
+
+- [mde-blogs](https://github.com/winai543/mde-blogs) — Blog site powered by MDE.
+- [mde-email](https://github.com/winai543/mde-email) — Email and newsletter publishing with MDE's MJML renderer.
+- [mde-wiki](https://github.com/winai543/mde-wiki) — Team wiki and documentation site built with MDE.
+
 ## Reference and troubleshooting
 
 - Find directive syntax and options, including `size` for link buttons. [Markdown & interactive blocks](markdown.md)
