@@ -2329,10 +2329,11 @@ try {
   await gallery.getByRole('img', { name: 'Mountain lake', exact: true }).waitFor()
   await nextImage.click()
   const picture = gallery.getByRole('img', { name: 'Responsive viewport image' })
-  assert.match(await picture.evaluate(async (image) => {
-    await image.decode()
-    return image.currentSrc
-  }), /brand\/mde-ui\.webp$/)
+  await picture.scrollIntoViewIfNeeded()
+  await page.waitForFunction(
+    (image) => image.complete && image.naturalWidth > 0 && /brand\/mde-ui\.webp$/.test(image.currentSrc),
+    await picture.elementHandle(),
+  )
   assert.match(await gallery.getByRole('status').innerText(), /Image 2 of 2/)
   await nextImage.press('ArrowRight')
   await gallery.getByRole('img', { name: 'Mountain lake', exact: true }).waitFor()
@@ -2360,10 +2361,12 @@ try {
   assert.match(await standaloneMedia.locator('mde-ui-video video').evaluate((video) => video.currentSrc), /^data:video\//)
   const offlineGallery = standaloneMedia.locator('mde-ui-gallery')
   await offlineGallery.getByRole('button', { name: 'Next' }).click()
-  assert.match(await offlineGallery.locator('mde-ui-picture img').evaluate(async (image) => {
-    await image.decode()
-    return image.currentSrc
-  }), /^data:image\//)
+  const offlinePicture = offlineGallery.getByRole('img', { name: 'Responsive viewport image' })
+  await offlinePicture.scrollIntoViewIfNeeded()
+  await standaloneMedia.waitForFunction(
+    (image) => image.complete && image.naturalWidth > 0 && image.currentSrc.startsWith('data:image/'),
+    await offlinePicture.elementHandle(),
+  )
   await standaloneMedia.close()
   await rendererPicker.selectOption('mjml')
   for (const name of ['Mountain lake', 'Responsive viewport image', 'MDE UI video sample']) {
