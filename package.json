@@ -1,6 +1,6 @@
 {
   "name": "@winai/mde",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "engine/index.js",
   "scripts": {
     "test": "node scripts/build-tailwind.js --check && node scripts/build-export-assets.js && node test.mjs",
@@ -37,6 +37,8 @@
     "@types/markdown-it": "^14.2.0",
     "dompurify": "^3.5.2",
     "highlight.js": "^11.13.0",
+    "htmlparser2": "^10.1.0",
+    "jsbarcode": "^3.12.3",
     "katex": "^0.19.4",
     "lucide": "^0.468.0",
     "markdown-it": "^14.4.1",
@@ -46,6 +48,7 @@
     "mermaid": "^11.17.2",
     "mjml": "^5.4.1",
     "mjml-browser": "^5.4.1",
+    "qrcode": "^1.5.4",
     "yaml": "^2.9.1"
   },
   "exports": {
@@ -102,7 +105,8 @@
     "ui",
     "public/brand",
     "public/media",
-    "public/lake.svg"
+    "public/lake.svg",
+    "public/lake.png"
   ],
   "types": "./engine/index.d.ts",
   "imports": {

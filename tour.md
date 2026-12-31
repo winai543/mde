@@ -57,7 +57,7 @@ MDE turns it into an interactive component.
 :::
 ::::
 
-::: demo {title="Project quote calculator"}
+::::: demo {title="Project quote calculator"}
 ```html
 <main class="quote">
   <header>
@@ -158,7 +158,20 @@ MDE turns it into an interactive component.
   updateQuote()
 </script>
 ```
+
+:::: email-summary
+::: kpi {label="Launch page estimate" value="$2,880" description="32 hours at $90 per hour"}
 :::
+
+| Preset | Work | Estimate |
+| --- | --- | ---: |
+| Quick fix | 12 h × $60/h | $720 |
+| Launch page | 32 h × $90/h | $2,880 |
+| Full site | 64 h × $120/h | $7,680 |
+
+The base estimate is hours × hourly rate. All amounts are in USD. For Launch page, 10% contingency adds **$288**, bringing the estimate to **$3,168**.
+::::
+:::::
 
 ## More to explore
 

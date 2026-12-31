@@ -1,6 +1,6 @@
 # Project Tracking Dashboard
 
-::::: dashboard {title="Team task status" description="Filter by team and sprint to inspect workload" columns=3}
+::::: dashboard {title="Team task status" description="Filter by team and sprint to inspect workload" email-description="Task status and estimated workdays across teams and sprints." columns=3}
 
 ```dataset tasks json
 [
@@ -25,7 +25,7 @@
 :::: kpi {label="Estimated workdays" dataset=tasks field=days aggregate=sum suffix=" days"}
 ::::
 
-:::: panel {title="Tasks by status" description="Click a status bar to filter the table below" span=2}
+:::: panel {title="Tasks by status" description="Click a status bar to filter the table below" span=2 email-description=""}
 
 ```chart
 {"type":"horizontal-bar","dataset":"tasks","category":"status","aggregate":"count","drill":true}

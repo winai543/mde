@@ -48,7 +48,7 @@ Start with the trial results, then ask the team which topic to prioritize first.
 | `presentation` | `title` (deck title), `theme` (`indigo`, `ocean`, `forest`, or `mono`), `ratio` (`16:9` or `4:3`) |
 | `slide` | `title`, `subtitle`, `layout`, and `tone` (`neutral`, `accent`, or `contrast`) |
 | `slide-column` | Place two blocks inside a `split` or `visual` slide to divide content into columns |
-| `speaker-notes` | Speaker notes in plain text or Markdown as a direct child of `slide` |
+| `speaker-notes` | Speaker notes in plain text or Markdown as a direct child of `slide`. Set `email=true` to include this block in MJML. |
 
 Use `cover` for title slides, `content` for standard slides, `split` for two equal columns, `visual` to give the right column more room for charts or images, and `section` for dividers or closing slides. Columns stack vertically when space is tight.
 

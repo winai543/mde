@@ -24,7 +24,7 @@ R-06,Regular user,Mobile,5,"Exported file opens right away"
 :::: kpi {label="Highest score" dataset=responses field=score aggregate=max suffix=" / 5"}
 ::::
 
-:::: panel {title="Responses by score" description="Click a score bar to read comments from that group" span=2}
+:::: panel {title="Responses by score" description="Click a score bar to read comments from that group" span=2 email-description=""}
 
 ```chart
 {"type":"bar","dataset":"responses","category":"score","aggregate":"count","drill":true}

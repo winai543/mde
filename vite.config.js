@@ -23,7 +23,7 @@ function serveMarkdownReader(server) {
 }
 
 export default defineConfig({
-  optimizeDeps: { include: ['mjml-browser'] },
+  optimizeDeps: { include: ['htmlparser2', 'jsbarcode', 'mjml-browser', 'qrcode'] },
   plugins: [
     {
       name: 'mde-document-reader',

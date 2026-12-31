@@ -37,6 +37,8 @@ export interface MdeUIOptions {
   forms?: boolean
   dialogs?: boolean
   media?: boolean
+  qrcode?: boolean
+  barcode?: boolean
   outline?: boolean
   /** Off by default. Overrides mde-paragraph. */
   paragraph?: boolean
@@ -69,6 +71,8 @@ export const sampPlugin: MdePlugin
 export const formPlugin: MdePlugin
 export const dialogPlugin: MdePlugin
 export const mediaPlugin: MdePlugin
+export const qrcodePlugin: MdePlugin
+export const barcodePlugin: MdePlugin
 
 export interface MdeAlertOptions {
   title?: string

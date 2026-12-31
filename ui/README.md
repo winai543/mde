@@ -46,10 +46,32 @@ Click any plugin name below to jump to its example, then press **Copy** on the c
 | [forms](#forms) | `formPlugin` | `::: form` with inputs, textarea, select, and fieldset |
 | [dialogs](#dialogs) | `dialogPlugin` | `:alert[…]`, `:confirm[…]`, and `:prompt[…]` |
 | [media](#media) | `mediaPlugin` | `::: audio`, `::: video`, `::: picture`, `::: gallery`, `::: embed`, and `::: file` |
+| [qrcode](#qrcode) | `qrcodePlugin` | `::: qrcode {value="https://example.com/check-in"}` |
+| [barcode](#barcode) | `barcodePlugin` | `::: barcode {value="MDE-2027-001" format=CODE128}` |
 | [outline](#outline) | `documentOutlinePlugin` | Reads YAML front matter (`title` for accessible label, `toc: true` for H2–H3 outline) |
 | [paragraph](#paragraph) | `paragraphPlugin` | Adds a side accent bar to every paragraph via component override (disabled by default) |
 
 ## Copy-paste examples
+
+### qrcode
+
+Encode a URL or text in a QR code. Set `value` to the payload and add an optional `label` for the caption. The code is generated locally in the browser and the value remains selectable as text.
+
+```markdown
+::: qrcode {value="https://example.com/check-in" label="Event check-in"}
+:::
+```
+
+### barcode
+
+Encode a value as a linear barcode. `format` defaults to `CODE128`. Supported formats are `CODE128`, `CODE39`, `EAN13`, `EAN8`, and `UPC` (UPC-A). Keep values as strings to preserve leading zeros.
+
+```markdown
+::: barcode {value="5901234123457" format=EAN13 label="Product code"}
+:::
+```
+
+Both components work in the Playground, `<mde-viewer ui>`, and exported HTML. For MJML, set `src` to a public PNG that encodes the same `value`. A relative `src` uses the email's `assetBase`. You can also pass the PNG through the renderer's `images` option using the directive's opening line. The email keeps the label and value as text for readers who have images turned off. Update the PNG when you change the encoded value.
 
 ### highlight
 
@@ -443,6 +465,8 @@ Hide text behind a toggle button whose text is set via `label`.
 ```markdown
 Hint: :spoiler[Use Export .html to open the document offline]{label="Reveal"}
 ```
+
+In MJML, the answer is omitted by default. Set `webUrl` to offer a link to the web version. Add `email=true` to display the answer directly in the email while keeping the toggle in the web version.
 
 ### outline
 

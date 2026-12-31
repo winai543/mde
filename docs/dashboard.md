@@ -52,11 +52,13 @@ Select **Sales dashboard**, **Project dashboard**, or **Survey dashboard** in th
 
 | Block | Options |
 | --- | --- |
-| `dashboard` | `title`, `description`, `columns` (`2`, `3`, or `4`; defaults to `3`) |
-| `panel` | `title`, `description`, `span` (`1`–`4` or `full`; defaults to `1`) |
+| `dashboard` | `title`, `description`, `email-description`, `columns` (`2`, `3`, or `4`; defaults to `3`) |
+| `panel` | `title`, `description`, `email-description`, `span` (`1`–`4` or `full`; defaults to `1`) |
 | `kpi` | `label` and `value` (required); optional `change`, `description`, and `tone` (`positive`, `negative`, or `neutral`) |
 
 Outer blocks must use more colons than nested blocks. Columns adapt to the available width and stack into a single column on narrow screens. `span=full` spans the entire row.
+
+Set `email-description` to override the description in MJML. Use `email-description=""` to omit instructions that apply only to the web dashboard.
 
 ## Sharing a dataset
 

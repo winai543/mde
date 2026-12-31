@@ -23,7 +23,8 @@ export const builtInBlockDirectives = new Map([
   ['tab', { tag: 'mde-tab', attributes: { title: { required: true } } }],
   ['steps', { tag: 'mde-steps', attributes: { label: {} } }],
   ['step', { tag: 'mde-step', attributes: { title: { required: true } } }],
-  ['demo', { tag: 'mde-demo', attributes: { title: {} } }],
+  ['demo', { tag: 'mde-demo', attributes: { title: {}, href: {} } }],
+  ['email-summary', { tag: 'mde-email-summary', attributes: {} }],
   [
     'button',
     {
@@ -251,7 +252,8 @@ export function installDirectives(
       state.parentType = 'container'
       state.lineMax = closing.line
       try {
-        state.md.block.tokenize(state, startLine + 1, closing.line)
+        if (name !== 'email-summary' || state.env[outputDirectives]?.block.has(name))
+          state.md.block.tokenize(state, startLine + 1, closing.line)
       } finally {
         state.parentType = oldParent
         state.lineMax = oldLineMax
@@ -264,9 +266,9 @@ export function installDirectives(
   )
 
   markdown.renderer.rules.mde_directive_open = (tokens, index) =>
-    renderOpening(tokens[index]) + '\n'
+    tokens[index].tag === 'mde-email-summary' ? '' : renderOpening(tokens[index]) + '\n'
   markdown.renderer.rules.mde_directive_close = (tokens, index) =>
-    `</${tokens[index].tag}>\n`
+    tokens[index].tag === 'mde-email-summary' ? '' : `</${tokens[index].tag}>\n`
 
   markdown.inline.ruler.before(
     'emphasis',
@@ -357,7 +359,11 @@ export function installDirectives(
     'mde_directive_structure',
     ({ tokens, env }) => {
       const blocks = []
-      const requiredParent = { tab: 'tabs', step: 'steps' }
+      const requiredParents = {
+        tab: ['tabs'],
+        step: ['steps'],
+        'email-summary': ['demo', 'form'],
+      }
       const requiredChild = { tabs: 'tab', steps: 'step' }
       for (const token of tokens) {
         const parent = blocks.at(-1)
@@ -372,8 +378,8 @@ export function installDirectives(
           const { name } = token.meta
           const line = token.map[0] + 1
           if (
-            Object.hasOwn(requiredParent, name) &&
-            (parent?.name !== requiredParent[name] ||
+            Object.hasOwn(requiredParents, name) &&
+            (!requiredParents[name].includes(parent?.name) ||
               token.level !== parent.level + 1)
           )
             report(
@@ -381,7 +387,7 @@ export function installDirectives(
               name,
               'invalid-parent',
               line,
-              `Place “${name}” directly inside “${requiredParent[name]}”.`,
+              `Place “${name}” directly inside ${requiredParents[name].map((item) => `“${item}”`).join(' or ')}.`,
             )
           blocks.push({ name, line, level: token.level, children: [] })
         } else if (token.type === 'mde_directive_close') {

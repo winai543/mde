@@ -7,6 +7,7 @@ import { documentOutlinePlugin } from './outline.js'
 import { formPlugin } from './forms.js'
 import { dialogPlugin } from './dialogs.js'
 import { mediaPlugin } from './media.js'
+import { qrcodePlugin, barcodePlugin } from './codes.js'
 import {
   noticePlugin,
   badgePlugin,
@@ -60,6 +61,8 @@ export {
   formPlugin,
   dialogPlugin,
   mediaPlugin,
+  qrcodePlugin,
+  barcodePlugin,
 }
 
 const plugins = {
@@ -87,6 +90,8 @@ const plugins = {
   forms: formPlugin,
   dialogs: dialogPlugin,
   media: mediaPlugin,
+  qrcode: qrcodePlugin,
+  barcode: barcodePlugin,
   outline: documentOutlinePlugin,
   paragraph: paragraphPlugin,
 }

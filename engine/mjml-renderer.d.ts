@@ -13,6 +13,7 @@ export interface MjmlOptions {
   title?: string
   preview?: string
   assetBase?: string | URL
+  defaultAssetBase?: string | URL
   webUrl?: string
   images?: Record<number, string>
 }

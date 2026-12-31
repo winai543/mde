@@ -1,6 +1,7 @@
 import uiDemo from '../examples/mde-ui.md?raw'
 import formsAndDialogs from '../examples/forms-and-dialogs.md?raw'
 import mediaUi from '../examples/media-ui.md?raw'
+import codesUi from '../examples/codes-ui.md?raw'
 import jsEvents from '../examples/js-events.md?raw'
 import dashboardDemo from '../examples/dashboard.md?raw'
 import salesDashboard from '../examples/sales-dashboard.md?raw'
@@ -13,13 +14,14 @@ import quickStart from '../examples/quick-start.md?raw'
 import productGuide from '../examples/product-guide.md?raw'
 import productUpdateEmail from '../examples/email-product-update.md?raw'
 import workshopEmail from '../examples/email-workshop-invitation.md?raw'
+import otpEmail from '../examples/email-otp.md?raw'
 
 export const initialExample = 'Component tour'
-export const emailExampleNames = ['Product update email', 'Workshop invitation email']
+export const emailExampleNames = ['Product update email', 'Workshop invitation email', 'OTP email']
 
 export const exampleGroups = [
   ['Getting started', ['Quick start', 'Component tour', 'Blank document']],
-  ['Interactive UI', ['MDE UI', 'Forms & Dialogs', 'Media UI', 'JavaScript events']],
+  ['Interactive UI', ['MDE UI', 'Forms & Dialogs', 'Media UI', 'QR & barcodes', 'JavaScript events']],
   [
     'Markdown basics',
     [
@@ -45,6 +47,7 @@ export const markdownExamples = {
   'MDE UI': uiDemo,
   'Forms & Dialogs': formsAndDialogs,
   'Media UI': mediaUi,
+  'QR & barcodes': codesUi,
   'JavaScript events': jsEvents,
   Dashboard: dashboardDemo,
   'Sales dashboard': salesDashboard,
@@ -54,10 +57,11 @@ export const markdownExamples = {
   'Product guide': productGuide,
   'Product update email': productUpdateEmail,
   'Workshop invitation email': workshopEmail,
+  'OTP email': otpEmail,
   'Demo calculator':
     '# Estimate a project\n\n' +
     componentTour.slice(
-      componentTour.indexOf('::: demo'),
+      componentTour.indexOf('::::: demo'),
       componentTour.indexOf('## More'),
     ),
   'Text & callouts': `# Text formatting

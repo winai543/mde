@@ -14,4 +14,14 @@ export const exportFeatures = {
     importId: 'highlight.js/lib/common',
     selector: 'mde-code-block, .mde-code-block',
   },
+  qrcode: {
+    entry: 'qrcode',
+    importId: 'qrcode',
+    selector: 'mde-ui-qrcode, .mde-ui-qrcode',
+  },
+  barcode: {
+    entry: 'jsbarcode',
+    importId: 'jsbarcode',
+    selector: 'mde-ui-barcode, .mde-ui-barcode',
+  },
 }

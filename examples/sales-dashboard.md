@@ -1,6 +1,6 @@
 # Sales Dashboard
 
-::::: dashboard {title="Sales report" description="Filter by month and region, or click a bar to inspect orders for that channel" columns=3}
+::::: dashboard {title="Sales report" description="Filter by month and region, or click a bar to inspect orders for that channel" email-description="Revenue and orders across each month, region, and sales channel." columns=3}
 
 ```dataset sales csv
 order,month,region,channel,revenue
@@ -30,7 +30,7 @@ S-010,2026-08,Bangkok,In-store,1320
 :::: kpi {label="Average order value" dataset=sales field=revenue aggregate=avg prefix="$"}
 ::::
 
-:::: panel {title="Sales by channel" description="Click a bar to view orders in that channel" span=2}
+:::: panel {title="Sales by channel" description="Click a bar to view orders in that channel" span=2 email-description=""}
 
 ```chart
 {"type":"bar","dataset":"sales","category":"channel","field":"revenue","aggregate":"sum","drill":true}

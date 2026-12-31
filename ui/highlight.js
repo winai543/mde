@@ -1,3 +1,5 @@
+import { highlightRule } from './highlight-rule.js'
+
 export class MdeHighlight extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return
@@ -20,19 +22,7 @@ export function createHighlightPlugin(tag, ElementClass) {
     setup({ markdown }) {
       if (!customElements.get(tag)) customElements.define(tag, ElementClass)
 
-      markdown.inline.ruler.before('emphasis', tag, (state, silent) => {
-        if (!state.src.startsWith('==', state.pos)) return false
-        const contentStart = state.pos + 2
-        const closingMarker = state.src.indexOf('==', contentStart)
-        if (closingMarker <= contentStart || closingMarker + 2 > state.posMax)
-          return false
-
-        const content = state.src.slice(contentStart, closingMarker)
-        if (content.includes('\n')) return false
-        if (!silent) state.push(tag, '', 0).content = content
-        state.pos = closingMarker + 2
-        return true
-      })
+      markdown.inline.ruler.before('emphasis', tag, highlightRule(tag))
       markdown.renderer.rules[tag] = (tokens, tokenIndex) =>
         '<' +
         tag +

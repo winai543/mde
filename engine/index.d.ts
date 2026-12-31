@@ -25,6 +25,7 @@ export interface DirectiveDiagnostic {
     | 'unsupported-component'
     | 'email-url'
     | 'email-metadata'
+    | 'email-math'
     | 'email-wide-table'
   message: string
 }

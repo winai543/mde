@@ -1,4 +1,5 @@
 import { emitMdeEvent } from './events.js'
+import { headingId } from './heading-id.js'
 
 export function buildDocument(
   document,
@@ -87,16 +88,7 @@ function addHeadingAnchors(root, anchorPrefix) {
     )
 
   for (const heading of root.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
-    const slug = heading.textContent
-      .trim()
-      .toLowerCase()
-      .replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-')
-      .replace(/^-|-$/g, '')
-    const baseId = anchorPrefix + (slug || 'section')
-    let id = baseId
-    let suffix = 2
-    while (usedIds.has(id)) id = baseId + '-' + suffix++
-    usedIds.add(id)
+    const id = headingId(heading.textContent, usedIds, anchorPrefix)
     wrapElement(heading, 'mde-heading', {
       level: heading.localName.slice(1),
       id,

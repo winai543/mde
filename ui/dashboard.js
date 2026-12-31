@@ -223,11 +223,13 @@ const Kpi = component(
 const dashboard = directive('dashboard', Dashboard, {
   title: {},
   description: {},
+  'email-description': {},
   columns: { values: ['2', '3', '4'] },
 })
 const panel = directive('panel', Panel, {
   title: {},
   description: {},
+  'email-description': {},
   span: { values: ['1', '2', '3', '4', 'full'] },
 })
 const kpi = directive('kpi', Kpi, {

@@ -5,12 +5,14 @@ import { apiDatasetFence } from '../ui/dashboard-data.js'
 
 const bundledMedia = {
   'lake.svg': 'image/svg+xml',
+  'lake.png': 'image/png',
   'media/pulse.ogg': 'audio/ogg',
   'media/pulse.mp3': 'audio/mpeg',
   'media/preview.webm': 'video/webm',
   'media/preview.mp4': 'video/mp4',
   'media/preview.vtt': 'text/vtt',
   'brand/mde-ui.webp': 'image/webp',
+  'brand/mde-ui.png': 'image/png',
 }
 
 export async function createHtmlExport(

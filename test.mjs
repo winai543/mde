@@ -40,11 +40,13 @@ assert.doesNotMatch(newsletter.html, /private notes|private data/)
 const staticEmailExamples = [
   ['project-dashboard', ['Total tasks', 'Estimated workdays', '<th scope="col"', '<td style=']],
   ['survey-dashboard', [`Gauge: <strong>${(4.33).toLocaleString()}</strong> (0–5) · Target: ${(4.5).toLocaleString()}`]],
-  ['forms-and-dialogs', ['Try entering an email', 'Preferred reply channel', 'The document is ready for review.']],
+  ['forms-and-dialogs', ['For questions or feedback, prepare your contact details', 'Preferred reply channel', 'The document is ready for review.']],
   ['presentation', ['Guides should lead to outcomes']],
-  ['media-ui', ['This clip plays two short pulses', 'Shows the lake on narrow screens', 'mde-ui.webp']],
+  ['media-ui', ['This clip plays two short pulses', 'Shows the lake on narrow screens', 'mde-ui.png']],
+  ['codes-ui', ['Event check-in', 'https://example.com/check-in', 'MDE-2027-001', '5901234123457']],
   ['email-product-update', ['A clearer view of your work', 'Explore what’s new', 'Unsubscribe']],
   ['email-workshop-invitation', ['Build a better project brief', 'Reserve my seat', 'What should I bring?', 'Unsubscribe']],
+  ['email-otp', ['Your Fieldnote sign-in code', '482731', 'Expires in 10 minutes']],
 ]
 for (const [example, expected] of staticEmailExamples) {
   const source = await readFile(new URL(`./examples/${example}.md`, import.meta.url), 'utf8')
@@ -57,10 +59,213 @@ for (const [example, expected] of staticEmailExamples) {
     assert.ok(html.includes(fragment), `${example} email should contain ${fragment}`)
   assert.doesNotMatch(html, /<form\b|<input\b(?! class="mj-accordion-checkbox")|<script\b/i)
 }
+const codeEmail = await mail.renderTo(
+  '::: qrcode {value="https://example.org/check-in" label="Check-in code"}\n:::',
+  { renderer: 'mjml', images: { 1: 'https://example.org/check-in.png' } },
+)
+assert.deepEqual(codeEmail.diagnostics, [])
+assert.match(codeEmail.mjml, /<mj-image src="https:\/\/example\.org\/check-in\.png" alt="Check-in code"/)
+assert.match(codeEmail.html, /<code>https:\/\/example\.org\/check-in<\/code>/)
+const codeTextEmail = await mail.renderTo(
+  '::: barcode {value="MDE-2027-001" label="Registration ID"}\n:::',
+  { renderer: 'mjml' },
+)
+assert.match(codeTextEmail.html, /<code>MDE-2027-001<\/code>/)
+assert.doesNotMatch(codeTextEmail.mjml, /<mj-image\b/)
+const salesEmail = await mail.renderTo(
+  await readFile(new URL('./examples/sales-dashboard.md', import.meta.url), 'utf8'),
+  { renderer: 'mjml', webUrl: 'https://example.org/sales' },
+)
+assert.deepEqual(salesEmail.diagnostics, [])
+assert.match(salesEmail.html, /\$11,650/)
+assert.match(salesEmail.html, /<h3[^>]*>Order details<\/h3>/)
+assert.equal(salesEmail.html.match(/<th scope="row"[^>]*>order<\/th>/g)?.length, 10)
+assert.match(salesEmail.html, /S-001[\s\S]+S-010/)
+assert.match(salesEmail.mjml, /<mj-button href="https:\/\/example\.org\/sales">Open interactive dashboard<\/mj-button>/)
+assert.doesNotMatch(salesEmail.html, /Filter by month|Click a bar|order,month,region,channel,revenue|<select\b/)
+
+const presentationSource = await readFile(new URL('./examples/presentation.md', import.meta.url), 'utf8')
+const presentationEmail = await mail.renderTo(presentationSource, {
+  renderer: 'mjml',
+  webUrl: 'https://example.org/deck',
+})
+assert.deepEqual(presentationEmail.diagnostics, [])
+assert.match(presentationEmail.html, /<h3[^>]*>Launching the Documentation Hub<\/h3>/)
+assert.match(presentationEmail.html, /<h3[^>]*>Decisions for today<\/h3>/)
+assert.match(presentationEmail.html, /What readers need to do[\s\S]+What we will measure/)
+assert.match(presentationEmail.html, /aria-label="Three-week plan"[\s\S]+Revise drafts and review content[\s\S]+Open internal team beta[\s\S]+Publish and gather feedback/)
+assert.match(presentationEmail.mjml, /<mj-button href="https:\/\/example\.org\/deck">View presentation online<\/mj-button>/)
+assert.doesNotMatch(presentationEmail.html, /Start with the real problem|Leave time for questions|Speaker notes/)
+const publicNotesEmail = await mail.renderTo(presentationSource.replace(
+  ':::: speaker-notes\nStart', ':::: speaker-notes {email=true}\nStart',
+), { renderer: 'mjml' })
+assert.match(publicNotesEmail.html, /Speaker notes[\s\S]+Start with the real problem/)
+assert.doesNotMatch(publicNotesEmail.html, /Leave time for questions/)
+
 const flowEmail = await mail.renderTo('```flow\nDraft -> Review → Publish\n```', {
   renderer: 'mjml',
 })
-assert.match(flowEmail.html, /<li>Draft<\/li>\s*<li>Review<\/li>\s*<li>Publish<\/li>/)
+assert.match(flowEmail.html, /aria-label="Flow steps"[\s\S]+>Draft<\/td>[\s\S]+>Review<\/td>[\s\S]+>Publish<\/td>/)
+assert.equal(flowEmail.mjml.match(/class="mde-email-flow-down"/g)?.length, 2)
+assert.equal(flowEmail.mjml.match(/class="mde-email-flow-right"/g)?.length, 2)
+assert.deepEqual(flowEmail.diagnostics, [])
+const stackedFlow = await mail.renderTo(
+  '::: card {title="Workflow"}\n\n```flow\nOne → <img src=x>\n```\n\n:::\n\n' +
+  '```flow\nOne -> Two -> Three -> Four -> Five\n```',
+  { renderer: 'mjml' },
+)
+assert.doesNotMatch(stackedFlow.html, /mde-email-flow-row|<img\b/)
+assert.match(stackedFlow.html, /&lt;img src=x&gt;/)
+assert.equal(stackedFlow.mjml.match(/class="mde-email-flow-down"/g)?.length, 5)
+const flowSnapshot = await mail.renderTo('```flow\nDraft -> Review\n```', {
+  renderer: 'mjml',
+  images: { 1: 'https://example.org/flow.png' },
+})
+assert.match(flowSnapshot.mjml, /<mj-image src="https:\/\/example.org\/flow\.png"/)
+assert.doesNotMatch(flowSnapshot.mjml, /Flow steps/)
+const mathEmail = await mail.renderTo(
+  String.raw`Inline $E=mc^2$
+
+$$
+\int_0^1 x^2\,dx = \frac{1}{3}
+$$ (1)
+
+` + '\n```mermaid\nflowchart LR\n  A[Markdown] --> B[Parser]\n  B --> C[Web Components]\n```',
+  { renderer: 'mjml' },
+)
+assert.deepEqual(mathEmail.diagnostics, [])
+assert.match(mathEmail.html, /<i>c<\/i><sup>2<\/sup>/)
+assert.match(mathEmail.html, /∫<sub>0<\/sub><sup>1<\/sup>[\s\S]+<sup>1<\/sup>⁄<sub>3<\/sub><\/span> \(1\)/)
+assert.match(mathEmail.html, /aria-label="Flow steps"[\s\S]+Markdown<\/td>[\s\S]+Parser<\/td>[\s\S]+Web Components<\/td>/)
+assert.doesNotMatch(mathEmail.html, /\\int|<math\b|<script\b/)
+const complexMath = String.raw`$$
+\begin{pmatrix}1&2\\3&4\end{pmatrix}
+$$`
+const fallbackMath = await mail.renderTo(complexMath, { renderer: 'mjml' })
+assert.equal(fallbackMath.diagnostics[0]?.code, 'email-math')
+assert.match(fallbackMath.html, /<code[^>]*>\\begin\{pmatrix\}1&amp;2/)
+const mathSnapshot = await mail.renderTo(complexMath, {
+  renderer: 'mjml', images: { 1: 'https://example.org/matrix.png' },
+})
+assert.deepEqual(mathSnapshot.diagnostics, [])
+assert.match(mathSnapshot.mjml, /<mj-image src="https:\/\/example\.org\/matrix\.png"/)
+const branchEmail = await mail.renderTo('```mermaid\nflowchart LR\nA --> B\nA --> C\n```', {
+  renderer: 'mjml',
+  webUrl: 'https://example.org/diagram',
+})
+assert.doesNotMatch(branchEmail.html, /aria-label="Flow steps"/)
+assert.match(branchEmail.mjml, /href="https:\/\/example\.org\/diagram">View mermaid online/)
+const tourSource = await readFile(new URL('./tour.md', import.meta.url), 'utf8')
+const calculatorSource = tourSource.slice(
+  tourSource.indexOf('::::: demo'),
+  tourSource.indexOf('## More to explore'),
+)
+const calculatorEmail = await mail.renderTo(calculatorSource, {
+  renderer: 'mjml',
+  webUrl: 'https://example.org/mde/',
+})
+assert.deepEqual(calculatorEmail.diagnostics, [])
+assert.match(calculatorEmail.html, /Launch page estimate[\s\S]+\$2,880/)
+assert.match(calculatorEmail.html, /Quick fix[\s\S]+\$720[\s\S]+Full site[\s\S]+\$7,680/)
+assert.match(calculatorEmail.html, /10% contingency adds <strong>\$288<\/strong>[\s\S]+<strong>\$3,168<\/strong>/)
+assert.doesNotMatch(calculatorEmail.mjml.split('<mj-body')[1], /<mj-button\b|<a\b/)
+assert.doesNotMatch(calculatorEmail.mjml + calculatorEmail.html, /<script\b|<input\b|<iframe\b|updateQuote|data-hours/)
+const linkedDemo = await mail.renderTo(
+  '::: demo {title="Example" href="https://example.org/demo"}\nA plain description.\n\n```js\nalert("Demo source")\n```\n:::',
+  { renderer: 'mjml' },
+)
+assert.deepEqual(linkedDemo.diagnostics, [])
+assert.match(linkedDemo.html, /A plain description\./)
+assert.match(linkedDemo.mjml, /<a href="https:\/\/example\.org\/demo"[^>]*>View demo online<\/a>/)
+assert.doesNotMatch(linkedDemo.mjml.split('<mj-body')[1], /<mj-button\b/)
+assert.doesNotMatch(linkedDemo.html, /Demo source/)
+const demoLinkFallback = await mail.renderTo('::: demo\n```js\nalert("Demo source")\n```\n:::', {
+  renderer: 'mjml',
+  webUrl: 'https://example.org/demo',
+})
+assert.deepEqual(demoLinkFallback.diagnostics, [])
+assert.match(demoLinkFallback.html, /<a href="https:\/\/example\.org\/demo"[^>]*>View demo online<\/a>/)
+const formsEmail = await mail.renderTo(
+  await readFile(new URL('./examples/forms-and-dialogs.md', import.meta.url), 'utf8'),
+  { renderer: 'mjml', webUrl: 'https://example.org/forms' },
+)
+assert.deepEqual(formsEmail.diagnostics, [])
+assert.match(formsEmail.html, /<strong>Topic<\/strong> <span[^>]*>Required<\/span><p[^>]*>Single choice · Options: Question, Send feedback/)
+assert.match(formsEmail.html, /Multiline text · Up to 500 characters/)
+assert.match(formsEmail.html, /File upload · Multiple files allowed · Accepted formats: images, \.pdf/)
+assert.match(formsEmail.html, /Number · Minimum 1 · Maximum 10/)
+assert.match(formsEmail.html, /Numeric range · Minimum 0 · Maximum 100 · Step 5/)
+assert.doesNotMatch(formsEmail.mjml.split('<mj-body')[1], /<mj-button\b|<a\b/)
+assert.match(formsEmail.html, /<strong>Rename project<\/strong><br\s*\/>Enter a display name/)
+assert.match(formsEmail.html, /Expected input: Project name · Required/)
+assert.doesNotMatch(formsEmail.html, /Test confirmation|Enter project name|View dialog online/)
+const dialogEmail = await mail.renderTo(
+  ':confirm[Confirm]{message="Review the settings."}\n\n' +
+  ':prompt[Reply]{message="Enter a value." input-label="Team name" href="https://example.org/reply"}',
+  { renderer: 'mjml', webUrl: 'https://example.org/' },
+)
+assert.deepEqual(dialogEmail.diagnostics, [])
+assert.match(dialogEmail.html, /Expected input: Team name/)
+assert.match(dialogEmail.html, /<a href="https:\/\/example\.org\/reply"[^>]*>View dialog online<\/a>/)
+assert.doesNotMatch(dialogEmail.html, /href="https:\/\/example\.org\/"/)
+const linkedFormEmail = await mail.renderTo(
+  '::: form {title="Contact form" href="https://example.org/contact"}\nSend a question or feedback.\n:::',
+  { renderer: 'mjml' },
+)
+assert.deepEqual(linkedFormEmail.diagnostics, [])
+assert.match(linkedFormEmail.html, /<a href="https:\/\/example\.org\/contact"[^>]*>Open Contact form online<\/a>/)
+assert.doesNotMatch(formsEmail.mjml + formsEmail.html,
+  /<form\b|<input\b|<select\b|<textarea\b|httpbin\.org\/post|Sample password|mde-playground|mde-form-check|New project|Try entering an email/,
+)
+const mediaEmail = await mail.renderTo(
+  await readFile(new URL('./examples/media-ui.md', import.meta.url), 'utf8'),
+  { renderer: 'mjml', defaultAssetBase: 'https://example.org/mde/' },
+)
+assert.deepEqual(mediaEmail.diagnostics, [])
+assert.equal(mediaEmail.mjml.match(/<mj-image src="https:\/\/example\.org\/mde\/lake\.png"/g)?.length, 2)
+assert.match(mediaEmail.mjml, /<mj-image [^>]+mde-ui\.png"[^>]+href="https:\/\/example\.org\/mde\/media\/preview\.mp4"/)
+assert.match(mediaEmail.mjml, /href="https:\/\/example\.org\/mde\/media\/preview\.vtt"[^>]*>Captions \(English\)/)
+assert.doesNotMatch(mediaEmail.html, /<(?:audio|video|iframe|picture)\b|preview\.webm|mde-ui\.webp/)
+const uiEmail = await mail.renderTo(
+  await readFile(new URL('./examples/mde-ui.md', import.meta.url), 'utf8'),
+  { renderer: 'mjml' },
+)
+assert.match(uiEmail.html, /<mark[^>]*>saved locally<\/mark>/)
+assert.match(uiEmail.html, /href="#release-timeline"/)
+assert.match(uiEmail.html, /id="release-timeline"/)
+assert.match(uiEmail.html, /aria-label="Documentation milestones"[\s\S]+2026-12-12[\s\S]+Draft ready[\s\S]+Review the quick-start guide[\s\S]+2026-12-28[\s\S]+Public launch/)
+assert.match(uiEmail.html, /<span[^>]*>Use the offline export<\/span>\./)
+assert.deepEqual(uiEmail.diagnostics, [])
+const privateSpoilerSource =
+  '# Quiz :spoiler[Hidden heading answer]\n\n' +
+  'Hint: :spoiler[**Hidden inline answer**]{label="Reveal hint"}.\n\n' +
+  '![Photo :spoiler[Hidden alt answer]](https://example.org/quiz.png)'
+const privateSpoiler = await mail.renderTo(privateSpoilerSource, { renderer: 'mjml' })
+assert.deepEqual(privateSpoiler.diagnostics, [])
+assert.match(privateSpoiler.mjml, /<mj-title>Quiz Spoiler hidden<\/mj-title>/)
+assert.match(privateSpoiler.mjml, /alt="Photo Spoiler hidden"/)
+assert.match(privateSpoiler.html, /Hint: <span[^>]*>Spoiler hidden<\/span>/)
+assert.doesNotMatch(privateSpoiler.mjml + privateSpoiler.html, /Hidden (?:heading|inline|alt) answer/)
+const linkedSpoiler = await mail.renderTo(privateSpoilerSource, {
+  renderer: 'mjml',
+  webUrl: 'https://example.org/quiz',
+})
+assert.match(linkedSpoiler.html, /<a href="https:\/\/example.org\/quiz"[^>]*>Reveal hint<\/a>/)
+assert.doesNotMatch(linkedSpoiler.html, /Hidden inline answer/)
+const milestoneEmail = await mail.renderTo(
+  '::: milestone {title="First & second" date="Week 1"}\n**Read** the [guide](https://example.org/guide).\n:::',
+  { renderer: 'mjml', theme: 'dark' },
+)
+assert.deepEqual(milestoneEmail.diagnostics, [])
+assert.match(milestoneEmail.html, /bgcolor="#302b40"[\s\S]+Week 1[\s\S]+First &amp; second[\s\S]+<strong>Read<\/strong>[\s\S]+href="https:\/\/example.org\/guide"/)
+const disclosureEmail = await mail.renderTo(
+  '::: disclosure {title="More details"}\nRead the full instructions.\n:::\n\n' +
+    '::: disclosure {title="Already open" open=true}\nKeep this visible.\n:::',
+  { renderer: 'mjml' },
+)
+assert.match(disclosureEmail.mjml, /<mj-accordion-title[^>]*>More details<\/mj-accordion-title>/)
+assert.match(disclosureEmail.html, /<h3[^>]*>Already open<\/h3>/)
+assert.deepEqual(disclosureEmail.diagnostics, [])
 const emailTabsSource = [
   ':::::: tabs {label="Setup"}',
   '::::: tab {title="npm"}', 'Install with npm.', '',
@@ -921,6 +1126,14 @@ try {
   }
   await chooseExample('Workshop invitation email')
   await emailFrame.getByRole('link', { name: 'Reserve my seat' }).waitFor()
+  await chooseExample('OTP email')
+  assert.equal(await rendererPicker.inputValue(), 'mjml')
+  await emailFrame.getByText('482731', { exact: true }).waitFor()
+  await page.locator('#preview iframe').evaluate((frame) => { frame.style.width = '320px' })
+  assert(await emailFrame.getByText('Expires in 10 minutes', { exact: true }).isVisible())
+  assert(await emailFrame.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth))
+  assert.equal(await emailFrame.getByRole('link').count(), 0)
+  assert(await page.locator('#diagnostics').isHidden())
   await rendererPicker.selectOption('html')
   await page.locator('.cm-content').fill('# Buttons\n\n::: button {href="#buttons"}\nBack to heading\n:::\n\n::: button {title="Unsafe destination" href="javascript:alert(1)"}\n:::')
   const buttons = page.locator('#preview article .mde-button')
@@ -949,10 +1162,48 @@ try {
   await rendererPicker.selectOption('html')
   await htmlPreview.getByRole('combobox', { name: 'Month' }).selectOption({ label: '2026-06' })
   assert.equal(await htmlPreview.locator('.mde-ui-data-table tbody tr').count(), 4)
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.getByRole('heading', { name: 'Order details' }).waitFor()
+  await page.locator('#preview iframe').evaluate((frame) => { frame.style.width = '320px' })
+  await emailFrame.getByText('S-010', { exact: true }).waitFor()
+  assert.equal(await emailFrame.getByRole('rowheader', { name: 'order', exact: true }).count(), 10)
+  assert(await emailFrame.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth))
+  assert(await page.locator('#diagnostics').isHidden())
   await rendererPicker.selectOption('web-component')
   await page.locator('#preview mde-ui-dashboard').waitFor()
   assert.equal(await htmlPreview.count(), 0)
+  await chooseExample('Presentation')
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.getByRole('heading', { name: 'Decisions for today' }).waitFor()
+  await page.locator('#preview iframe').evaluate((frame) => { frame.style.width = '320px' })
+  const emailTimeline = emailFrame.getByRole('list', { name: 'Three-week plan' })
+  assert.deepEqual(await emailTimeline.getByRole('listitem').allTextContents().then(items => items.map(item => item.replace(/●/g, '').trim())), [
+    'Revise drafts and review content', 'Open internal team beta', 'Publish and gather feedback',
+  ])
+  assert(await emailTimeline.evaluate((list) => {
+    const track = list.getBoundingClientRect()
+    const cards = Array.from(list.querySelectorAll('li > table > tbody > tr > td:last-child'))
+    if (cards.length !== 3) return false
+    return cards.every((cell) => {
+      const card = cell.getBoundingClientRect()
+      return card.left >= track.left && card.right <= track.right
+    })
+  }))
+  assert.equal(await emailFrame.getByText('Speaker notes', { exact: true }).count(), 0)
+  assert(await page.locator('#diagnostics').isHidden())
+  await rendererPicker.selectOption('web-component')
   await chooseExample('Forms & Dialogs')
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.getByRole('heading', { name: 'Contact form', exact: true }).waitFor()
+  assert.equal(await emailFrame.getByRole('link').count(), 0)
+  await page.locator('#preview iframe').evaluate((frame) => { frame.style.width = '320px' })
+  await emailFrame.getByText('The document is ready for review.').waitFor()
+  await emailFrame.getByText('Expected input: Project name · Required', { exact: true }).waitFor()
+  assert.equal(await emailFrame.getByRole('link', { name: /Test confirmation|Enter project name|View dialog online/ }).count(), 0)
+  assert.equal(await emailFrame.locator('form, input, select, textarea, dialog').count(), 0)
+  assert(await emailFrame.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth))
+  assert(await page.locator('#diagnostics').isHidden())
+  await rendererPicker.selectOption('web-component')
   const form = page.getByRole('form', { name: 'Contact form' })
   await form.waitFor()
   assert(await page.locator('#diagnostics').isHidden())
@@ -1295,6 +1546,10 @@ try {
     1,
   )
   await uiExport.close()
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.getByText('Use the offline export', { exact: true }).waitFor()
+  assert(await page.locator('#diagnostics').isHidden())
+  await rendererPicker.selectOption('web-component')
 
   await chooseExample('Dashboard')
   const dashboard = page.locator('#preview mde-ui-dashboard')
@@ -1472,6 +1727,22 @@ try {
       .locator('demo-flow ol')
       .evaluate((list) => getComputedStyle(list).flexDirection)
   assert.equal(await flowDirection(), 'row')
+  await rendererPicker.selectOption('mjml')
+  const emailFlow = emailFrame.getByRole('list', { name: 'Flow steps' })
+  await emailFlow.waitFor()
+  const emailPreview = page.locator('#preview iframe')
+  await emailPreview.evaluate((frame) => { frame.style.width = '580px' })
+  assert.equal(await emailFlow.evaluate((list) => getComputedStyle(list).display), 'flex')
+  assert.equal(await emailFlow.getByRole('listitem').count(), 3)
+  assert.equal(await emailFlow.locator('.mde-email-flow-right:visible').count(), 2)
+  await emailPreview.evaluate((frame) => { frame.style.width = '320px' })
+  assert.equal(await emailFlow.locator('.mde-email-flow-down:visible').count(), 2)
+  assert(await emailFrame.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth))
+  await emailPreview.evaluate((frame) => { frame.style.width = '580px' })
+  await emailFrame.locator('head style').evaluateAll((styles) => styles.forEach((style) => style.remove()))
+  assert.equal(await emailFlow.locator('.mde-email-flow-down:visible').count(), 2)
+  await rendererPicker.selectOption('web-component')
+  await page.locator('demo-flow li').first().waitFor()
   const fences = await page.evaluate(async () => {
     const { createEngine } = await import('/engine/index.js')
     const { flowPlugin } = await import('/examples/flow-plugin.js')
@@ -1970,6 +2241,15 @@ try {
     'ocean',
   )
   await mathExport.close()
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.locator('sup').filter({ hasText: '2' }).first().waitFor()
+  assert(await emailFrame.locator('sub').filter({ hasText: '3' }).isVisible())
+  assert.deepEqual(
+    await emailFrame.getByRole('list', { name: 'Flow steps' }).locator('td').allTextContents(),
+    ['Markdown', 'Parser', 'Web Components'],
+  )
+  assert(await page.locator('#diagnostics').isHidden())
+  await rendererPicker.selectOption('web-component')
   await page.locator('mde-mermaid').getByRole('button', { name: '+', exact: true }).click()
   await chooseExample('Media & details')
   const mediaExport = await openExport(await downloadHtml())
@@ -1983,6 +2263,43 @@ try {
   await page.waitForFunction(() =>
     window.mdeEventLog.some(({ type, detail }) => type === 'mde-image-zoom' && !detail.open),
   )
+  await chooseExample('QR & barcodes')
+  const qrCode = page.locator('#preview mde-ui-qrcode svg')
+  const barCode = page.locator('#preview mde-ui-barcode svg')
+  await qrCode.locator('path').waitFor()
+  await barCode.last().locator('g').first().waitFor()
+  assert.equal(await barCode.count(), 2)
+  assert.match(await qrCode.getAttribute('viewBox'), /^0 0 \d+ \d+$/)
+  assert.match(await barCode.first().locator('text').allTextContents().then((parts) => parts.join('')), /MDE-2027-001/)
+  assert(await page.locator('#diagnostics').isHidden())
+  assert(await page.locator('mde-ui-grid').evaluate((grid) => {
+    const cards = Array.from(grid.children, (child) => child.getBoundingClientRect())
+    return cards.length === 3 && cards[0].top === cards[1].top &&
+      Math.abs(cards[0].height - cards[1].height) <= 1
+  }))
+  const codesExport = await openExport(await downloadHtml())
+  await codesExport.locator('mde-ui-qrcode svg path').waitFor()
+  await codesExport.locator('mde-ui-barcode svg').last().locator('g').first().waitFor()
+  await codesExport.close()
+  await rendererPicker.selectOption('html')
+  await htmlPreview.locator('.mde-ui-qrcode svg path').waitFor()
+  await htmlPreview.locator('.mde-ui-barcode svg').last().locator('g').first().waitFor()
+  await rendererPicker.selectOption('mjml')
+  const emailCodes = emailFrame.getByRole('img', { name: /Event check-in|Registration ID|EAN-13 product code/ })
+  await emailCodes.last().waitFor()
+  assert.equal(await emailCodes.count(), 3)
+  for (const code of await emailCodes.all())
+    assert(await code.evaluate(async (img) => {
+      await img.decode()
+      return img.naturalWidth > 0
+    }))
+  assert(await emailFrame.getByText('MDE-2027-001', { exact: true }).isVisible())
+  assert(await page.locator('#diagnostics').isHidden())
+  await rendererPicker.selectOption('html')
+  await page.locator('.cm-content').fill('::: barcode {value="123" format=EAN13}\n:::')
+  await htmlPreview.getByRole('status').filter({ hasText: 'Unable to encode this value as EAN13.' }).waitFor()
+  assert.equal(await htmlPreview.locator('.mde-ui-barcode svg').count(), 0)
+  await rendererPicker.selectOption('web-component')
   await page.evaluate(() => {
     window.mediaEvents = []
     for (const type of ['mde-media-action', 'mde-gallery-change']) {
@@ -2048,6 +2365,22 @@ try {
     return image.currentSrc
   }), /^data:image\//)
   await standaloneMedia.close()
+  await rendererPicker.selectOption('mjml')
+  for (const name of ['Mountain lake', 'Responsive viewport image', 'MDE UI video sample']) {
+    const image = emailFrame.getByRole('img', { name, exact: true })
+    await image.waitFor()
+    assert(await image.evaluate(async (element) => {
+      await element.decode()
+      return element.naturalWidth > 0
+    }))
+  }
+  assert.match(await emailFrame.getByRole('link', { name: 'Watch video', exact: true }).getAttribute('href'), /\/media\/preview\.mp4$/)
+  assert(await page.locator('#diagnostics').isHidden())
+  const downloadingEmailMedia = page.waitForEvent('download')
+  await page.locator('#downloadMjml').click()
+  const mediaTemplate = await readFile(await (await downloadingEmailMedia).path(), 'utf8')
+  assert.ok(mediaTemplate.includes(new URL('lake.png', server.resolvedUrls.local[0]).href))
+  await rendererPicker.selectOption('web-component')
 
   const mediaViewer = await browser.newPage()
   await mediaViewer.addInitScript(() => {
@@ -2108,8 +2441,16 @@ try {
   await page.click('[data-mode=preview].mode')
   await assertPlaygroundFillsViewport()
   assert(await page.locator('#output > header').evaluate(header => header.scrollWidth <= header.clientWidth))
+  await rendererPicker.selectOption('mjml')
+  await emailFrame.getByText('Launch page estimate', { exact: true }).waitFor()
+  assert(await emailFrame.getByRole('cell', { name: '$7,680', exact: true }).isVisible())
+  assert(await emailFrame.getByText('$3,168', { exact: true }).isVisible())
+  assert.equal(await emailFrame.getByRole('link').count(), 0)
+  assert(await emailFrame.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth))
+  assert(await page.locator('#diagnostics').isHidden())
   await rendererPicker.selectOption('html')
   await htmlPreview.getByRole('button', { name: 'Run demo', exact: true }).waitFor()
+  assert.equal(await htmlPreview.getByText('Launch page estimate', { exact: true }).count(), 0)
   await rendererPicker.selectOption('web-component')
   assert.equal(await page.locator('#diagnostics').isHidden(), true)
   await demo.getByRole('button', { name: 'Run demo', exact: true }).click()

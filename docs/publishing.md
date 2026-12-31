@@ -29,7 +29,7 @@ Open the file directly from disk with a current browser that supports module imp
 
 ## Publishing as email
 
-1. Choose **MJML** in Preview. Start with a [product update](../examples/email-product-update.md) or a [workshop invitation](../examples/email-workshop-invitation.md) to see how Markdown becomes an email layout.
+1. Choose **MJML** in Preview. Start with a [product update](../examples/email-product-update.md), a [workshop invitation](../examples/email-workshop-invitation.md), or a [one-time sign-in code](../examples/email-otp.md) to see how Markdown becomes an email layout.
 2. Replace sample URLs and sender details. Read **Directive issues** for content that changes in email, and check the preview at a narrow width.
 3. Use **Code** to inspect the generated markup. Download **.mjml** if you want to edit the template later or **Export .html** to import it into your email service.
 4. Set the subject and audience in your email service, and preview a test message in the email clients your readers use.

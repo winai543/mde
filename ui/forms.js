@@ -381,6 +381,7 @@ const formDirectives = [
   directive('form', MdeForm, {
     id: {},
     title: {},
+    href: {},
     submit: {},
     reset: {},
     novalidate: booleanOption,

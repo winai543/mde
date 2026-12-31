@@ -50,11 +50,14 @@ Write `<details>` across separate lines as shown above. Use `<details open>` to 
 | `tab` | `title` (required) for the tab label | Tab Markdown, nested directly inside `tabs` |
 | `steps` | `label` for the step list name | One or more `step` blocks |
 | `step` | `title` (required) for the step heading | Step Markdown, nested directly inside `steps` |
-| `demo` | `title` for the preview heading | One direct code fence (`html`, `js`, or `javascript`); optional Markdown description |
+| `demo` | `title` for the preview heading, `href` for an optional link from the email | One direct code fence (`html`, `js`, or `javascript`), optional Markdown description and optional `email-summary` |
+| `email-summary` | None | Markdown for the email, nested directly inside `demo` or `form` |
 
 Focus tabs with `Tab`, switch between tabs with the Left and Right arrow keys, jump to the first or last tab with `Home` and `End`, and press `Tab` to move into the active panel. Table filters announce the matching row count, and column headers expose their sort order.
 
 Select **Demo calculator** in the Playground to estimate pricing by choosing presets, adjusting hours, and adding contingency. Toggle between **Preview** and **Code** to inspect or copy the code while preserving your current inputs. **Fit**, **Tablet**, and **Phone** resize the preview width within the available space. **Run again** restarts the demo, and **Clear preview** stops and closes it.
+
+The MJML version of **Demo calculator** shows a worked estimate and the preset totals. Add an `email-summary` block to supply a similar email view for your own demo. Set the demo's `href` if readers need a text link to the interactive version. The email's `webUrl` supplies a fallback link for a demo without a description or summary.
 
 `engine.validate(source)` validates directives against the engine's registered plugins without needing a DOM target. `engine.render(source, target, { env })` populates the same diagnostics in `env.diagnostics` on every render. Each entry contains `directive`, `code`, a 1-based `line`, and a `message` explaining how to fix it. In the Playground, open **Directive issues** and click a line number to jump straight to that line in the editor.
 

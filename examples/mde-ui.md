@@ -68,7 +68,7 @@ A short example gives readers a place to start.
 
 ## Inline feedback
 
-Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[Build complete], and offer optional hints with :spoiler[Use the offline export.]{label="Reveal hint"}.
+Mark work as :tag[Documentation]{tone=accent}, show terminal output like :samp[Build complete], and offer optional hints with :spoiler[Use the offline export]{label="Reveal hint" email=true}.
 
 ::: figure {caption="The Markdown source and its interactive HTML export serve different workflows."}
 | Format | Best for |

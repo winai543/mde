@@ -5,6 +5,10 @@
 ::::: form {id=contact lang=en title="Contact form" submit="Validate" reset="Reset" success-message="Form validated successfully"}
 Try entering an email, choosing a topic, and clicking **Validate** to test form validation.
 
+::: email-summary
+For questions or feedback, prepare your contact details, choose a topic and write a message. Attachments are optional.
+:::
+
 ::: input {name=reference type=hidden value=playground}
 :::
 
@@ -45,7 +49,7 @@ Try entering an email, choosing a topic, and clicking **Validate** to test form 
 
 ## Test API submission with httpbin
 
-This example submits data to httpbin.org and displays the response. Use sample text for testing.
+This example sends sample text to httpbin and displays the response.
 
 :::: form {id=httpbin lang=en title="HTTP POST test" endpoint="https://httpbin.org/post" method=POST encoding=json submit="Send sample data" success-message="httpbin responded successfully" success-dialog=true success-reset=true}
 ::: input {name=sample label="Test message" placeholder="mde-form-check" required=true autocomplete=off}

@@ -198,5 +198,7 @@ export function registerSlides(context) {
     tone: { values: ['neutral', 'accent', 'contrast'] },
   }).setup(context)
   directive('slide-column', Column, {}).setup(context)
-  directive('speaker-notes', Notes, {}).setup(context)
+  directive('speaker-notes', Notes, {
+    email: { values: ['true', 'false'] },
+  }).setup(context)
 }

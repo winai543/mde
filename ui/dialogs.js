@@ -179,7 +179,7 @@ export function mdePrompt(message, options = {}) {
 }
 
 const openers = { alert: mdeAlert, confirm: mdeConfirm, prompt: mdePrompt }
-const common = { message: { required: true }, title: {}, 'ok-label': {} }
+const common = { message: { required: true }, title: {}, href: {}, 'ok-label': {} }
 const cancelOptions = { ...common, 'cancel-label': {} }
 const promptOptions = {
   ...cancelOptions,

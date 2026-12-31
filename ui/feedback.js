@@ -102,7 +102,10 @@ export const progressPlugin = directive('progress', Progress, {
   value: { required: true },
   max: {},
 })
-export const spoilerPlugin = directive('spoiler', Spoiler, { label: {} }, true)
+export const spoilerPlugin = directive('spoiler', Spoiler, {
+  label: {},
+  email: { values: ['true', 'false'] },
+}, true)
 export const tagPlugin = directive(
   'tag',
   Tag,

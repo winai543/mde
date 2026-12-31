@@ -21,9 +21,9 @@ engine.render(
 )
 ```
 
-The suite includes 26 plugins covering presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, and spoilers. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `@winai/mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
+The suite includes plugins for presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, spoilers, QR codes, and barcodes. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `@winai/mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
 
-For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.0.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
+For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.1.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 
 ## Dashboards
 
@@ -39,7 +39,7 @@ Use a `chart` code fence to render 13 chart types. See the [copy-paste snippets]
 
 ## Ready-to-use examples
 
-Browse the [copy-paste examples for all 26 plugins](../ui/README.md#copy-paste-examples) to pick the snippets you need.
+Select **QR & barcodes** in the Playground to try a QR code, a registration barcode, and an EAN-13 product code. [Copy-paste examples for all plugins](../ui/README.md#copy-paste-examples).
 
 ```markdown
 :badge[Beta] Press :kbd[Enter] to begin

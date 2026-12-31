@@ -10,7 +10,7 @@ This clip plays two short pulses and ends after about 2.5 seconds.
 
 ## Video and captions
 
-:::: video {id=sample-video src="./media/preview.mp4" type="video/mp4" poster="./brand/mde-ui.webp" title="MDE UI video sample" caption="Turn on CC to read the test audio captions" lang=en}
+:::: video {id=sample-video src="./media/preview.mp4" type="video/mp4" poster="./brand/mde-ui.png" title="MDE UI video sample" caption="Turn on CC to read the test audio captions" lang=en}
 ::: source {src="./media/preview.webm" type="video/webm"}
 :::
 ::: track {src="./media/preview.vtt" kind=captions srclang=en label="English" default=true}
@@ -20,9 +20,9 @@ This clip plays two short pulses and ends after about 2.5 seconds.
 ## Pictures and gallery
 
 ::::: gallery {id=sample-gallery title="Sample images" lang=en wrap=true}
-![Mountain lake](./lake.svg)
+![Mountain lake](./lake.png)
 
-:::: picture {id=sample-picture src="./lake.svg" alt="Responsive viewport image" caption="Shows the lake on narrow screens and the mascot on wide screens" lang=en}
+:::: picture {id=sample-picture src="./lake.png" alt="Responsive viewport image" caption="Shows the lake on narrow screens and the mascot on wide screens" lang=en}
 ::: source {src="./brand/mde-ui.webp" type="image/webp" media="(min-width: 800px)"}
 :::
 ::::

@@ -522,7 +522,8 @@ function previewEmail(text, version) {
     try {
       const { compileEmail } = await import('./playground/email.js')
       if (version !== emailVersion) return
-      const result = await compileEmail(text, theme)
+      const bundledAssets = ['Media UI', 'Media & details', 'QR & barcodes'].includes(selectedExample)
+      const result = await compileEmail(text, theme, bundledAssets ? baseUrl : undefined)
       if (version !== emailVersion) return
       const frame = document.createElement('iframe')
       frame.title = 'Email preview'

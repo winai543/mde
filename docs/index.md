@@ -57,6 +57,7 @@ Each example links to the editable version in the Playground from the reader too
 | [Presentation](../examples/presentation.md) | Advance through the deck and open the speaker notes. |
 | [Product update email](../examples/email-product-update.md) | Read the rendered email, then inspect the MJML template in the Playground. |
 | [Workshop invitation](../examples/email-workshop-invitation.md) | Preview the compiled invitation, then customize the copy in the Playground. |
+| [OTP email](../examples/email-otp.md) | Preview a sign-in email with a one-time code and its expiry. |
 
 ## Reference and troubleshooting
 

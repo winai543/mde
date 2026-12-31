@@ -1,4 +1,6 @@
 import { registerHtml } from './html.js'
+import { flowSteps } from './flow-data.js'
+
 export class MdeFlow extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return
@@ -6,10 +8,7 @@ export class MdeFlow extends HTMLElement {
   }
 
   static initialize(host, shadowRoot) {
-    const steps = host.textContent
-      .split(/->|→/u)
-      .map((step) => step.trim())
-      .filter(Boolean)
+    const steps = flowSteps(host.textContent)
     if (!steps.length) return
 
     shadowRoot.innerHTML = `

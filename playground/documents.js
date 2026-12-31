@@ -33,6 +33,7 @@ export const docsGroups = [
       ['examples/mde-ui.md', 'MDE UI demo', 'MDE UI'],
       ['examples/forms-and-dialogs.md', 'Forms & Dialogs'],
       ['examples/media-ui.md', 'Media UI'],
+      ['examples/codes-ui.md', 'QR & barcodes'],
       ['examples/js-events.md', 'JavaScript events'],
       ['examples/dashboard.md', 'Dashboard layout', 'Dashboard'],
       ['examples/sales-dashboard.md', 'Sales Dashboard', 'Sales dashboard'],
@@ -42,6 +43,7 @@ export const docsGroups = [
       ['examples/directives.md', 'Directive examples', 'Plugin directives'],
       ['examples/email-product-update.md', 'Product update email'],
       ['examples/email-workshop-invitation.md', 'Workshop invitation email'],
+      ['examples/email-otp.md', 'OTP email'],
     ],
   },
 ]
