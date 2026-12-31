@@ -54,35 +54,37 @@ function sourceLine({ firstLine, lineOffsets }, position) {
   return firstLine + low
 }
 
-function parseAttributes(source, context) {
-  const { env, name, line, schema } = context
+function readAttributes(source, onDuplicate) {
   const attributes = new Map()
-  if (source) {
-    const pattern =
-      /([a-z][a-z0-9-]*)=(?:"([^"\n]*)"|'([^'\n]*)'|([^\s"'{}]+))(?:[ \t]+|$)/gy
-    const content = source.slice(1, -1).trim()
-    let valid = attributeBlockPattern.exec(source)?.[0] === source
-    while (valid && pattern.lastIndex < content.length) {
-      const match = pattern.exec(content)
-      if (!match) {
-        valid = false
-        break
-      }
-      const [, key, doubleQuoted, singleQuoted, bare] = match
-      if (attributes.has(key))
-        report(env, name, 'duplicate-option', line, `Use “${key}” only once.`)
-      else attributes.set(key, doubleQuoted ?? singleQuoted ?? bare)
-    }
-    if (!valid) {
-      report(
-        env,
-        name,
-        'invalid-options',
-        line,
-        'Write options as {key=value title="Multiple words"}.',
-      )
-      return null
-    }
+  if (!source) return attributes
+  if (attributeBlockPattern.exec(source)?.[0] !== source) return null
+
+  const content = source.slice(1, -1).trim()
+  const pattern =
+    /([a-z][a-z0-9-]*)=(?:"([^"\n]*)"|'([^'\n]*)'|([^\s"'{}]+))(?:[ \t]+|$)/gy
+  while (pattern.lastIndex < content.length) {
+    const match = pattern.exec(content)
+    if (!match) return null
+    const [, key, doubleQuoted, singleQuoted, bare] = match
+    if (attributes.has(key)) onDuplicate?.(key)
+    else attributes.set(key, doubleQuoted ?? singleQuoted ?? bare)
+  }
+  return attributes
+}
+
+function parseAttributes(source, { env, name, line, schema }) {
+  const attributes = readAttributes(source, (key) =>
+    report(env, name, 'duplicate-option', line, `Use “${key}” only once.`),
+  )
+  if (!attributes) {
+    report(
+      env,
+      name,
+      'invalid-options',
+      line,
+      'Write options as {key=value title="Multiple words"}.',
+    )
+    return null
   }
 
   if (!schema) return attributes
@@ -127,8 +129,10 @@ function readLine(state, line) {
   )
 }
 
-function findClosingLine(state, startLine, endLine, marker) {
+function findClosingLine(state, startLine, endLine, marker, blockDirectives) {
   let fence
+  const stack = [marker.length]
+  const outputBlocks = state.env[outputDirectives]?.block
   for (let line = startLine + 1; line < endLine; line++) {
     const text = readLine(state, line)
     if (text && state.sCount[line] < state.blkIndent)
@@ -145,9 +149,26 @@ function findClosingLine(state, startLine, endLine, marker) {
       fence = opening[1]
       continue
     }
+    const nested = text.trimEnd().match(openingPattern)
+    if (
+      nested &&
+      (blockDirectives.has(nested[2]) || outputBlocks?.has(nested[2])) &&
+      readAttributes(nested[3])
+    ) {
+      stack.push(nested[1].length)
+      continue
+    }
     const closing = text.match(/^(:{3,})[ \t]*$/)
-    if (closing && closing[1].length >= marker.length)
-      return { line, closed: true }
+    if (closing) {
+      const length = closing[1].length
+      // An equal marker closes the innermost block. Longer ancestor markers
+      // also bound unclosed children, which report their own diagnostics.
+      while (stack.length > 1 && length > stack.at(-1)) stack.pop()
+      if (length >= stack.at(-1)) {
+        stack.pop()
+        if (stack.length === 0) return { line, closed: true }
+      }
+    }
   }
   return { line: endLine, closed: false }
 }
@@ -233,7 +254,13 @@ export function installDirectives(
         schema: definition.attributes,
       })
       if (!attributes) return false
-      const closing = findClosingLine(state, startLine, endLine, marker)
+      const closing = findClosingLine(
+        state,
+        startLine,
+        endLine,
+        marker,
+        blockDirectives,
+      )
       if (!closing.closed)
         report(
           state.env,

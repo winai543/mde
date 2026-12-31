@@ -71,7 +71,7 @@ When option syntax is malformed, MDE preserves the text in the document. When a 
 
 ## Nesting tabs and steps
 
-Use more colons for the outer block than the inner blocks:
+Use more colons for the outer block to make the nesting easy to read. When nested blocks use the same number of colons, each closing fence closes the innermost open block.
 
 ````markdown
 :::: tabs {label="Installation"}

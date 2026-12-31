@@ -1,6 +1,6 @@
 {
   "name": "@winai/mde",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "engine/index.js",
   "scripts": {
     "test": "node scripts/build-tailwind.js --check && node scripts/build-export-assets.js && node test.mjs",

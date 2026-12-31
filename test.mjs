@@ -279,6 +279,16 @@ const emailTabs = await mail.renderTo(emailTabsSource, { renderer: 'mjml' })
 assert.equal(emailTabs.mjml.match(/<mj-accordion-element>/g)?.length, 2)
 assert.match(emailTabs.mjml, /<h3[^>]*>Offline<\/h3>/)
 assert.match(emailTabs.html, /Install with npm\.[\s\S]+Use your cache\.[\s\S]+Install with pnpm\./)
+const equalFenceGrid = [
+  '::: grid {columns=3}',
+  '::: metric {label="Payback Period" value="< 2 months"}', ':::',
+  '::: metric {label="Hours Reclaimed" value="4,800 hrs"}', ':::',
+  '::: metric {label="Schema Accuracy" value="99.2%"}', ':::',
+  ':::', '', 'After the grid.',
+].join('\n')
+const emailGrid = await mail.renderTo(equalFenceGrid, { renderer: 'mjml' })
+assert.deepEqual(emailGrid.diagnostics, [])
+assert.match(emailGrid.html, /Payback Period[\s\S]+Hours Reclaimed[\s\S]+Schema Accuracy[\s\S]+After the grid\./)
 assert.equal((await mail.renderTo('Hello', { renderer: 'mjml', compile: false })).html, undefined)
 await assert.rejects(createEngine().renderTo('', { renderer: 'mjml' }), /Unknown output renderer/)
 
@@ -2066,6 +2076,25 @@ try {
   assert.equal(checks.unsafe, 0)
   assert.equal(checks.safeImage, 'x')
   assert.equal(checks.reset, 0)
+  const nestedGrid = await page.evaluate(async (source) => {
+    const { createEngine } = await import('/engine/index.js')
+    const { mdeUI } = await import('/ui/index.js')
+    const engine = createEngine().use(mdeUI)
+    const env = {}
+    const root = engine.render(source, document.createElement('div'), { env })
+    return {
+      labels: Array.from(root.querySelectorAll('mde-ui-grid > mde-ui-metric'), (metric) => metric.dataset.label),
+      metrics: root.querySelectorAll('mde-ui-metric').length,
+      following: root.querySelector('mde-ui-grid').nextElementSibling?.textContent.trim(),
+      diagnostics: env.diagnostics,
+    }
+  }, equalFenceGrid)
+  assert.deepEqual(nestedGrid, {
+    labels: ['Payback Period', 'Hours Reclaimed', 'Schema Accuracy'],
+    metrics: 3,
+    following: 'After the grid.',
+    diagnostics: [],
+  })
 
   await chooseExample('Product guide')
   assert.match(

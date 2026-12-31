@@ -23,7 +23,7 @@ engine.render(
 
 The suite includes plugins for presentations, diagrams, charts, content boxes, card layouts, stat metrics, progress bars, timelines, spoilers, QR codes, and barcodes. To enable paragraph side-bars or disable the outline, pass options such as `.use(mdeUI, { paragraph: true, outline: false })`. To use only flow diagrams, import `flowPlugin` from `@winai/mde/ui` and call `.use(flowPlugin)`. See the [full list of plugins and options](../ui/README.md).
 
-For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.1.0.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
+For projects already on MDE 1.x that want a separate package, run `npm pack ./ui` from the MDE directory, install the resulting archive with `npm install /path/to/mde-ui-1.1.1.tgz` in your app, and update the import to `import { mdeUI } from 'mde-ui'`. The add-on shares the existing engine via a peer dependency.
 
 ## Dashboards
 
